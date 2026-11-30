@@ -3,8 +3,14 @@
 > Conference talks by Intezer’s Research Team at Virus Bulletin, Black Hat, BSides, FIRST and more, covering malware, loaders, Rust malware and threat actors.
 
 - Source: https://research.intezer.com/videos/
+- Published: 2026-07-23
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 
+
+Recordings of talks given by Intezer's Research Team, newest first. They
+cover malware loaders and packers, threat actors such as XE Group, code reuse
+and genetic analysis, Rust and Go malware, and Linux threats, presented at
+Virus Bulletin, Black Hat, BSides, FIRST, x33fcon and other conferences.
 
 ## Virus Bulletin 2025
 
