@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/
 - Published: 2019-11-12
-- Authors: Michael Kajiloti
+- Authors: [Michael Kajiloti](https://research.intezer.com/authors/michael/)
 - Tags: ransomware, linux, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

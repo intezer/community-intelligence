@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2023/11/wildcard-evolution-of-sysjoker-cyber-threat/
 - Published: 2023-11-27
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: apt, wildcard, sysjoker
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

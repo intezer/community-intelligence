@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2026/05/orbit-returns/
 - Published: 2026-05-14
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: linux, rootkit
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

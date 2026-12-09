@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/07/orbit-new-undetected-linux-threat/
 - Published: 2022-07-06
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: linux, backdoor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

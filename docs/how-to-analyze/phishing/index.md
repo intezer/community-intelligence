@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/docs/how-to-analyze/phishing/
 - Published: 2023-11-03
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 
 

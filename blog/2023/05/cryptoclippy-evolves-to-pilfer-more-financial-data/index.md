@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2023/05/cryptoclippy-evolves-to-pilfer-more-financial-data/
 - Published: 2023-05-24
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: stealer
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

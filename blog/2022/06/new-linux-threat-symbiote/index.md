@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/06/new-linux-threat-symbiote/
 - Published: 2022-06-09
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: linux, backdoor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

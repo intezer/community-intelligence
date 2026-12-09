@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2025/04/emerging-phishing-techniques-new-threats-and-attack-vectors/
 - Published: 2025-04-23
-- Authors: Yuval Guri
+- Authors: [Yuval Guri](https://research.intezer.com/authors/yuval/)
 - Tags: phishing
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

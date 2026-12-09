@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/
 - Published: 2021-07-14
-- Authors: Avigayil Mechtinger
+- Authors: [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/)
 - Tags: apt, apt_russia, phishing
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

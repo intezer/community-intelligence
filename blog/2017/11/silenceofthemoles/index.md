@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2017/11/silenceofthemoles/
 - Published: 2017-11-01
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: backdoor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

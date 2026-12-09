@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/
 - Published: 2018-08-17
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: apt, apt_iran, windows, loader
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

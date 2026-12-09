@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/08/guide-to-digital-forensics-incident-response-in-the-cloud/
 - Published: 2021-08-11
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: cloud_security, ir
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

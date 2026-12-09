@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/12/all-your-go-binaries-are-belong-to-us/
 - Published: 2021-12-02
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: go, tools
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

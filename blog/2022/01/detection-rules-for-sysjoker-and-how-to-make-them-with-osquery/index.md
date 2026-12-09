@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/01/detection-rules-for-sysjoker-and-how-to-make-them-with-osquery/
 - Published: 2022-01-14
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: backdoor, multiplatform, tool
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2023/03/phishing-campaign-targets-nuclear-energy-industry/
 - Published: 2023-03-24
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: phishing, bitter, apt
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

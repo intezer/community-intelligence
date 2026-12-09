@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/04/habitsrat-used-to-target-linux-and-windows-servers/
 - Published: 2021-04-20
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: rat, windows, linux, multiplatform
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2018/03/building-your-bullet-proof-incident-response-plan/
 - Published: 2018-03-15
-- Authors: Ari Eitan
+- Authors: [Ari Eitan](https://research.intezer.com/authors/ari/)
 - Tags: ir
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

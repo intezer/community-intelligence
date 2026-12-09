@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/docs/reverse-engineering/
 - Published: 2025-10-02
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 
 

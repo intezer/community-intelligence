@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2026/09/rubber-ducky-in-the-sky/
 - Published: 2026-09-01
-- Authors: Ryan Robinson, Joakim Kennedy
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/), [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: pua, windows, msix, nwjs, malvertising, typosquatting, browser-hijacker, input-injection, opsec-failure, trojan
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

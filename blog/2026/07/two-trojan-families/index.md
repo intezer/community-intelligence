@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2026/07/two-trojan-families/
 - Published: 2026-07-27
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: trojan, windows, pua
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

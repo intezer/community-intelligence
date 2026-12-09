@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/docs/memory/tools/
 - Published: 2024-04-23
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 
 

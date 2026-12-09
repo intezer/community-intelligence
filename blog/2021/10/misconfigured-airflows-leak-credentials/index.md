@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/10/misconfigured-airflows-leak-credentials/
 - Published: 2021-10-04
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: cloud_security, vulnerability
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

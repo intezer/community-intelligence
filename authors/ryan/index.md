@@ -1,0 +1,32 @@
+# Ryan Robinson
+
+> Malware and script analysis by Ryan Robinson, security researcher at Intezer and formerly of Anomali's Threat Research Team.
+
+- Source: https://research.intezer.com/authors/ryan/
+- Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
+
+
+Ryan is a security researcher analyzing malware and scripts. Formerly, he was a researcher on Anomali’s Threat Research Team.
+
+## Posts
+
+- [Rubber Ducky in the Sky](https://research.intezer.com/blog/2026/09/rubber-ducky-in-the-sky/) (2026-09-01): A one-letter typo in a mouse setup address led to a “privacy browser” hiding a remote-control engine in a Microsoft-signed MSIX, part of a ten-year chain.
+- [Babble Babble Babble Babble Babble Babble BabbleLoader](https://research.intezer.com/blog/2024/11/babble-babble-babble-babble-babble-babble-babbleloader/) (2024-11-17): BabbleLoader uses junk code, metamorphism, runtime API resolution and anti-sandbox checks to evade traditional and AI-based detection while delivering stealers.
+- [There's Something About CryptBot: Yet Another Silly Stealer (YASS)](https://research.intezer.com/blog/2024/09/cryptbot-yet-another-silly-stealer-yass/) (2024-09-10): YASS, an infostealer labelled CryptBot but sharing little of its code, arrives via the MustardSandwich downloader and IDATLOADER and can drop NetSupport.
+- [Dissecting SSLoad Malware: A Comprehensive Technical Analysis](https://research.intezer.com/blog/2024/06/ssload-technical-malware-analysis/) (2024-06-10): SSLoad’s chain from a phishing MSI to PhantomLoader, hidden in a patched 360 Total Security DLL, and a Rust downloader that reads its C2 from Telegram.
+- [Understanding Memory Threats and Forensic Tools](https://research.intezer.com/docs/memory/tools/) (2024-04-23): Memory forensics for in-memory threats: what it recovers, why manual analysis is hard, and finding a Cobalt Strike beacon with WinPmem, Volatility and YARA.
+- [Operation HamsaUpdate: A Sophisticated Campaign Delivering Wipers Puts Israeli Infrastructure at Risk](https://research.intezer.com/blog/2023/12/stealth-wiper-israeli-infrastructure/) (2023-12-20): Phishing aimed at Israeli F5 users abused a real BIG-IP flaw to deliver new wipers, Hatef for Windows and Hamsa for Linux, plus the Handala AutoIt loader.
+- [Malware Reverse Engineering – Unraveling the Secrets of Encryption in Malware](https://research.intezer.com/blog/2023/08/unraveling-malware-encryption-secrets/) (2023-08-07): How malware uses XOR, stream and block ciphers and RSA, and how to spot encryption when reversing: imports, CAPA, RC4, ChaCha20 and AES patterns, debugging.
+- [How Hackers Use Binary Padding to Outsmart Sandboxes and Infiltrate Your Systems](https://research.intezer.com/blog/2023/05/how-hackers-use-binary-padding-to-outsmart-sandboxes/) (2023-05-18): Binary padding inflates PE files with junk data to change hashes and beat sandbox size limits. PufferPhishing pads files that still compress by over 90%.
+- [Phishing Campaign Targets Chinese Nuclear Energy Industry](https://research.intezer.com/blog/2023/03/phishing-campaign-targets-nuclear-energy-industry/) (2023-03-24): A phishing campaign against China’s nuclear energy industry delivers Excel and CHM payloads, using tactics and techniques that align with Bitter APT.
+- [Detection Rules for Lightning Framework (and How to Make Them With Osquery)](https://research.intezer.com/blog/2022/08/lightning-framework-linux-detection-rules-osquery/) (2022-08-03): Osquery queries for detecting Lightning Framework on Linux, covering its file artifacts, persistence and rootkits, packaged as a ready-to-use query pack.
+- [Lightning Framework: New Undetected "Swiss Army Knife" Linux Malware ⚡](https://research.intezer.com/blog/2022/07/lightning-framework-new-linux-threat/) (2022-07-21): Lightning Framework is a previously undetected modular Linux malware with a downloader, core module and plugins. It can install rootkits and open SSH.
+- [New Conversation Hijacking Campaign Delivering IcedID](https://research.intezer.com/blog/2022/03/conversation-hijacking-campaign-delivering-icedid/) (2022-03-28): An IcedID campaign hijacks email threads from compromised Exchange servers and delivers ISO files with LNK and DLL payloads to bypass Mark-of-the-Web.
+- [Make your First Malware Honeypot in Under 20 Minutes](https://research.intezer.com/blog/2022/01/how-to-make-malware-honeypot/) (2022-01-20): Set up a malware honeypot in the cloud with open-source software in under 20 minutes and analyze the attacks it catches, plus the IoCs our honeypot collected.
+- [New SysJoker Backdoor Targets Windows, Linux, and macOS](https://research.intezer.com/blog/2022/01/new-backdoor-sysjoker/) (2022-01-11): SysJoker is a multi-platform backdoor for Windows, macOS and Linux, found on a Linux web server at an educational institution. Analysis, IoCs and detections.
+- [Vermilion Strike: Linux and Windows Re-implementation of Cobalt Strike](https://research.intezer.com/blog/2021/09/vermilionstrike-reimplementation-cobaltstrike/) (2021-09-13): Vermilion Strike is an undetected Linux re-implementation of Cobalt Strike Beacon, with matching Windows samples, used against telecom, government and finance.
+- [How to Detect Cobalt Strike](https://research.intezer.com/blog/2021/08/cobalt-strike-detect-this-persistent-threat/) (2021-08-18): Cobalt Strike Beacon arrives via Office macros, supply chain attacks, living off the land and EXE files. How to detect each with static and dynamic analysis.
+- [New Attacks on Kubernetes via Misconfigured Argo Workflows](https://research.intezer.com/blog/2021/07/new-attacks-on-kubernetes-via-misconfigured-argo-workflows/) (2021-07-20): Misconfigured Argo Workflows instances let attackers run unauthorized code on Kubernetes clusters. We found operators already using them to drop cryptominers.
+- [Energy Sector and its Suppliers Targeted in Global Phishing Campaign](https://research.intezer.com/blog/2021/07/global-phishing-campaign-targets-energy-sector-and-its-suppliers/) (2021-07-07): Typosquatted and spoofed emails with IMG, ISO or CAB attachments drop Agent Tesla, Formbook and other stealers on energy, oil and gas firms and their suppliers.
+- [Klingon RAT Holding on for Dear Life](https://research.intezer.com/blog/2021/06/klingon-rat-holding-on-for-dear-life/) (2021-06-17): Klingon RAT is a Go remote access trojan with mostly unique code that kills antivirus processes, uses many persistence and UAC bypass methods and TLS C2.
+

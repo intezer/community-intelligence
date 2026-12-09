@@ -1,0 +1,1293 @@
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Intezer Research – Jay Rosenberg</title><link>https://research.intezer.com/authors/jay/</link><description>Recent content in Jay Rosenberg on Intezer Research</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Wed, 31 Oct 2018 00:00:00 +0000</lastBuildDate><atom:link href="https://research.intezer.com/authors/jay/index.xml" rel="self" type="application/rss+xml"/><item><title>Paleontology: The Unknown Origins of Lazarus Malware</title><link>https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/</link><pubDate>Wed, 31 Oct 2018 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/</guid><description>
+&lt;p&gt;As seen by security researchers across the world and proven in a joint research
+by McAfee and Intezer, Lazarus, one of the groups operating from North Korea,
+has consistently reused code in their malware toolset. There is a common
+pattern among the code of the malware that researchers and reverse engineers
+alike find during their analysis. It has already been known that they have used
+open source projects, like one from CodeProject we documented in
+&lt;a href="https://intezer.com/blog/research/north-korea-iran-use-codeproject-develop-malware/?utm_campaign=research-blog&amp;amp;utm_content=paleontology-the-unknown-origins-of-lazarus-malware&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;another blog&lt;/a&gt;
+post, or open source RATs like Gh0st RAT.&lt;/p&gt;
+&lt;p&gt;This code, as described, has always been thought to be created originally by
+the DPRK since the time they are thought to have started being active in 2007
+until the present. We recently found some samples via our Vaccine feature (Yara
+signatures) on VirusTotal with very low detections dating back to 2016 which
+led us to find the origins of their toolset – an open source RAT called
+CasperPhpTrojan, available on a Chinese website for open source projects.&lt;/p&gt;
+&lt;h2&gt;CASPERTROY Malware&lt;span class="hx:absolute hx:-mt-20" id="caspertroy-malware"&gt;&lt;/span&gt;
+&lt;a href="#caspertroy-malware" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Originally, the sample that we found in the wild, hit a Lazarus signature and
+only had 3/65 detections in VirusTotal. After checking it in Intezer Analyze,
+we saw code reuse shared with Red Gambler, as originally reported by
+&lt;a href="https://global.ahnlab.com/global/upload/download/asecreport/ASEC%20REPORT_vol.91_ENG.pdf"target="_blank" rel="noopener"&gt;AhnLab&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig1.png" title="Malware sample first compiled in 2016, with RedGambler code genes as analyzed in Intezer." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Malware sample first compiled in 2016, with RedGambler code genes as analyzed in Intezer.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We can also see on the trojan that the internal name for this module is called
+“DllTroy.dll” which is known to be associated with Lazarus.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The string reuse is where the interesting finding comes from and will soon
+reveal where we got the name CasperTroy from. The reused strings are in general
+Lazarus samples used throughout different cyber campaigns, Operation Troy, a
+Lazarus cyber campaign beginning in 2011, and Prioxer, another tool in their
+arsenal.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig3.png" title="Lazarus String" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Lazarus String&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We see the same overlap of strings and decided to search &lt;code&gt;7d414e351603fa&lt;/code&gt; on
+Google, resulting in only 7 results, which will bring us to the next topic of
+this research – where did DPRK’s malware toolset originate?&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;The Origins: CasperPHPTrojan&lt;span class="hx:absolute hx:-mt-20" id="the-origins-casperphptrojan"&gt;&lt;/span&gt;
+&lt;a href="#the-origins-casperphptrojan" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The source code to this open source trojan, CasperPhpTrojan, was originally
+posted on a Chinese open source project website pudn[.]com. We downloaded the
+source code, read through it, compiled it, and recognized similar occurrences
+in Lazarus malware. We would like to show you some of the evidence we have
+gathered by comparing the original code to the disassembly of different Lazarus
+binaries. Also, much of this evidence has been documented in a previous blog
+&lt;a href="../../../2017/12/blockbusted-lazarus-blockbuster-north-korea/"&gt;post&lt;/a&gt; where we
+spoke about strange occurrences in the code and the same code being reused
+again and again — even when the code was believed to be a mistake, like the
+third example below.&lt;/p&gt;
+&lt;p&gt;HTTP Header (various campaigns &amp;amp; malware)&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig5.png" title="CASPER.CPP" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;CASPER.CPP&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig6.png" title="Disassembly of multiple different Lazarus samples" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Disassembly of multiple different Lazarus samples&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;TrojUploader Function&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig7.png" title="casper_trojan.cpp" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;casper_trojan.cpp&lt;/figcaption&gt;
+&lt;/figure&gt; &lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig8.png" title="TDrop Sample" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;TDrop Sample&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;GetProcAddress(LoadLibrary(“Kernel32.dll”), “GetProcAddress”);&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig9.png" title="CASPER.CPP" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;CASPER.CPP&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig10.png" title="Lazarus samples from 2014 and 2017" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Lazarus samples from 2014 and 2017&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;API Resolution&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig11.png" title="casper_inject.cpp" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;casper_inject.cpp&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/paleontology-the-unknown-origins-of-lazarus-malware/images/fig12.png" title="Various Lazarus samples" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Various Lazarus samples&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Although there are many modifications Lazarus made to CasperPhpTrojan, the base
+is primarily the same and we believe that when the source code is compiled
+under the correct environment with the correct flags, we can find even more
+correlations between the compiled code and Lazarus binaries. It looks like it
+is the base of their toolset and may strengthen the reason why we found so many
+code connections between Lazarus malware in our comprehensive research with
+McAfee about the DPRK.&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;CasperTroy (2016) Droppers:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;458ffcc41959599f8dab1fd4366c9a50efefa376e42971c4a436aa7fd697a396
+d1cf03fbcb6471d44b914c2720821582fb3dd81cb543f325b2780a5e95046395&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;CasperTroy (2016) RATs:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;ec73fe2ecc2e0425e4aeb1f01581b50c5b1f8e85475c20ea409de798e6469608
+c62ec66e45098d2c41bfd7a674a5f76248cf4954225c2d3a2cfcd023daa93522
+926a2e8c2baa90d504d48c0d50ca73e0f400d565ee6e07ad6dafdd0d7b948b0e&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;CasperTroy C&amp;amp;Cs:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;http://ready-jetkorea[.]com/data/file/pop/write_ok.php
+http://plsong[.]com/xe/addons/counter/conf/write_ok.php&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Shared Code Examples:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;TDrop f4b7b36e9c940937748d5bba3beb82b7c3636f084e5e913c7a5ad3ad623ffbc5
+MYDOOM 1b6a1320fba00dd2e56e35cf6f11f941deabcb6e4dba7ea773ded7e3d648ec54
+KoreDos 068b89e2ec5655d006f2788ea328e5f12bd57ba761ee03c4de2fb0aa01c92c7f
+DarkSeoul 4915f53221dc7786710a7a82a9cb00cf8468e0d1155a1355c9eb17e8cddfd265
+Blockbuster 6724c041fe0df61a619006bf1df4a759f4f22a65e2afda32501760ebc9ebe25d&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>APT37: Final1stspy Reaping the FreeMilk</title><link>https://research.intezer.com/blog/2018/10/apt37-final1stspy-reaping-the-freemilk/</link><pubDate>Wed, 03 Oct 2018 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2018/10/apt37-final1stspy-reaping-the-freemilk/</guid><description>
+&lt;p&gt;Researchers at Palo Alto Networks recently published a report regarding the
+&lt;a href="https://researchcenter.paloaltonetworks.com/2018/09/unit42-new-konni-malware-attacking-eurasia-southeast-asia/"target="_blank" rel="noopener"&gt;NOKKI&lt;/a&gt;
+malware, which has shared code with KONNI and, although not in the report by
+Palo Alto,
+&lt;a href="https://malware.lu/assets/files/articles/RAP003_KimJongRAT-Stealer_Analysis.1.0.pdf"target="_blank" rel="noopener"&gt;KimJongRAT&lt;/a&gt;
+(discovered by &lt;a href="https://twitter.com/r00tbsd"target="_blank" rel="noopener"&gt;Paul Rascagnères&lt;/a&gt; of Cisco Talos
+in 2013), and another report on how there is evidence of the
+&lt;a href="https://researchcenter.paloaltonetworks.com/2018/10/unit42-nokki-almost-ties-the-knot-with-dogcall-reaper-group-uses-new-malware-to-deploy-rat/"target="_blank" rel="noopener"&gt;NOKKI malware connecting to the North Korean threat actor&lt;/a&gt;
+known as APT37, Reaper, or Group123.&lt;/p&gt;
+&lt;p&gt;The malicious document related to NOKKI, using VBScript, downloads a newly
+discovered malware named Final1stspy, due to the PDB string inside. As noted by
+Palo Alto Networks, Final1stspy comes in 2 components, the EXE named &amp;ldquo;LoadDll&amp;rdquo;
+with the sole purpose of loading up a DLL payload, internally named
+&amp;ldquo;hadowexecute.&amp;rdquo; After collecting information about the infected computer, the
+end result is that the DOGCALL malware, also known as ROKRAT, is downloaded as
+the final payload, thus being one of the links between NOKKI and APT37.&lt;/p&gt;
+&lt;h2&gt;Links Through Code Reuse&lt;span class="hx:absolute hx:-mt-20" id="links-through-code-reuse"&gt;&lt;/span&gt;
+&lt;a href="#links-through-code-reuse" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The DLL payload component under the hash that was listed in the report was not
+available on VirusTotal. We created some YARA signatures from the code of
+“LoadDll” and did a hunt via VirusTotal. Since the EXE component shares code
+with the DLL, the YARA hunt led us to find an earlier version of the DLL
+component of Final1stspy with 2/67 detections, compilation timestamp of May 21,
+2018, and first upload to VirusTotal date of July 11, 2018. This is an earlier
+version than described in the Palo Alto report. After obtaining the
+hadowexecute DLL component, we checked to see if there was any code reuse in
+the Intezer Analyze™ system.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/10/apt37-final1stspy-reaping-the-freemilk/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;We see that there is some code shared between the EXE component of Final1stspy
+and other code that has been seen before in the FreeMilk campaign which
+utilized ROKRAT.&lt;/p&gt;
+&lt;p&gt;Let’s see the shared code between ROKRAT and Final1stspy by doing comparison of
+these functions in IDA. If you take a look, there is an identical match between
+them.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/10/apt37-final1stspy-reaping-the-freemilk/images/fig2.png" title="ROKRAT &amp;amp; Final1stspy hadowexecute function comparison" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;ROKRAT &amp;amp; Final1stspy hadowexecute function comparison&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;This function is unique code that has only been seen before in Group123’s
+ROKRAT and the DLL component of Final1stspy. The identical function gathers
+information about the operating system and stores it in the same format.&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The evidence in Group123 being the threat actor involved here does not only lie
+in the final delivered payload, but in the code itself. This code reuse
+provides more evidence towards the relationship of KimJongRAT, KONNI, NOKKI,
+Final1stspy, ROKRAT, and APT37.&lt;/p&gt;
+&lt;h2&gt;IoCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Final1stspy&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;2011b9aa61d280ca9397398434af94ec26ddb6ab51f5db269f1799b46cf65a76 (DLL)
+0669c71740134323793429d10518576b42941f9eee0def6057ed9a4ba87a3a9a (DLL)
+fb94a5e30de7afd1d9072ccedd90a249374f687f16170e1986d6fd43c143fb3a (EXE)&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Group 123 (FreeMilk / ROKRAT Samples)&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;99c1b4887d96cb94f32b280c1039b3a7e39ad996859ffa6dd011cf3cca4f1ba5
+01045aeea5198cbc893066d7e496f1362c56a154f093d1a8107cecad8d4e4df2
+26ad5f8889d10dc45dcf1d3c626416eb604f5fe4a7268e044f17a3ab6ff14e53
+65ec544841dbe666d20de086495158128ddffb8b076ddb801a3f2dc250481135
+7f35521cdbaa4e86143656ff9c52cef8d1e5e5f8245860c205364138f82c54df
+ef40f7ddff404d1193e025081780e32f88883fa4dd496f4189084d772a435cb2&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>Prince of Persia: The Sands of Foudre</title><link>https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/</link><pubDate>Fri, 17 Aug 2018 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/</guid><description>
+&lt;h2&gt;Introduction&lt;span class="hx:absolute hx:-mt-20" id="introduction"&gt;&lt;/span&gt;
+&lt;a href="#introduction" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;In the past couple years, Palo Alto Networks reported on the &amp;ldquo;Prince of Persia&amp;rdquo;
+malware campaign which is believed to be of Iranian origin and ongoing for more
+than 10 years. The original research, published in 2016, called the malware
+&lt;a href="https://researchcenter.paloaltonetworks.com/2016/05/prince-of-persia-infy-malware-active-in-decade-of-targeted-attacks/"target="_blank" rel="noopener"&gt;Infy&lt;/a&gt;
+and their second report, published in 2017, named the upgraded malware Foudre.
+The name
+&amp;ldquo;&lt;a href="https://researchcenter.paloaltonetworks.com/2017/08/unit42-prince-persia-ride-lightning-infy-returns-foudre/"target="_blank" rel="noopener"&gt;Foudre&lt;/a&gt;&amp;rdquo;
+comes from a string in the binary used to check if the computer is already
+infected. At the time of their blog post, Palo Alto Networks stated the version
+of Foudre they observed were versions 1 and 2. We have found new evidence of
+the Prince of Persia campaign active by finding a new version of the Foudre
+malware, version 8.&lt;/p&gt;
+&lt;p&gt;In this blog post, we are only going to focus on the new, unique, interesting
+features of the new version of Foudre, and its related campaign&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/images/fig1.png" title="Internal version name of Foudre v8" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Internal version name of Foudre v8&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;No to The Forced Hijab&lt;span class="hx:absolute hx:-mt-20" id="no-to-the-forced-hijab"&gt;&lt;/span&gt;
+&lt;a href="#no-to-the-forced-hijab" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Similarly to the samples noted in previous reports, this new malware also comes
+packaged in a WinRAR SFX archive including multiple malicious binaries and a
+media file. The media file in this case is a video in the MP4 format showing a
+woman in Iran walking around and at the end pulling off her hijab. In the
+video, there is text written in Farsi with a hashtag, بنه به حجاب اجباری#,
+literally translating to &amp;ldquo;no to the forced hijab.&amp;rdquo; This hashtag is in reference
+to protesters in Iran who are protesting the mandatory use of the hijab for
+women and the video is meant to distract the victim while the Foudre malware
+gets installed in the background.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/images/fig2.png" title="Screenshot from the video bundled in the malware" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Screenshot from the video bundled in the malware&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Foudre is a remote access tool and has the ability to remotely execute
+commands, steal information about the infected target (such as keystrokes,
+process information, etc), and auto-update itself. Most of the code and
+functionality from the previous versions of Foudre and Infy was reused and can
+be read about in the reports linked above, so we are only going to focus on the
+new, unique, interesting features and the linkage of code reuse from previous
+versions.&lt;/p&gt;
+&lt;h2&gt;Code Reuse&lt;span class="hx:absolute hx:-mt-20" id="code-reuse"&gt;&lt;/span&gt;
+&lt;a href="#code-reuse" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;After uploading the WinRAR SFX to Intezer Analyze™, the files inside were
+statically extracted which reveals 3 binaries, a lockbox3 signature, and the
+video mentioned above.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Using our new Show Code feature, we can see code overlapping with Foudre and
+Infy.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/images/fig4.png" title="Code overlap with Foudre" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Code overlap with Foudre&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/images/fig5.png" title="Code overlap with Infy" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Code overlap with Infy&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;New Features/Changes&lt;span class="hx:absolute hx:-mt-20" id="new-featureschanges"&gt;&lt;/span&gt;
+&lt;a href="#new-featureschanges" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;First of all, the main binary of the upgraded Foudre malware is mostly
+undetected on
+&lt;a href="https://www.virustotal.com/#/file/c7279a32329ebb1ab5c1cdbfbddb5a167e1505340c3ca72e837a222ff92665a6/detection"target="_blank" rel="noopener"&gt;VirusTotal&lt;/a&gt;
+with only 3/67 detections.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/images/fig6.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;In the latest version of Foudre, there are 2 modules. One of the modules
+(i7234.dll) has the export &amp;ldquo;D1&amp;rdquo; and the other module (d388) exports &amp;ldquo;D2&amp;rdquo; as a
+function. We are going to refer to the different binaries based on their
+exports, D1 and D2. The third binary never gets launched and is still under
+investigation. We will release more details about it on a further date. The
+WinRAR SFX and D1 module only get executed once. The following features/changes
+are spread across the WinRAR SFX, D1, and D2:&lt;/p&gt;
+&lt;p&gt;WinRAR SFX Dropper:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;WinRAR SFX has icon of girl with hijab from video&lt;/li&gt;
+&lt;li&gt;Extracts files&lt;/li&gt;
+&lt;li&gt;Launches D1 (&lt;code&gt;i7234.dll&lt;/code&gt;) with rundll32 and executes export D1&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;D1:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;D1 executes the mp4 file&lt;/li&gt;
+&lt;li&gt;Checks if finds a window &amp;ldquo;TNRRDPKE2&amp;rdquo; means it’s already running&lt;/li&gt;
+&lt;li&gt;Copies D2 and key to &lt;code&gt;%APPDATA%&lt;/code&gt; with filenames a.n and p.k and creates a
+shortcut in the folder named &amp;ldquo;an.lnk&amp;rdquo;
+&lt;code&gt;C:\WINDOWS\system32\rundll32.exe a.n D2 838238125&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Deletes these files from TEMP folder&lt;/li&gt;
+&lt;li&gt;Stores name of D2 (a.n) in &lt;code&gt;HKEY_CURRENT_USER\Software\temp&lt;/code&gt; in key called
+&amp;ldquo;ran2&amp;rdquo;&lt;/li&gt;
+&lt;li&gt;Checks &lt;code&gt;HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run&lt;/code&gt; for
+SnailDriver&lt;/li&gt;
+&lt;li&gt;Creates autorun for an.lnk&lt;/li&gt;
+&lt;li&gt;Checks for &lt;code&gt;%PROGRAMFILES%\Kaspersky Lab&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Launches D2 with rundll32 &lt;code&gt;C:\WINDOWS\system32\rundll32.exe a.n D2 838238125&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;D2 has mostly the same features as reported in the older versions of Foudre but
+this table shows the main changes:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Foudre&lt;/th&gt;
+&lt;th&gt;Version 2&lt;/th&gt;
+&lt;th&gt;Version 8&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Browser Stealer Support&lt;/td&gt;
+&lt;td&gt;Microsoft Edge, Internet Explorer, Mozilla Firefox and, Google Chrome&lt;/td&gt;
+&lt;td&gt;Opera, Microsoft Edge, Internet Explorer, Mozilla Firefox and, Google Chrome&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Domain Generation Algorithm&lt;/td&gt;
+&lt;td&gt;Yes&lt;/td&gt;
+&lt;td&gt;Yes, different (see below)&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;VirusTotal Detections&lt;/td&gt;
+&lt;td&gt;41/66&lt;/td&gt;
+&lt;td&gt;3/67&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;String Encryption&lt;/td&gt;
+&lt;td&gt;Yes&lt;/td&gt;
+&lt;td&gt;No&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Already Running Detection String&lt;/td&gt;
+&lt;td&gt;TNRRDPKE&lt;/td&gt;
+&lt;td&gt;TNRRDPKE2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2&gt;Domain Generation Algorithm (DGA)&lt;span class="hx:absolute hx:-mt-20" id="domain-generation-algorithm-dga"&gt;&lt;/span&gt;
+&lt;a href="#domain-generation-algorithm-dga" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The DGA used by version 8 of Foudre has only changed slightly from the previous
+versions.&lt;/p&gt;
+&lt;p&gt;In the previous versions, the DGA algorithm was calculated by the following
+algorithm (credit to &lt;a href="https://twitter.com/xedi25"target="_blank" rel="noopener"&gt;Esmid Idrizovic&lt;/a&gt;):&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;ToHex(CRC32(&amp;#34;NRV1&amp;#34; &amp;#43; year &amp;#43; month &amp;#43; week_number)) &amp;#43; (&amp;#34;.space&amp;#34;|&amp;#34;.net&amp;#34;|&amp;#34;.top&amp;#34;)&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;There are two minor differences now when calculating the C2. NRV1 was replaced
+with NRTV1 and .dynu.net was added as suffix to the domain making the algorithm
+now:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;ToHex(CRC32(&amp;#34;NRTV1&amp;#34; &amp;#43; year &amp;#43; month &amp;#43; week_number)) &amp;#43; (&amp;#34;.space&amp;#34;|&amp;#34;.net&amp;#34;|&amp;#34;.top&amp;#34;|&amp;#34;.dynu.net&amp;#34;)&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;A few of the calculated domains were added to the bottom of the report in the
+IoCs section. The domains up to week of September 9, 2018 (week 35) have been
+registered in Panama and resolve to the same IP address &lt;code&gt;185[.]61[.]154[.]26&lt;/code&gt;.
+The oldest domain using this algorithm we could find that was registered was
+registered for the week of November 5, 2017.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/08/prince-of-persia-the-sands-of-foudre/images/fig7.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Due to the content of the video and the information from the reports on
+previous versions of Foudre, we believe the targets are mostly Iranian
+citizens. We have registered some of the future generated domains to prevent
+the attack, and will update the post with information in regards to the
+infected victims.&lt;/p&gt;
+&lt;h2&gt;IoCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;Files&lt;span class="hx:absolute hx:-mt-20" id="files"&gt;&lt;/span&gt;
+&lt;a href="#files" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;WinRAR SFX c38533b85e4750e6f649cc407a50031de0984a8f3d5b90600824915433a5e218
+D1 DLL a02ce6768662ef250d248c158f26129dd4dfab30845d07962fbfe7aa19b16db9
+D2 DLL c7279a32329ebb1ab5c1cdbfbddb5a167e1505340c3ca72e837a222ff92665a6
+Unknown Binary cef161a220e019acc9ae79924a477c64aac2d6cc04126bb3f4a9f8452515f40f
+MP4 dbed2ca2e9c53dd72c3ed3ce60e603c6c91c80152f924d97d8514781e6d9e26f
+lockbox3 signature d2645d16e869addd099727c3c58438c2f6935d92c00f9e4b237ef498de1dad87&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h3&gt;Network&lt;span class="hx:absolute hx:-mt-20" id="network"&gt;&lt;/span&gt;
+&lt;a href="#network" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;185[.]61[.]154.26
+ns1[.]cf75d89b[.]space
+ns2[.]cf75d89b[.]space
+Week 32 (Aug 5) - fe19f97f[.]space
+Week 33 (Aug 12) - 891ec9e9[.]space
+Week 34 (Sept 2) - 177a5c4a[.]space
+Week 35 (Sept 9) - 607d6cdc[.]space
+Week 36 (Sept 16) - f8b65751[.]space
+Week 37 (Sept 23) - 8fb167c7[.]space
+Week 38 (Sept 30) - 1f0e7a56[.]space
+Week 39 (Oct 7) - 68094ac0[.]space
+Week 40 (Oct 14) - 1d8bfc20[.]space&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>Examining Code Reuse Reveals Undiscovered Links Among North Korea’s Malware Families</title><link>https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/</link><pubDate>Mon, 06 Aug 2018 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/</guid><description>
+&lt;p&gt;&lt;em&gt;This research is a joint effort of
+&lt;a href="https://twitter.com/ChristiaanBeek"target="_blank" rel="noopener"&gt;Christiaan Beek&lt;/a&gt;, lead scientist &amp;amp; sr.
+principal engineer at McAfee, and
+&lt;a href="https://twitter.com/jaytezer"target="_blank" rel="noopener"&gt;Jay Rosenberg&lt;/a&gt;, senior security researcher at
+Intezer, and can be found in the McAfee Labs blog as well.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Attacks from the online groups Lazarus, Silent Chollima, Group 123, Hidden
+Cobra, DarkSeoul, Blockbuster, Operation Troy, and 10 Days of Rain are believed
+to have come from North Korea. But how can we know with certainty? And what
+connection does a DDoS and disk-wiping attack from July 4, 2009, have with
+WannaCry, one of the largest cyberattacks in the history of the cyber sphere?&lt;/p&gt;
+&lt;p&gt;From the Mydoom variant Brambul to the more recent Fallchill, WannaCry, and the
+targeting of cryptocurrency exchanges, we see a distinct timeline of attacks
+beginning from the moment North Korea entered the world stage as a significant
+threat actor.&lt;/p&gt;
+&lt;p&gt;Bad actors have a tendency to unwittingly leave fingerprints on their attacks,
+allowing researchers to connect the dots between them. North Korean actors have
+left many of these clues in their wake and throughout the evolution of their
+malware arsenal.&lt;/p&gt;
+&lt;p&gt;This post reflects months of research; in it we will highlight our code
+analysis illustrating key similarities between samples attributed to the
+Democratic People’s Republic of Korea, a shared networking infrastructure, and
+other revealing data hidden within the binaries. Together these puzzle pieces
+show the connections between the many attacks attributed to North Korea and
+categorize different tools used by specific teams of their cyber army.&lt;/p&gt;
+&lt;h2&gt;Valuable context&lt;span class="hx:absolute hx:-mt-20" id="valuable-context"&gt;&lt;/span&gt;
+&lt;a href="#valuable-context" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;This article is too short to dig deeply into the history, politics, and
+economic changes of recent years. Nonetheless, we must highlight some events to
+put past and present cyber events into perspective. The DPRK, like any country,
+wants to be as self-sufficient and independent as possible. However, for
+products such as oil, food, and foreign currency for trading, the country lacks
+resources and has to find ways of acquiring them. What can a nation do when
+legal international economics are denied? To survive, it must gain foreign
+currency for trading. One of the oldest ways to do this is to join the worlds
+of gambling (casinos) and drugs. In 2005, the United States wanted to shut down
+North Korean enterprises involved in illegal operations. They investigated a
+couple of banks in Asia that seemed to have ties with North Korea and operated
+as money laundering sites. One bank in particular is controlled by a
+billionaire gambling mogul who started a casino in Pyongyang and has close ties
+to Pyongyang. That bank, based in Macau, came back into the picture during an
+attack on the SWIFT financial system of a bank in Vietnam in 2015. The Macau
+bank was listed twice in the malware’s code as a recipient of stolen funds:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig1.png" title="SWIFT code in malware." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;SWIFT code in malware.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Code reuse&lt;span class="hx:absolute hx:-mt-20" id="code-reuse"&gt;&lt;/span&gt;
+&lt;a href="#code-reuse" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;There are many reasons to reuse malware code, which is very common in the world
+of cybercrime. If we take an average ransomware campaign, for example, once the
+campaign becomes less successful, actors often change some of basics such as
+using a different packer to bypass defenses. With targeted campaigns, an
+adversary must keep its tools undetected for as long as possible. By
+identifying reused code, we gain valuable insights about the “ancestral
+relations” to known threat actors or other campaigns. Our research was heavily
+focused on this type of analysis.&lt;/p&gt;
+&lt;p&gt;In our years of investigating cyber threats, we have seen the DPRK conduct
+multiple cyber campaigns. In North Korea, hackers’ skills determine which cyber
+units they work for. We are aware two major focuses of DPRK campaigns: one to
+raise money, and one to pursue nationalist aims. The first workforce gathers
+money for the nation, even if that means committing cybercrime to hack into
+financial institutions, hijack gambling sessions, or sell pirated and cracked
+software. Unit 180 is responsible for illegally gaining foreign currency using
+hacking techniques. The second workforce operates larger campaigns motivated by
+nationalism, gathering intelligence from other nations, and in some cases
+disrupting rival states and military targets. Most of these actions are
+executed by Unit 121.&lt;/p&gt;
+&lt;p&gt;We focused in our research on the larger-scale nationalism-motivated campaigns,
+in which we discovered many overlaps in code reuse. We are highly confident
+that nation-state–sponsored groups were active in these efforts.&lt;/p&gt;
+&lt;h2&gt;Timeline&lt;span class="hx:absolute hx:-mt-20" id="timeline"&gt;&lt;/span&gt;
+&lt;a href="#timeline" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We created a timeline of most of the malware samples and noticeable campaigns
+that we examined. We used primarily open-source blogs and papers to build this
+timeline and used the malware artifacts as a starting point of our research.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig2.png" title="Timeline of malware and campaigns." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Timeline of malware and campaigns.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Analysis and observations&lt;span class="hx:absolute hx:-mt-20" id="analysis-and-observations"&gt;&lt;/span&gt;
+&lt;a href="#analysis-and-observations" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;Similarities&lt;span class="hx:absolute hx:-mt-20" id="similarities"&gt;&lt;/span&gt;
+&lt;a href="#similarities" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;During our research, we found many malware family names that are believed to be
+associated with North Korea’s cyber operations. To better understand this
+threat actor and the similarities between the campaigns, we have used Intezer’s
+code similarity detection engine to plot the links between a vast number of
+these malware families.&lt;/p&gt;
+&lt;p&gt;The following graph presents a high-level overview of these relations. Each
+node represents a malware family or a hacking tool (“Brambul,” “Fallchill,”
+etc.) and each line presents a code similarity between two families. A thicker
+line correlates to a stronger similarity. In defining similarities, we take
+into account only unique code connections, and disregard common code or
+libraries. This definition holds both for this graph and our entire research.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;We can easily see a significant amount of code similarities between almost
+every one of the attacks associated with North Korea. Our research included
+thousands of samples, mostly unclassified or uncategorized. This graph was
+plotted using a dataset of only several hundred samples, so there might be more
+connections than displayed here.&lt;/p&gt;
+&lt;h3&gt;Deep technical analysis&lt;span class="hx:absolute hx:-mt-20" id="deep-technical-analysis"&gt;&lt;/span&gt;
+&lt;a href="#deep-technical-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;During our research, we came across many code similarities between North Korean
+binaries that had not been seen before. Some of these attacks and malware have
+not been linked to one another, at least publicly. We will showcase four
+examples of reused code that has been seen only in malware attributed to North
+Korea.&lt;/p&gt;
+&lt;h4&gt;Common SMB module&lt;span class="hx:absolute hx:-mt-20" id="common-smb-module"&gt;&lt;/span&gt;
+&lt;a href="#common-smb-module" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;The first code example appeared in the server message block (SMB) module of
+WannaCry in 2017, Mydoom in 2009, Joanap, and DeltaAlfa. Further shared code
+across these families is an AES library from CodeProject. These attacks have
+been attributed to Lazarus; that means the group has reused code from at least
+2009 to 2017.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig4.png" title="Code overlap of a MYDOOM sample" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Code overlap of a MYDOOM sample&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;In the next screenshots we highlight the exact code block that reflects the SMB
+module we found in campaigns other than WannaCry and Mydoom.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig5.png" title="An SMB module common to several attacks." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;An SMB module common to several attacks.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;A lot has been written about
+&lt;a href="https://securingtomorrow.mcafee.com/mcafee-labs/analysis-wannacry-ransomware/"target="_blank" rel="noopener"&gt;WannaCry&lt;/a&gt;.
+As we analyze the code against our databases, we can draw the following
+overview:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig6.png" title="WannaCry code comparison overview." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;WannaCry code comparison overview.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;For our research we compared the three major variants of WannaCry. An early
+release, called a beta, from February 2017, one from April, and the infamous
+one that hit the world in May.&lt;/p&gt;
+&lt;h4&gt;Common file mapping&lt;span class="hx:absolute hx:-mt-20" id="common-file-mapping"&gt;&lt;/span&gt;
+&lt;a href="#common-file-mapping" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;The second example demonstrates code responsible for mapping a file and using
+the XOR key 0xDEADBEEF on the first four bytes of the file. This code has
+appeared in the malware families NavRAT and Gold Dragon, plus a certain DLL
+from the South Korean gambling hacking campaign. These three RATs are thought
+to be affiliated with North Korea’s Group 123. NavRAT and the gambling DLL
+share more code, making them closer variants.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig7.png" title="Code overlap in a NavRAT sample" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Code overlap in a NavRAT sample&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig8.png" title="Code overlap in a NavRAT sample" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Code overlap in a NavRAT sample&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h4&gt;Unique net share&lt;span class="hx:absolute hx:-mt-20" id="unique-net-share"&gt;&lt;/span&gt;
+&lt;a href="#unique-net-share" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;The third example, responsible for launching a cmd.exe with a net share, has
+been seen in 2009’s Brambul, also known as SierraBravo, as well as KorDllBot in
+2011. These malware families are also attributed to the Lazarus group.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig9.png" title="Code overlap of a SierraBravo (Brambul) sample." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Code overlap of a SierraBravo (Brambul) sample.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig10.png" title="A code block reused in the malware families Brambul/SierraBravo and KorDllBot." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;A code block reused in the malware families Brambul/SierraBravo and KorDllBot.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h4&gt;Operation Dark Hotel&lt;span class="hx:absolute hx:-mt-20" id="operation-dark-hotel"&gt;&lt;/span&gt;
+&lt;a href="#operation-dark-hotel" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;In 2014, Kaspersky reported a more than seven-year campaign against Asian
+hotels, in which the adversaries used an arsenal of tools to break into the
+computers of hotel visitors. Zero days and control servers were used, along
+with the malware family Tapaoux, or DarkHotel, according to the report.&lt;/p&gt;
+&lt;p&gt;While we examined the DPRK samples, we noticed a hit with the Dark Hotel
+samples in our collections. By going through the code, we noticed several
+pieces of code overlap and reuse, for example, with samples from Operation
+Troy.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig11.png" title="Code overlap in a Dark Hotel sample." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Code overlap in a Dark Hotel sample.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Identifying a group&lt;span class="hx:absolute hx:-mt-20" id="identifying-a-group"&gt;&lt;/span&gt;
+&lt;a href="#identifying-a-group" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;By applying what we learned from our comparisons and code-block
+identifications, we uncovered possible new links between malware families and
+the groups using them.&lt;/p&gt;
+&lt;p&gt;With the different pieces of malware we have analyzed, we can illustrate the
+code reuse and sharing between the groups known to be affiliated with North
+Korea.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig12.png" title="Groups and families linked by code reuse." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Groups and families linked by code reuse.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The malware attributed to the group Lazarus has code connections that link many
+of the malware families spotted over the years. Lazarus is a collective name
+for many DPRK cyber operations, and we clearly see links between malware
+families used in different campaigns.&lt;/p&gt;
+&lt;p&gt;The malware (NavRAT, gambling, and Gold Dragon) possibly created by Group 123
+are connected to each other but are separate from those used by Lazarus.
+Although these are different units focusing on different areas, there seems to
+be a parallel structure in which they collaborate during certain campaigns.&lt;/p&gt;
+&lt;h2&gt;MITRE ATT&amp;amp;CK&lt;span class="hx:absolute hx:-mt-20" id="mitre-attck"&gt;&lt;/span&gt;
+&lt;a href="#mitre-attck" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;From our research of these malware samples, we can identify the following
+techniques used by the malware families:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/08/examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families/images/fig13.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;When we zoom in on the Discovery category in the MITRE model, for example, we
+notice that the techniques are typical for first-stage dropper malware. The
+adversary drops these samples on victims’ machines and collects information on
+where they landed in the victims’ networks and which user/access rights they
+gained.&lt;/p&gt;
+&lt;p&gt;In 2018, we saw examples of campaigns in which attackers used PowerShell to
+download and execute these droppers. Once information has been sent to a
+control server, the adversary determines the next steps, which often include
+installing a remote access tool to enable lateral movement on the network and
+pursue the goals of the campaign.&lt;/p&gt;
+&lt;h2&gt;Final words&lt;span class="hx:absolute hx:-mt-20" id="final-words"&gt;&lt;/span&gt;
+&lt;a href="#final-words" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Security vendors and researchers often use different names when speaking about
+the same malware, group, or attack. This habit makes it challenging to group
+all the malware and campaigns. By taking a scientific approach, such as looking
+for code reuse, we can categorize our findings. We believe our research will
+help the security community organize the current “mess” we face in relation to
+North Korean malware and campaigns.&lt;/p&gt;
+&lt;p&gt;We clearly saw a lot of code reuse over the many years of cyber campaigns we
+examined. This indicates the North Koreans have groups with different skills
+and tools that execute their focused parts of cyber operations while also
+working in parallel when large campaigns require a mix of skills and tools.&lt;/p&gt;
+&lt;p&gt;We found our months of research, data gathering, and analysis very satisfying.
+By combining our skills, data, and technology, we were able to draw connections
+and reveal links that we had not seen before. The cybersecurity industry would
+greatly benefit from more collaboration and sharing of information, and we hope
+that this effort between McAfee and Intezer will inspire the community to work
+together more often.&lt;/p&gt;
+&lt;p&gt;The authors thank Costin Raiu for providing them with samples they did not have
+in their collections.&lt;/p&gt;
+&lt;h2&gt;Sources&lt;span class="hx:absolute hx:-mt-20" id="sources"&gt;&lt;/span&gt;
+&lt;a href="#sources" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;Glenn Simpson, Gordon Fairclough, and Jay Solomon, “U.S. Probes Banks’ North
+Korea Ties.” Wall Street Journal, last updated September 8, 2005.&lt;/li&gt;
+&lt;li&gt;Christiaan Beek, “Attacks on SWIFT Banking system benefit from insider
+knowledge.”
+&lt;a href="https://securingtomorrow.mcafee.com/mcafee-labs/attacks-swift-banking-system-benefit-insider-knowledge/"target="_blank" rel="noopener"&gt;https://securingtomorrow.mcafee.com/mcafee-labs/attacks-swift-banking-system-benefit-insider-knowledge/&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Atif Mushtaq, “DDOS Madness Continued…”
+&lt;a href="https://www.fireeye.com/blog/threat-research/2009/07/ddos-madness-climax.html"target="_blank" rel="noopener"&gt;https://www.fireeye.com/blog/threat-research/2009/07/ddos-madness-climax.html&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Ryan Sherstobitoff and Jessica Saavedra-Morales, “Gold Dragon Widens Olympics
+Malware Attacks, Gains Permanent Presence on Victims’ Systems.”
+&lt;a href="https://securingtomorrow.mcafee.com/mcafee-labs/gold-dragon-widens-olympics-malware-attacks-gains-permanent-presence-on-victims-systems/"target="_blank" rel="noopener"&gt;https://securingtomorrow.mcafee.com/mcafee-labs/gold-dragon-widens-olympics-malware-attacks-gains-permanent-presence-on-victims-systems/&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Alex Drozhzhin, “Darkhotel: a spy campaign in luxury Asian hotels.”
+&lt;a href="https://www.kaspersky.com/blog/darkhotel-apt/6613/"target="_blank" rel="noopener"&gt;https://www.kaspersky.com/blog/darkhotel-apt/6613/&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Warren Mercer, Paul Rascagneres, and Jungsoo An, “NavRAT Uses US-North Korea
+Summit As Decoy For Attacks In South Korea.”
+&lt;a href="https://blog.talosintelligence.com/2018/05/navrat.html"target="_blank" rel="noopener"&gt;https://blog.talosintelligence.com/2018/05/navrat.html&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Sergei Shevchenko and Adrian Nish, “Cyber Heist Attribution.”
+&lt;a href="https://baesystemsai.blogspot.com/2016/05/cyber-heist-attribution.html"target="_blank" rel="noopener"&gt;https://baesystemsai.blogspot.com/2016/05/cyber-heist-attribution.html&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Mydoom code reuse report.
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/113ba80f-1680-43d7-b287-cc62f3740fad"target="_blank" rel="noopener"&gt;https://analyze.intezer.com/#/analyses/113ba80f-1680-43d7-b287-cc62f3740fad&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;NavRAT code reuse report.
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/4f19fd5a-a898-4fdf-96c9-d3a4aad817cb"target="_blank" rel="noopener"&gt;https://analyze.intezer.com/#/analyses/4f19fd5a-a898-4fdf-96c9-d3a4aad817cb&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;SierraBravo code reuse report.
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/8da8104e-56e4-49fd-ba24-82978bc1610c"target="_blank" rel="noopener"&gt;https://analyze.intezer.com/#/analyses/8da8104e-56e4-49fd-ba24-82978bc1610c&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Dark Hotel code reuse report.
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=examining-code-reuse-reveals-undiscovered-links-among-north-koreas-malware-families&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/c034e0fe-7825-4f6d-b092-7c5ee693aff4"target="_blank" rel="noopener"&gt;https://analyze.intezer.com/#/analyses/c034e0fe-7825-4f6d-b092-7c5ee693aff4&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Kang Jang-ho, “A foreign currency earned with a virtual currency … What is
+the life of a North Korean hacker?”
+&lt;a href="http://m.mtn.co.kr/news/news_view.php?mmn_idx=2018062517065863930#_enliple"target="_blank" rel="noopener"&gt;http://m.mtn.co.kr/news/news_view.php?mmn_idx=2018062517065863930#_enliple&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Awesome work by the team responsible for the “Operation Blockbuster”
+&lt;a href="https://www.operationblockbuster.com/resources/"target="_blank" rel="noopener"&gt;report&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>Yet Another Distraction? A New Version of North Korean Ransomware Hermes Has Emerged</title><link>https://research.intezer.com/blog/2018/02/another-distraction-new-version-north-korean-ransomware-hermes/</link><pubDate>Thu, 08 Feb 2018 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2018/02/another-distraction-new-version-north-korean-ransomware-hermes/</guid><description>
+&lt;h2&gt;Detecting Reused Ransomware&lt;span class="hx:absolute hx:-mt-20" id="detecting-reused-ransomware"&gt;&lt;/span&gt;
+&lt;a href="#detecting-reused-ransomware" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Whether we’re dealing with a criminal threat actor looking to steal money from
+their victims using ransomware or malware sponsored by a nation state, we can
+consistently see the reuse of code. In this specific case, we have observed a
+variant of a well-known ransomware, via a new version of Hermes from what may
+have originated from a nation state threat actor.&lt;/p&gt;
+&lt;p&gt;According to reports by researchers at
+&lt;a href="https://securingtomorrow.mcafee.com/mcafee-labs/taiwan-bank-heist-role-pseudo-ransomware/"target="_blank" rel="noopener"&gt;McAfee&lt;/a&gt;
+and
+&lt;a href="http://baesystemsai.blogspot.com/2017/10/taiwan-heist-lazarus-tools.html"target="_blank" rel="noopener"&gt;BAE Systems&lt;/a&gt;,
+a ransomware named Hermes was used as a diversion in an attack involving a bank
+heist in Taiwan. The ransomware is thought to have originated from the Lazarus
+group, a threat actor known to be affiliated with North Korea.
+(&lt;a href="../../../2017/12/blockbusted-lazarus-blockbuster-north-korea/"&gt;You can be read about them in this blog post about the Blockbuster campaign.&lt;/a&gt;).
+Security researcher
+&lt;a href="https://twitter.com/demonslay335/status/960590594707017729"target="_blank" rel="noopener"&gt;@demonslay335&lt;/a&gt;
+tweeted about the existence of a new sample Hermes 2.1, so our team decided to
+take a deeper look.&lt;/p&gt;
+&lt;h2&gt;Code Reuse Analysis of Hermes 2.1&lt;span class="hx:absolute hx:-mt-20" id="code-reuse-analysis-of-hermes-21"&gt;&lt;/span&gt;
+&lt;a href="#code-reuse-analysis-of-hermes-21" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;When examining new binaries, the first step we take in our research is to take
+the binary and upload it to our Intezer Analyze™ system in order to identify
+code reuse.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2018/02/another-distraction-new-version-north-korean-ransomware-hermes/images/fig1.jpg" title="Code Reuse Analysis of Hermes" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Code Reuse Analysis of Hermes&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Here we can see some code reuse between the Hermes samples that were originally
+discovered as well as the latest sample. Since the sample came out mostly
+unique — indicating that much of the binary has changed — we were still able to
+catch some key parts that clearly reuse code.&lt;/p&gt;
+&lt;p&gt;Intezer Analyze™ caught these fragments, and with a deeper look into IDA Pro,
+we find an exact function-for-function match:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2018/02/another-distraction-new-version-north-korean-ransomware-hermes/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;In other places, although the code is not exactly the same, we can see very
+similar code to the original Hermes and techniques known to be used by Lazarus.&lt;/p&gt;
+&lt;h2&gt;An Evolving Threat&lt;span class="hx:absolute hx:-mt-20" id="an-evolving-threat"&gt;&lt;/span&gt;
+&lt;a href="#an-evolving-threat" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The last time this ransomware appeared there was a bank heist affiliated with
+it, and now it is possible that this new sample was used in an attack where the
+infected target was unaware of the intended result. It may have been used to
+cover up intellectual property theft, bank fraud, or something even more
+nefarious. At this moment in time, there is not enough information to make
+definitive conclusions about the specific intent of the Lazarus group; however,
+with the reappearance of Hermes, we can be confident that this likely won’t be
+the last time this code will be used in an attack.&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;bcb96251c3e747c0deabadfecc4e0ca4f56ca30f8985cae807ca2ff29099d818 New Sample
+851032eb03bc8ee05c381f7614a0cbf13b9a13293dfe5e4d4b7cd230970105e3 Related Sample&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>BLOCKBUSTED: Lazarus, Blockbuster, and North Korea</title><link>https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/</link><pubDate>Tue, 12 Dec 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/</guid><description>
+&lt;p&gt;As we have proven in previous research blog posts, malware authors often reuse
+the same code. This evolution of code and code reuse is seen all throughout the
+well known Blockbuster campaign and connections between other malware
+attributed to the Lazarus group, a cyber threat organization attributed to
+North Korea. You can read about excellent research on Lazarus and the
+Blockbuster campaign by looking at reports by
+&lt;a href="https://www.operationblockbuster.com/wp-content/uploads/2016/02/Operation-Blockbuster-Report.pdf"target="_blank" rel="noopener"&gt;Novetta&lt;/a&gt;,
+&lt;a href="https://securelist.com/operation-blockbuster-revealed/73914/"target="_blank" rel="noopener"&gt;Kaspersky&lt;/a&gt;, and
+&lt;a href="https://researchcenter.paloaltonetworks.com/2017/11/unit42-operation-blockbuster-goes-mobile/"target="_blank" rel="noopener"&gt;Palo Alto&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;The Lazarus group has been responsible for different campaigns and variations
+of RATs, Trojans, backdoors, and malware in general. Some of the names given to
+malware created by Lazarus are FALLCHILL, Destover, Hangman, Volgmer, and
+Manuscrypt, among others. For someone who has not personally analyzed these
+different malware families, a lot of the samples associated with each malware
+could appear to be completely different, but if you examine them at the code
+level, you can see that these attacks are most likely different components of
+the same framework that has been pieced together or upgraded.&lt;/p&gt;
+&lt;h2&gt;Intezer Analyze™ Code Reuse&lt;span class="hx:absolute hx:-mt-20" id="intezer-analyze-code-reuse"&gt;&lt;/span&gt;
+&lt;a href="#intezer-analyze-code-reuse" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;After uploading the different samples to Intezer Analyze™, the system shows
+that there are code overlaps between a number of samples dating from 2014 to
+2017. These are malware from different periods of time and binaries attributed
+to different attacks.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig1.png" title="https://analyze.intezer.com/#/analyses/7b059705-9d55-4fd9-a70b-9b4401aeecae" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;https://analyze.intezer.com/#/analyses/7b059705-9d55-4fd9-a70b-9b4401aeecae&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig2.png" title="https://analyze.intezer.com/#/analyses/d204da0f-a2a1-4f0e-9033-fe1e3b2105cc" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;https://analyze.intezer.com/#/analyses/d204da0f-a2a1-4f0e-9033-fe1e3b2105cc&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The analyzed samples were uncovered after uploading them to our Analyze system, generating YARA signatures from some of the unique code found in Lazarus group samples, and searching these signatures across a few malware databases. (Note: we found more samples than are being used for this report.)&lt;/p&gt;
+&lt;h2&gt;C&amp;amp;Cs &amp;amp; Command Handler&lt;span class="hx:absolute hx:-mt-20" id="ccs--command-handler"&gt;&lt;/span&gt;
+&lt;a href="#ccs--command-handler" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Throughout the years the Lazarus group has been active, not only have there been overlaps in the C&amp;amp;C infrastructure, the components of the C&amp;amp;C command handler have had pretty much the same functionality and code. Below is a comparison of two binaries from the Lazarus group, with shared code between the handler and functions included in the handler.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig3.png" title="C&amp;amp;C Command Handler 1d195c40169cbdb0f50eca40ebda62321aa05a54137635c7ebb2960690eb1d82" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;C&amp;amp;C Command Handler 1d195c40169cbdb0f50eca40ebda62321aa05a54137635c7ebb2960690eb1d82&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig4.png" title="C&amp;amp;C Command Handler 2de5e99315a6cf42a46c8286ac4ea0bc842f6d78995833d2cab7de1cdad7dd8d" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;C&amp;amp;C Command Handler 2de5e99315a6cf42a46c8286ac4ea0bc842f6d78995833d2cab7de1cdad7dd8d&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The only visible differences are the control codes to execute certain functions; if you dive deeper, the functions themselves do not vary much. The first screenshot is of a binary with C&amp;amp;C commands 21687 to 21707 with a compilation date from February 5, 2014, and the second screenshot with C&amp;amp;C commands 32768 to 32835 is dated with the compilation date October 12, 2017. Not much has changed in three years. Interestingly enough, however, in reviewing more Blockbuster samples, the control code ranges appear to vary with the compilation date. Samples in the same range of compilation dates have the same control code sets. Also, we see the control codes remain the same regardless of whether the sample was compiled as an EXE or DLL.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig5.png" title="A few of the collected samples, compilation date, C&amp;amp;C commands, and type being EXE or DLL" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;A few of the collected samples, compilation date, C&amp;amp;C commands, and type being EXE or DLL&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Infection Vectors &amp;amp; Targets&lt;span class="hx:absolute hx:-mt-20" id="infection-vectors--targets"&gt;&lt;/span&gt;
+&lt;a href="#infection-vectors--targets" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The Lazarus group has targeted a variety of victims — from individuals to corporations — and used multiple platforms like traditional PCs and more recently, Android devices. The group does not seem to engage in specific targeting as they look to be targeting everyone and anyone they can infect using different infection vectors over the years. Their C&amp;amp;Cs seem to consist of hijacked domains and servers.&lt;/p&gt;
+&lt;p&gt;Most recently, it looks like they have tried to spearfish users by sending them an infected document. The latest samples we have incorporate a malicious visual basic macro embedded in a document with a fake job position.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig6.png" title="Malicious fake job position document" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Malicious fake job position document&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig7.png" title="Embedded macro" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Embedded macro&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;During our research, we found a C&amp;amp;C located in China that is linked to a domain posted on the comment section of the threat intel news website, Israel Defense. These spam links are not just posted on Israel Defense, but all over the internet.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig8.png" title="http://www.israeldefense.co.il/he/comment/112488 with link to lzruziniu[.]com" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;http://www.israeldefense.co.il/he/comment/112488 with link to lzruziniu[.]com&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;It appears that during the time of this post, the C&amp;amp;C (114.215.107.218) was also hosting another binary from Lazarus. It also seems to be an automated spam comment, as there are multiple others on the same page. The links seem specific enough as if they were supposed to get someone browsing the web to click the link, which would lead to a download for infection. They may also have been using some type of web browser exploits. It is hard to tell at this point because the comments are from a couple years ago.&lt;/p&gt;
+&lt;h2&gt;Control Flow &amp;amp; Legacy Code&lt;span class="hx:absolute hx:-mt-20" id="control-flow--legacy-code"&gt;&lt;/span&gt;
+&lt;a href="#control-flow--legacy-code" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;After reverse engineering one of the binaries from the Lazarus group, the rest become easily recognizable by a quick glance in IDA. From the entry point (or the ServiceMain export if the binary is a DLL), the binary begins by resolving all its imports, including those unused, by calling GetProcAddress and manually storing them in pointers.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig9.png" title="2014 DLL vs 2017 EXE" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;2014 DLL vs 2017 EXE&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The string obfuscation code has changed throughout the binaries according to the time they were compiled as well. This is one of the updates the group did make to the code, but the most significant evidence here is that from the oldest binary to the newest, they use the GetProcAddress function with “GetProcAddress” as the parameter. This was obviously a coding error that has remained in all the binaries analyzed.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/images/fig10.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The next part of the execution flow of the binary varies, but consists mainly of the same code with different options used. There may be features like registering persistence, checking for sandboxes or virtual machines, and more. All of these options seem to be interchangeably used, and a binary could be created as simply as filling out a few textboxes and checkboxes for all the different features, establishing the binary with a “generate RAT” button.&lt;/p&gt;
+&lt;p&gt;After the various components of optional code are executed, the malware creates a thread to bind and ‘listen’ to a specified port, waiting for a command from the C&amp;amp;C as discussed in the previous section of this post.&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Evidently, the Lazarus group is still active. Because the compilation dates seem to be an accurate measure of a timeline, that puts the latest sample at two months ago from the date of this report. Consistent code reuse throughout the samples shows that well-funded nation states are reusing code time and time again. As stated in the beginning, if you examine them at the code level, you can see that these attacks are most likely different components of the same framework that has been pieced together or upgraded.&lt;/p&gt;
+&lt;h2&gt;IoCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;Files&lt;span class="hx:absolute hx:-mt-20" id="files"&gt;&lt;/span&gt;
+&lt;a href="#files" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;a4a2e47161bbf5f6c1d5b1b3fba26a19dbfcdcf4eb575b56bde05c674089ae95
+ee3ecf100fc2042cfadeb0509ae4f49647daa1afcee2bd3098912247e155a1e7
+16eaa0298c66e0de40cc42568879fab9513f4d533c0fa1f5366346b4d70df50d
+dbae68e4cab678f2678da7c48d579868e35100f3596bf3fa792ee000c952c0ed
+9f177a6fb4ea5af876ef8a0bf954e37544917d9aaba04680a29303f24ca5c72c
+80b5cc9feb10fac41ee2958ab0f751bf807126e34dcb5435d2869ef1cf7abc41
+8edb59694ff239c90f33cdbb17bc67ebbd08ec77df5000c6616d7844040796b4
+db1f4abd2a8d3b17c14e8f31cb1da3a273cf51ed194ad0e4520346ed95708dad
+7429a6b6e8518a1ec1d1c37a8786359885f2fd4abde560adaef331ca9deaeefd
+4e8c10a7fa51a3ab089b284e86a7daaca779ed82ba1750607fc3bfa91681f9b1
+e79bbb45421320be05211a94ed507430cc9f6cf80d607d61a317af255733fcf2
+4481e31d42499d084317b79a3a6250e50302aa00603dacdd2dff3a8e3b911404
+9607ab45451bb6c52eeec8cf0669d1dd37c917baecef2d63564c7cec110932c0
+a606716355035d4a1ea0b15f3bee30aad41a2c32df28c2d468eafd18361d60d6
+0b4959764331ddbe7da71e6f8515d0be8f494b4107c2718bda9e0a85d8247488
+9fa326adbd71e58aeb7ea404b6b8d6be5742c547c525286b2e95444ab099ef9e
+8ba791b9611d5d6dfd40e08e43ad851675faea24c2f5bc4f541e475871999ad3
+2de5e99315a6cf42a46c8286ac4ea0bc842f6d78995833d2cab7de1cdad7dd8d
+4a84452752cf8e493ae820871096044edd9f6453366842927148e7d8e218dc87
+76e0eec565f4e50b57d74fb1a09ea9e356da0709cba3d5dab9b3702ba19d662c
+f09fb9a79bab6a927297e536594027016da7d7ab13e124c76a05889ec107ad02
+6dcd635875625426298a1d7b4ab346ee318b3afa2e6440677ab935e473bf782d
+959eb014a2d8ca8158d1f6a198205d331e0ebfb3ced5fd9004b8dcab4547987f
+3d481d166f27b48f103db39fda3845dfc962addd44e92e3187e0ddd1ee01c741
+1d195c40169cbdb0f50eca40ebda62321aa05a54137635c7ebb2960690eb1d82
+de13155f4a4cb1af04539883545151905ad4496ea6ef34cb22e50831f7caa38a&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h3&gt;Network&lt;span class="hx:absolute hx:-mt-20" id="network"&gt;&lt;/span&gt;
+&lt;a href="#network" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;41.131.29.59
+176.35.250.93
+64.86.34.24
+58.6.21.11
+114.215.107.218
+118.140.97.6
+190.216.219.247
+201.26.209.137
+14.161.14.196
+220.132.191.110
+92.42.54.184
+182.180.143.39
+193.251.27.90&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>IcedID Banking Trojan Shares Code with Pony 2.0 Trojan</title><link>https://research.intezer.com/blog/2017/11/icedid-banking-trojan-shares-code-pony-2-0-trojan/</link><pubDate>Mon, 13 Nov 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/11/icedid-banking-trojan-shares-code-pony-2-0-trojan/</guid><description>
+&lt;p&gt;IBM X-Force recently released an excellent
+&lt;a href="https://securityintelligence.com/new-banking-trojan-icedid-discovered-by-ibm-x-force-research/"target="_blank" rel="noopener"&gt;report&lt;/a&gt;
+on a new banking trojan named IcedID that is being distributed using computers
+already infected with Emotet. We took the MD5 of one of the droppers from the
+IBM report and extracted the payload. After extracting the payload from one of
+the droppers listed in the report, using Intezer Analyze™, we have found code
+reuse from another malware named Pony, written about in a
+&lt;a href="https://www.proofpoint.com/us/threat-insight/post/hancitor-ruckguv-reappear"target="_blank" rel="noopener"&gt;report&lt;/a&gt;
+by Proofpoint.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;#IcedID banking trojan payload – code overlap with #pony more details soon
+&lt;a href="https://t.co/baS1fciJHX"target="_blank" rel="noopener"&gt;https://t.co/baS1fciJHX&lt;/a&gt; @malwrhunterteam @campuscod&lt;/p&gt;
+&lt;p&gt;— Jay Rosenberg (@jaytezer)
+&lt;a href="https://x.com/jaytezer/status/930054725290078213?ref_src=twsrc%5Etfw"target="_blank" rel="noopener"&gt;November 13, 2017&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;Pony is a trojan that was being distributed via the Hancitor downloader,
+distributed through Microsoft Word documents. The version of Pony used in the
+reports is believed to be the same threat actor as Vawtrak. It was also sold
+via underground forums until the source code was leaked online.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/11/icedid-banking-trojan-shares-code-pony-2-0-trojan/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Using the dive-in feature with the related Pony samples, we can see the
+following:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/11/icedid-banking-trojan-shares-code-pony-2-0-trojan/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;With this information alone, it will be hard to attribute this sample to a
+certain threat actor due to the public availability of the source code of Pony.&lt;/p&gt;
+&lt;p&gt;Let’s take a look at some of the matching functions.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/11/icedid-banking-trojan-shares-code-pony-2-0-trojan/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;As we can see here, the function in these two samples is a 1:1 match. The
+function above is called GrabOutlook in the Pony source code and is responsible
+for stealing passwords from Outlook. (You may notice a difference because the
+strings appear decrypted in the sample on the left as it looks like Proofpoint
+dumped the sample with the strings already decrypted before uploading to
+VirusTotal.)&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/11/icedid-banking-trojan-shares-code-pony-2-0-trojan/images/fig4.png" title="GrabOutlook function from Pony 2.0 source code" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;GrabOutlook function from Pony 2.0 source code&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;More specifically, we can tell the threat actor used code from version 2.0 of
+Pony because in the Pony 1.9 source code, we do not see calls to DecipherList
+which is responsible for decrypting the strings.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/11/icedid-banking-trojan-shares-code-pony-2-0-trojan/images/fig5.png" title="GrabOutlook function from Pony 1.9 source code" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;GrabOutlook function from Pony 1.9 source code&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Other shared functions from Pony:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;OutlookExport&lt;/li&gt;
+&lt;li&gt;OutlookReadPSItemValue&lt;/li&gt;
+&lt;li&gt;OutlookScanPasswords&lt;/li&gt;
+&lt;li&gt;OutlookScanProfiles&lt;/li&gt;
+&lt;li&gt;PocomailScanReg&lt;/li&gt;
+&lt;li&gt;IncrediMailScanReg&lt;/li&gt;
+&lt;li&gt;CRC32Update&lt;/li&gt;
+&lt;li&gt;CommonCryptUnprotectData&lt;/li&gt;
+&lt;li&gt;MapFile&lt;/li&gt;
+&lt;li&gt;PonyStrCat&lt;/li&gt;
+&lt;li&gt;PonyStrCatFreeArg1&lt;/li&gt;
+&lt;li&gt;DecipherList&lt;/li&gt;
+&lt;li&gt;UnicodeToAnsiLen&lt;/li&gt;
+&lt;li&gt;FileExists&lt;/li&gt;
+&lt;li&gt;StreamUpdateModuleLen&lt;/li&gt;
+&lt;li&gt;StreamWriteModuleHeader&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;There may be other functions from Pony, but we can see that the shared code is
+mostly related to stealing e-mail credentials.&lt;/p&gt;
+&lt;p&gt;Time and time again, we see threat actors reusing the same code. If we look at
+reused code, it makes it easier to detect malware. Such small code reuse makes
+it very difficult to get these kinds of conclusions by manually reverse
+engineering a file. The ability to automate the finding of code reuse makes our
+job as malware analysts easier.&lt;/p&gt;
+&lt;p&gt;Report Samples:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;IcedID Dropper:
+&lt;code&gt;29f7469f8dc88820f72a9bdcb02badc1a40aa41b3f4b7f8caaa30409b3842aea&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;IcedID Payload:
+&lt;code&gt;a6531184ea84bb5388d7c76557ff618d59f951c393a797950b2eb3e1d6307013&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Pony: &lt;code&gt;b19ec186f59b1f72c768ed2fcd8344d75821e527870b71e8123db96f683f1b68&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>Silence of the Moles</title><link>https://research.intezer.com/blog/2017/11/silenceofthemoles/</link><pubDate>Wed, 01 Nov 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/11/silenceofthemoles/</guid><description>
+&lt;p&gt;Kaspersky Labs published a technical analysis of a new malware,
+&lt;a href="https://securelist.com/the-silence/83009/"target="_blank" rel="noopener"&gt;Silence&lt;/a&gt; that is aimed at attacking
+financial institutions. After uploading the loader of this malware to Intezer
+Analyze™, we have found a possible connection through code reuse to the loader
+of another campaign of malware,
+&lt;a href="https://researchcenter.paloaltonetworks.com/2017/04/unit42-mole-ransomware-one-malicious-spam-campaign-quickly-increased-complexity-changed-tactics/"target="_blank" rel="noopener"&gt;Mole&lt;/a&gt;
+previously discovered by Unit 42 of Palo Alto Networks.&lt;/p&gt;
+&lt;p&gt;This connection might be an indicator that these two attacks are originated
+from the same threat actor, but currently it is too early to tell.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/11/silenceofthemoles/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;(Intezer Analyze™ public report available
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=silenceofthemoles&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/f704b93d-0a31-4196-b8ab-2af3d50bf42c"target="_blank" rel="noopener"&gt;here&lt;/a&gt;.)&lt;/p&gt;
+&lt;p&gt;Silence Loader:
+&lt;code&gt;f24b160e9e9d02b8e31524b8a0b30e7cdc66dd085e24e4c58240e4c4b6ec0ac2&lt;/code&gt; Mole Loader:
+&lt;code&gt;50117ce3fe5dba572cf23584dc7541a7cfd4026d4316e69d29cdf536873fdf20&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;If we look at the code of the two loaders used by both campaigns side by side,
+we can see that the code is very similar and according to our system is unique
+to these families of malware.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/11/silenceofthemoles/images/fig2.png" title="sub_4079A0 vs sub_4023A0" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;sub_4079A0 vs sub_4023A0&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Through the disassembly in the photo above, we can also see there is a string
+initialized through an array, “RtpEncodePointer,” that is later used for a call
+to GetProcAddress. This looks like a typo and the author of the code meant to
+write “RtlEncodePointer” because “RtpEncodePointer” does not exist in
+ntdll.dll. The evidence suggests that this code was being reused. There are no
+references to “RtpEncodePointer” available publicly online besides automated
+reports of a couple unclassified malware from
+&lt;a href="https://www.hybrid-analysis.com/sample/1a8fc5c94009fd570a20397a05aaf53fc3e16c9d14d59a824ec16f663950219e?environmentId=100"target="_blank" rel="noopener"&gt;Hybrid Analysis&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;In addition to the links within the code, there are several other similarities
+we have witnessed between the Mole and Silence malware, such as the attack
+vectors (spear phishing, packaging of the malware) and motives — which can be
+extra evidence for this connection.&lt;/p&gt;</description></item><item><title>NotPetya Returns as Bad Rabbit</title><link>https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/</link><pubDate>Wed, 25 Oct 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/</guid><description>
+&lt;p&gt;Large scale cyber attacks seem to be happening once a month these days.
+Originally discovered by
+&lt;a href="https://www.welivesecurity.com/2017/10/24/kiev-metro-hit-new-variant-infamous-diskcoder-ransomware/"target="_blank" rel="noopener"&gt;ESET&lt;/a&gt;,
+Ukrainian and Russian organizations have been hit with the latest ransomware
+attack named Bad Rabbit. At the time of writing this post, the ransomware has
+believed to have originated from compromised webpages with a fake popup for
+updating Adobe Flash Player. It has been reported that much of the behavior of
+Bad Rabbit has been similar to a previous ransomware known as NotPetya.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/images/fig1.png" title="Screenshot from ESET report, after ransomware has infected a computer" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Screenshot from ESET report, after ransomware has infected a computer&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Using Intezer Analyze™, we have found code reuse from NotPetya throughout
+different binaries of Bad Rabbit.&lt;/p&gt;
+&lt;p&gt;The Bad Rabbit loader, with the original name (install_flash_player.exe) and
+metadata (Adobe Systems Incorporated as the company and Adobe Flash Player
+Installer/Uninstaller), was made to look like the Adobe Flash Player installer.
+You can see in the screenshot below that according to our analysis, the binary
+did not contain any code from any Adobe product but does contain code from
+NotPetya. In fact, we find that 27% of the code in the loader has been seen in
+only NotPetya samples. Find the public report
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=notpetya-returns-bad-rabbit&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/6ba279af-8ce2-46c6-8b86-5fa65a5ed42a"target="_blank" rel="noopener"&gt;here&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Below is a direct comparison of function (&lt;code&gt;0x1000C244&lt;/code&gt;) of NotPetya
+(&lt;code&gt;027cc450ef5f8c5f653329641ec1fed91f694e0d229928963b30f6b0d7d3a745&lt;/code&gt;) and
+function (&lt;code&gt;0x4033B4&lt;/code&gt;) of the Bad Rabbit loader
+(&lt;code&gt;630325cac09ac3fab908f903e3b00d0dadd5fdaa0875ed8496fcbb97a558d0da&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Another example of code reuse in the loader from a function that seems to
+initialize some type of struct.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;#BadRabbit (#NotPetya v2) unpacked DLL: infpub.dat : &lt;a href="https://t.co/Ey5Yffsn74"target="_blank" rel="noopener"&gt;https://t.co/Ey5Yffsn74&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;— hasherezade (@hasherezade)
+&lt;a href="https://x.com/hasherezade/status/922867095997681664?ref_src=twsrc%5Etfw"target="_blank" rel="noopener"&gt;October 24, 2017&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;The final module that gets loaded and is responsible for encrypting the files
+on disk (&lt;code&gt;579fd8a0385482fb4c789561a30b09f25671e86422f40ef5cca2036b28f99648&lt;/code&gt;)
+also has a code connection with NotPetya samples. According to our technology,
+we can see that 13% of the code has been reused. You can find the public report
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=notpetya-returns-bad-rabbit&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/d41e8a98-a106-4b4f-9b7c-fd9e2c80ca7d"target="_blank" rel="noopener"&gt;here&lt;/a&gt;.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;#badrabbit found to have 13% code reuse of #notpetya #petya here&amp;rsquo;s a public
+report with the unpacked sample: &lt;a href="https://t.co/NOIul4yLVT"target="_blank" rel="noopener"&gt;https://t.co/NOIul4yLVT&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;— Jay Rosenberg (@jaytezer)
+&lt;a href="https://x.com/jaytezer/status/922875751174758400?ref_src=twsrc%5Etfw"target="_blank" rel="noopener"&gt;October 24, 2017&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Below is a screenshot comparing a function (&lt;code&gt;0x1000777B&lt;/code&gt;) of NotPetya (&lt;code&gt;027cc450ef5f8c5f653329641ec1fed91f694e0d229928963b30f6b0d7d3a745&lt;/code&gt;) and a function (&lt;code&gt;0x1000733&lt;/code&gt;C) of the encryptor module of Bad Rabbit (&lt;code&gt;579fd8a0385482fb4c789561a30b09f25671e86422f40ef5cca2036b28f99648&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/images/fig6.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The next screenshot is of another matching function between the two samples.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/images/fig7.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;As you can see in this attack, and in many other cases, malware authors constantly reuse their code. By recognizing code reuse, you force malware authors to rewrite code and come up with new techniques to avoid detection. This changes the playing field and makes it far less cost effective for malware authors and cyber crime organizations.&lt;/p&gt;
+&lt;p&gt;IOCs:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;630325cac09ac3fab908f903e3b00d0dadd5fdaa0875ed8496fcbb97a558d0da&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;8ebc97e05c8e1073bda2efb6f4d00ad7e789260afa2c276f0c72740b838a0a93&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;579fd8a0385482fb4c789561a30b09f25671e86422f40ef5cca2036b28f99648&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>Evidence Aurora Operation Still Active Part 2: More Ties Uncovered Between CCleaner Hack &amp; Chinese Hackers</title><link>https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/</link><pubDate>Mon, 02 Oct 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/</guid><description>
+&lt;p&gt;Since my
+&lt;a href="../../../2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/"&gt;last post&lt;/a&gt;,
+we have found new evidence in the next stage payloads of the CCleaner supply
+chain attack that provide a stronger link between this attack and the Axiom
+group.&lt;/p&gt;
+&lt;p&gt;First of all, our researchers would like to thank the entire team at Cisco
+Talos for their excellent work on this attack (their post regarding stage 2 can
+be found
+&lt;a href="http://blog.talosintelligence.com/2017/09/ccleaner-c2-concern.html"target="_blank" rel="noopener"&gt;here&lt;/a&gt;) as
+well as their cooperation by allowing us access to the stage 2 payload. Also,
+we would like to give a special thanks to Kaspersky Labs for their
+collaboration.&lt;/p&gt;
+&lt;h2&gt;The Next Connection&lt;span class="hx:absolute hx:-mt-20" id="the-next-connection"&gt;&lt;/span&gt;
+&lt;a href="#the-next-connection" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Starting from the stage 2 payload, I reverse engineered the module, extracting
+other hidden shellcode and binaries within. After uploading the different
+binaries to Intezer Analyze™, the final payload (that I have access to) had a
+match with a binary relating to the Axiom group.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;At first glance, I believed it was going to be the same custom base64 function
+as mentioned in my
+&lt;a href="../../../2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/"&gt;previous blog post&lt;/a&gt;.
+A deeper look in the shared code proved otherwise.&lt;/p&gt;
+&lt;p&gt;Binary in screenshot:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;f0d1f88c59a005312faad902528d60acbf9cd5a7b36093db8ca811f763e1292a&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Related APT17 samples:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;07f93e49c7015b68e2542fc591ad2b4a1bc01349f79d48db67c53938ad4b525d&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;0375b4216334c85a4b29441a3d37e61d7797c2e1cb94b14cf6292449fb25c7b2&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;20cd49fd0f244944a8f5ba1d7656af3026e67d170133c1b3546c8b2de38d4f27&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;ee362a8161bd442073775363bf5fa1305abac2ce39b903d63df0d7121ba60550&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig2.jpg" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Not only did the first payload have shared code between the Axiom group and
+CCBkdr, but the second did as well. The above photo shows the same function
+between two binaries. Let me put this into better context for you: out of all
+the billions and billions of pieces of code (both trusted and malicious)
+contained in the Intezer Code Genome Database, we found this code in only these
+APTs. It is also worth noting that this isn’t a standard method one would use
+to call an API. The attacker used the simple technique of employing an array to
+hide a string from being in clear sight of those analyzing the binary (although
+to those who are more experienced, it is obvious) and remain undetected from
+antivirus signatures. The author probably copied and pasted the code, which is
+what often happens to avoid duplicative efforts: rewriting the same code for
+the same functionality twice.&lt;/p&gt;
+&lt;p&gt;Due to the uniqueness of the shared code, we strongly concluded that the code
+was written by the same attacker.&lt;/p&gt;
+&lt;h2&gt;Technical Analysis&lt;span class="hx:absolute hx:-mt-20" id="technical-analysis"&gt;&lt;/span&gt;
+&lt;a href="#technical-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The stage two payload that was analyzed in this report (dc9b5e8aa6ec86db8af0a7aa897ca61db3e5f3d2e0942e319074db1aaccfdc83), after launching the infected version of CCleaner, was dropped to only a selective group of targets, as reported by Talos. Although there is an x64 version, the following analysis will only include the x86 version because they are nearly identical. I will not be going too far in depth as full comprehension of the technical analysis will require an understanding of reverse engineering.&lt;/p&gt;
+&lt;p&gt;Instead of using the typical API (VirtualAlloc) to allocate memory, the attackers allocated memory on the heap using LocalAlloc, and then copied a compressed payload to the allocated memory.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;It looks like the attackers used version 1.1.4 of zlib to decompress the payload into this allocated memory region.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Depending on if you’re running x86 or x64 Windows, it will drop a different module. (32-bit &lt;code&gt;07fb252d2e853a9b1b32f30ede411f2efbb9f01e4a7782db5eacf3f55cf34902&lt;/code&gt;, 64-bit &lt;code&gt;128aca58be325174f0220bd7ca6030e4e206b4378796e82da460055733bb6f4f&lt;/code&gt;) Both modules are actually legitimate software with additional code and a modified execution flow.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig6.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The last modified time on the modules is changed to match that of the msvcrt.dll that is located in your system32 folder–a technique to stay under the radar by not being able to check last modified files.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig7.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Some shellcode and another module are written to the registry.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig8.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;After the module is successfully dropped, a service is created under the name Spooler or SessionEnv, depending upon your environment, which then loads the newly dropped module.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig9.png" alt="" loading="lazy" /&gt;
+The new module being run by the service allocates memory, reads the registry where the other payload is located, and then copies it to memory
+&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig10.png" alt="" loading="lazy" /&gt;
+&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig11.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The next payload is executed, which decrypts another module and loads it. If we look at the memory of the next decrypted payload, we can see something that looks like a PE header without the MZ signature. From here, it is as simple as modifying the first two bytes to represent MZ and we have a valid PE file. (&lt;code&gt;f0d1f88c59a005312faad902528d60acbf9cd5a7b36093db8ca811f763e1292a&lt;/code&gt;)&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig12.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The next module is a essentially another backdoor that connects to a few domains; before revealing the true IP, it will connect to for the next stage payload.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig13.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;It starts by ensuring it receives the correct response from &lt;a href="https://www.microsoft.com"target="_blank" rel="noopener"&gt;https://www.microsoft.com&lt;/a&gt; and &lt;a href="https://update.microsoft.com"target="_blank" rel="noopener"&gt;https://update.microsoft.com&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig14.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The malware proceeds to decrypt two more URLs.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig15.png" alt="" loading="lazy" /&gt;
+&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig16.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The malware authors used steganography to store the IP address in a ptoken field of the HTML.&lt;/p&gt;
+&lt;p&gt;Here you can see the GitHub page with the ptoken field.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig17.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The value is then XOR decrypted by &lt;code&gt;0x31415926&lt;/code&gt; which gives you &lt;code&gt;0x5A093B0D&lt;/code&gt; or the IP address: &lt;code&gt;13.59.9.90&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/images/fig18.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The complexity and quality of this particular attack has led our team to conclude that it was most likely state-sponsored. Considering this new evidence, the malware can be attributed to the Axiom group due to both the nature of the attack itself and the specific code reuse throughout that our technology was able to uncover.&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;Stage 2 Payload: dc9b5e8aa6ec86db8af0a7aa897ca61db3e5f3d2e0942e319074db1aaccfdc83
+x86 Trojanized Binary: 07fb252d2e853a9b1b32f30ede411f2efbb9f01e4a7782db5eacf3f55cf34902
+x86 Registry Payload: f0d1f88c59a005312faad902528d60acbf9cd5a7b36093db8ca811f763e1292a
+x64 Trojanized Binary: 128aca58be325174f0220bd7ca6030e4e206b4378796e82da460055733bb6f4f
+x64 Registry Payload: 75eaa1889dbc93f11544cf3e40e3b9342b81b1678af5d83026496ee6a1b2ef79
+Registry Keys:
+HKLM\Software\Microsoft\Windows NT\CurrentVersion\Wbem\Perf\�01
+HKLM\Software\Microsoft\Windows NT\CurrentVersion\Wbem\Perf\�02
+HKLM\Software\Microsoft\Windows NT\CurrentVersion\Wbem\Perf\�03
+HKLM\Software\Microsoft\Windows NT\CurrentVersion\Wbem\Perf\�04
+HKLM\Software\Microsoft\Windows NT\CurrentVersion\Wbem\Perf\HBP&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>Evidence Aurora Operation Still Active: Supply Chain Attack Through CCleaner</title><link>https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/</link><pubDate>Wed, 20 Sep 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/</guid><description>
+&lt;p&gt;Recently, there have been a few attacks with a supply chain infection, such as
+&lt;a href="https://securelist.com/shadowpad-in-corporate-networks/81432/"target="_blank" rel="noopener"&gt;Shadowpad&lt;/a&gt;
+being implanted in many of Netsarang’s products, affecting millions of people.
+You may have the most up to date cyber security software, but when the software
+you are trusting to keep you protected gets infected there is a problem. A
+backdoor, inserted into legitimate code by a third party with malicious intent,
+leads to millions of people being hacked and their information stolen.&lt;/p&gt;
+&lt;p&gt;Avast’s CCleaner software had a backdoor encoded into it by someone who had
+access to the supply chain. Through somewhere that had access to the source
+code of CCleaner, the main executable in v5.33.6162 had been modified to
+include a backdoor. The official statement from Avast can be found
+&lt;a href="https://blog.avast.com/update-to-the-ccleaner-5.33.6162-security-incident"target="_blank" rel="noopener"&gt;here&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;The Big Connection&lt;span class="hx:absolute hx:-mt-20" id="the-big-connection"&gt;&lt;/span&gt;
+&lt;a href="#the-big-connection" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Costin Raiu, director of Global Research and Analysis Team at Kaspersky Lab,
+was the first to find a code connection between APT17 and the backdoor in the
+infected CCleaner:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;The malware injected into #CCleaner has shared code with several tools used
+by one of the APT groups from the #Axiom APT &amp;lsquo;umbrella&amp;rsquo;.&lt;/p&gt;
+&lt;p&gt;— Costin Raiu (@craiu)
+&lt;a href="https://x.com/craiu/status/910059453948579840?ref_src=twsrc%5Etfw"target="_blank" rel="noopener"&gt;September 19, 2017&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;Using Intezer Analyze™, we were able to verify the shared code between the
+backdoor implanted in CCleaner and earlier APT17 samples. The photo below is
+the result of uploading the CCBkdr module to Intezer Analyze™, where the
+results show there is an overlap in code. With our technology, we can compare
+code to a huge database of malicious and trusted software — that’s how we can
+prove that this code has never been seen before in any other software.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;A deeper analysis leads us to the functions shown below. The code in question
+is a unique implementation of base64 only previously seen in APT17 and not in
+any public repository, which makes a strong case about attribution to the same
+threat actor.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/images/fig2.jpg" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;This code connection is huge news. APT17, also known as
+&lt;a href="../../../2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/"&gt;Operation Aurora&lt;/a&gt;,
+is one of the most sophisticated cyber attacks ever conducted and they
+specialize in supply chain attacks. In this case, they probably were able to
+hack CCleaner’s build server in order to plant this malware. Operation Aurora
+started in 2009 and to see the same threat actor still active in 2017 could
+possibly mean there are many other supply chain attacks by the same group that
+we are not aware of. The previous attacks are attributed to a Chinese group
+called PLA Unit 61398.&lt;/p&gt;
+&lt;h2&gt;Technical Analysis&lt;span class="hx:absolute hx:-mt-20" id="technical-analysis"&gt;&lt;/span&gt;
+&lt;a href="#technical-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The infected CCleaner file that begins the analysis is from
+&lt;code&gt;6f7840c77f99049d788155c1351e1560b62b8ad18ad0e9adda8218b9f432f0a9&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;A technical analysis was posted by Talos
+&lt;a href="http://blog.talosintelligence.com/2017/09/avast-distributes-malware.html"target="_blank" rel="noopener"&gt;here&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;The flow-graph of the malicious CCleaner is as follows (taken from the Talos
+report):&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Infected function:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/images/fig4.png" title="Infected function" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Infected function&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Load and execute the payload code:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/images/fig5.png" title="Load and execute the payload code" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Load and execute the payload code&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;After the embedded code is decrypted and executed, the next step is a PE
+(portable executable) file loader. A PE file loader basically emulates the
+process of what happens when you load an executable file on Windows. Data is
+read from the PE header, from a module created by the malware author.&lt;/p&gt;
+&lt;p&gt;The PE loader first begins by resolving the addresses of imports commonly used
+by loaders and calling them. GetProcAddress to get the addresses of external
+necessary functions, LoadLibraryA to load necessary modules into memory and get
+the address of the location of the module in memory, VirtualAlloc to create
+memory for somewhere to copy the memory, and in some cases, when not
+implemented, and memcpy to copy the buffer to the newly allocated memory
+region.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/images/fig6.png" title="The PE loader" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;The PE loader&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;After the module is copied to memory, to load it properly, the proper loading
+procedure is executed. The relocation table is read to adjust the module to the
+base address of the allocated memory region, the import table is read, the
+necessary libraries are loaded, and the import address table is filled with the
+correct addresses of the imports. Next, the entire PE header is overwritten
+with 0’s, a mechanism to destroy the PE header tricking security software into
+not realizing this module is malicious, and after the malicious code begins
+execution.&lt;/p&gt;
+&lt;p&gt;The main module does the following:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Tries an anti-debug technique using time and IcmpSendEcho to wait&lt;/li&gt;
+&lt;li&gt;Collect data about the computer (Operating system, computer name, DNS
+domain, running processes, etc)&lt;/li&gt;
+&lt;li&gt;Allocates memory for payload to retrieve from C&amp;amp;C server&lt;/li&gt;
+&lt;li&gt;Contacts C&amp;amp;C server at IP address &lt;code&gt;216.126.225.148&lt;/code&gt;. If this IP address is
+unreachable, uses a domain generation algorithm and uses a different domain
+depending on the month and year&lt;/li&gt;
+&lt;li&gt;Executes code sent by C&amp;amp;C&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;By the time of the analysis, we were unable to get our hands on the code sent
+by the C&amp;amp;Cs.&lt;/p&gt;
+&lt;p&gt;If you would like to analyze the malware yourself, you may refer to my tweet.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;#ccleaner malware DLL w/ IAT fix &lt;a href="https://t.co/FprmtmkV64"target="_blank" rel="noopener"&gt;https://t.co/FprmtmkV64&lt;/a&gt;
+&lt;a href="https://t.co/dgWiQVd31k"target="_blank" rel="noopener"&gt;https://t.co/dgWiQVd31k&lt;/a&gt; @TalosSecurity @malwrhunterteam
+pic.twitter.com/TxsbveFoHJ&lt;/p&gt;
+&lt;p&gt;— Jay Rosenberg (@jaytezer) September 18, 2017&lt;/p&gt;
+&lt;/blockquote&gt;</description></item></channel></rss>

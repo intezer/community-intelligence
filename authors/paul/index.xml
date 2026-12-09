@@ -1,0 +1,1719 @@
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Intezer Research – Paul Litvak</title><link>https://research.intezer.com/authors/paul/</link><description>Recent content in Paul Litvak on Intezer Research</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Tue, 11 May 2021 00:00:00 +0000</lastBuildDate><atom:link href="https://research.intezer.com/authors/paul/index.xml" rel="self" type="application/rss+xml"/><item><title>CVE-2021-27075: Microsoft Azure Vulnerability Allows Privilege Escalation and Leak of Private Data</title><link>https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/</link><pubDate>Tue, 11 May 2021 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/</guid><description>
+&lt;p&gt;In this post I will explain how the Microsoft Azure Virtual Machine (VM)
+extension works and how we found a fatal vulnerability in the extension
+mechanism affecting Azure VM Linux systems. As part of the responsible
+disclosure policy, we reported the vulnerability to Microsoft Security Response
+Center (MSRC). They soon patched and assigned it
+&lt;a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2021-27075"target="_blank" rel="noopener"&gt;CVE-2021-27075&lt;/a&gt;. This
+vulnerability would have allowed an unprivileged user to leak any Azure VM
+extension&amp;rsquo;s private data. Paired with the design of the VMAccess extension, an
+official Azure extension built for assisting system admins, we will demonstrate
+how this could have been used to achieve &lt;strong&gt;privilege escalation&lt;/strong&gt; and possibly
+&lt;strong&gt;lateral movement&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig1.png" title="Proof of Concept" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Proof of Concept&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Azure VM Extensions&lt;span class="hx:absolute hx:-mt-20" id="azure-vm-extensions"&gt;&lt;/span&gt;
+&lt;a href="#azure-vm-extensions" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Azure VM offers developers and admins an integrated plugin system to install
+additional components onto their machines. Both first party (e.g., Microsoft
+Azure Diagnostics and Microsoft Azure Network Watcher) and third party apps
+(like Datadog Agent) are offered through this mechanism.&lt;/p&gt;
+&lt;p&gt;To manage extension installations and keep them up to date, Microsoft Azure
+Guest Agent is installed on the system. This component is open-source and
+hosted on &lt;a href="https://github.com/Azure/WALinuxAgent"target="_blank" rel="noopener"&gt;GitHub&lt;/a&gt;. This agent, along
+with Azure extensions, is installed at &lt;code&gt;/var/lib/waagent&lt;/code&gt;. This directory is
+inaccessible for non-root users as it contains extension-related secrets.&lt;/p&gt;
+&lt;p&gt;Extensions are installed in this directory in their own sub directories, e.g.,
+&lt;code&gt;/var/lib/waagent/Microsoft.Azure.NetworkWatcher.NetworkWatcherAgentLinux-1.4.1587.1&lt;/code&gt;
+Many shared configurations are laid out in the root extension directory
+&lt;code&gt;/var/lib/waagent&lt;/code&gt;. Here is an example of the directory layout:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig2.png" title="/var/lib/waagent directory structure" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;/var/lib/waagent directory structure&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;When an extension is added to the VM, the extension&amp;rsquo;s configuration file is
+updated behind the scenes in the Azure VM manager, also known as the
+&lt;a href="https://azure.microsoft.com/en-us/resources/videos/fabric-controller-internals-building-and-updating-high-availability-apps/"target="_blank" rel="noopener"&gt;Fabric Controller&lt;/a&gt;.
+The WAAgent constantly polls the Fabric Controller for this file, and once
+updated, the extension is downloaded and deployed. In Microsoft Azure Cloud,
+the WAAgent communicates with the &amp;lsquo;Wire Server,&amp;rsquo; an HTTP service belonging to
+the Fabric Controller. WAAgent communicates with the Fabric Controller by
+accessing a special IP address:
+&lt;a href="https://docs.microsoft.com/en-us/azure/virtual-network/what-is-ip-address-168-63-129-16"target="_blank" rel="noopener"&gt;&lt;code&gt;168.63.129.16&lt;/code&gt;&lt;/a&gt;.
+Through some testing, we discovered that this endpoint is the same as
+&lt;code&gt;169.254.169.254&lt;/code&gt;, better known as the
+&lt;a href="https://docs.microsoft.com/en-us/azure/virtual-machines/windows/instance-metadata-service"target="_blank" rel="noopener"&gt;Azure Instance Metadata Service&lt;/a&gt;
+IP address. The WAAgent receives the extension configuration URL by parsing the
+&amp;lsquo;GoalState.&amp;rsquo;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig3.png" title="GoalState endpoint request" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;GoalState endpoint request&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;A response looks like this:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig6.png" title="GoalState endpoint response" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;GoalState endpoint response&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The GoalState contains URLs to all relevant configurations available to the
+Wire Server. Using the GoalState we can query the &lt;code&gt;ExtensionsConfig&lt;/code&gt; file
+ourselves:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig7.png" title="ExtensionsConfig endpoint request" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;ExtensionsConfig endpoint request&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Here is an example of how the LinuxDiagnostic extension configuration might
+look:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig8.png" title="ExtensionsConfig endpoint response" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;ExtensionsConfig endpoint response&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The &lt;code&gt;protectedSettings&lt;/code&gt; field holds sensitive extension configurations such as
+private keys and is additionally protected with an encryption scheme. The
+&lt;code&gt;protectedSettingsCertThumbprint&lt;/code&gt; field holds the filename of the key used to
+decrypt the &lt;code&gt;protectedSettings&lt;/code&gt;. This key is stored in
+&lt;code&gt;/var/lib/waagent/F54265F38F8D16C35C0E1FD3190882831A6C4384.prv&lt;/code&gt; with its
+certificate stored in
+&lt;code&gt;/var/lib/waagent/F54265F38F8D16C35C0E1FD3190882831A6C4384.crt&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The private key and certificate pair are not supplied by the &lt;code&gt;ExtensionConfig&lt;/code&gt;
+file. So, how do they get deployed to the server?&lt;/p&gt;
+&lt;p&gt;For this deployment, the &lt;strong&gt;Certificates&lt;/strong&gt; endpoint is used. After reverse
+engineering the WAAgent communication with the Wire Server, we observed that
+the Certificates endpoint requires a &amp;rsquo;transport&amp;rsquo; certificate which is used to
+supply the &lt;code&gt;F542…&lt;/code&gt; extension key:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig9.png" title="Certificates endpoint request" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Certificates endpoint request&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The Wire Server returns an encrypted form of the extension key which can be
+decrypted via the Transport Certificate&amp;rsquo;s private key.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig10.png" title="Certificates endpoint response" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Certificates endpoint response&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Leaking Azure VM Extensions&amp;rsquo; Private Data&lt;span class="hx:absolute hx:-mt-20" id="leaking-azure-vm-extensions-private-data"&gt;&lt;/span&gt;
+&lt;a href="#leaking-azure-vm-extensions-private-data" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;Flaw #1: Certificates Endpoint Does Not Validate Transport Certificate&lt;span class="hx:absolute hx:-mt-20" id="flaw-1-certificates-endpoint-does-not-validate-transport-certificate"&gt;&lt;/span&gt;
+&lt;a href="#flaw-1-certificates-endpoint-does-not-validate-transport-certificate" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;An attacker can create their own Transport Private Key and its corresponding
+Transport Certificate. Using the Certificate endpoint, the attacker supplies
+their own Transport Certificate and receives an encrypted form of the keys from
+the Wire Server (in our example this is the
+&lt;code&gt;F54265F38F8D16C35C0E1FD3190882831A6C4384&lt;/code&gt; key).&lt;/p&gt;
+&lt;p&gt;Finally, the encrypted keys are decrypted via the Transport Key and the
+attacker can proceed to decrypt the &lt;code&gt;protectedSettings&lt;/code&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig11.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig12.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;To our surprise, after developing the PoC with the root user, it would not work
+with an unprivileged user. It seems that packets destined to the Wire Server
+endpoint at &lt;code&gt;168.63.129.16&lt;/code&gt; were not sent out by the server. This is because of
+an iptables rule that drops packets which aren&amp;rsquo;t from user ID 0 (root) to the
+endpoint:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig13.png" title="Azure VM IPTables" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Azure VM IPTables&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;Flaw #2: Bypassing Wire Server Unprivileged Access Defense&lt;span class="hx:absolute hx:-mt-20" id="flaw-2-bypassing-wire-server-unprivileged-access-defense"&gt;&lt;/span&gt;
+&lt;a href="#flaw-2-bypassing-wire-server-unprivileged-access-defense" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;As mentioned earlier, we discovered that &lt;code&gt;164.254.164.254&lt;/code&gt; is the same machine
+as &lt;code&gt;168.63.129.16&lt;/code&gt;. We replaced every request to &lt;code&gt;168.63.129.16&lt;/code&gt; with
+&lt;code&gt;164.254.164.254&lt;/code&gt; and this allowed us to communicate with the Wire Server
+without a privileged user. In addition, this iptables defense did not apply to
+processes that run in Docker containers (even when the PoC ran as an
+unprivileged user), allowing containers to leak information about their host
+through the Wire Server. This issue was fixed by MSRC as well.&lt;/p&gt;
+&lt;h2&gt;Combining the Flaws&lt;span class="hx:absolute hx:-mt-20" id="combining-the-flaws"&gt;&lt;/span&gt;
+&lt;a href="#combining-the-flaws" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Utilizing both flaws, an unprivileged user can leak any Azure VM extension&amp;rsquo;s
+private settings. This is especially dangerous when paired with extensions that
+handle sensitive data.&lt;/p&gt;
+&lt;p&gt;A particularly severe example is the
+&lt;a href="https://azure.microsoft.com/nl-nl/blog/using-vmaccess-extension-to-reset-login-credentials-for-linux-vm/"target="_blank" rel="noopener"&gt;VMAccess&lt;/a&gt;
+extension, an official Microsoft Azure extension used for changing passwords
+conveniently on controlled machines.
+&lt;a href="https://www.guardicore.com/2018/03/recovering-plaintext-passwords-azure/"target="_blank" rel="noopener"&gt;Guardicore&lt;/a&gt;
+previously documented that VMAccess persists passwords in the
+&lt;code&gt;protectedSettings&lt;/code&gt; field even after it&amp;rsquo;s done changing the user&amp;rsquo;s password and
+no longer needs to keep it on disk.&lt;/p&gt;
+&lt;p&gt;Combined with the vulnerability we found, an attacker would be able to elevate
+themself to a higher privileged user by leaking the VMAccess admin password.
+Also, in the event that the VMAccess password is shared with other Azure VMs
+(as is often the case), the attacker could perform lateral movement across the
+system. This is what the flow looks like:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig14.png" title="Vulnerability flow" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Vulnerability flow&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;And the proof of concept:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2021/05/cve-2021-27075-microsoft-azure-vulnerability-allows-privilege-escalation-and-leak-of-data/images/fig15.png" title="Leaking VMAccess extension data" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Leaking VMAccess extension data&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Takeaways&lt;span class="hx:absolute hx:-mt-20" id="takeaways"&gt;&lt;/span&gt;
+&lt;a href="#takeaways" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The CVE issued by Microsoft also applies to other Azure products such as Azure
+Spring Cloud, as discovered by researcher
+&lt;a href="https://twitter.com/wtm_offensi"target="_blank" rel="noopener"&gt;Wouter ter Maat&lt;/a&gt; independently at a later
+date, who was also credited in the CVE. Microsoft fixed the issue after
+revamping the whole Linux extension mechanism and no user interaction is needed
+to update VMs. This research is meant to further the discussion around the
+relationship between cloud service providers (CSPs) and their customers.
+Ultimately, the customer is responsible for any data breach that occurs. For a
+more complete cloud security strategy, Intezer recommends adopting a
+two-pronged approach. Do the basics, like fixing known vulnerabilities and
+hardening your systems to reduce the likelihood of getting attacked. You also
+need runtime threat detection to identify and respond to attacks as they occur
+following unknown vulnerability exploitation or a backdoor in the supply chain.&lt;/p&gt;</description></item><item><title>VB2020 - Advanced Pasta Threat: Mapping Malware Use of Open Source Offensive Security Tools</title><link>https://research.intezer.com/blog/2020/09/advanced-pasta-threat-mapping-malware-use-of-open-source-offensive-security-tools/</link><pubDate>Wed, 30 Sep 2020 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2020/09/advanced-pasta-threat-mapping-malware-use-of-open-source-offensive-security-tools/</guid><description>
+&lt;p&gt;The term Offensive Security Tool, also known as OST, is a controversial subject
+within the InfoSec community. It often sparks fierce debate with both sides of
+the argument weighing in on how the uncontrolled publication of offensive
+security capabilities should be treated.&lt;/p&gt;
+&lt;p&gt;On one side of the argument, typically held by more defense-oriented people,
+the free publication of OSTs is detrimental because it arms adversaries with
+free offensive capabilities and misses opportunities to exact development costs
+from threat actors.&lt;/p&gt;
+&lt;p&gt;The other side of the debate believes it&amp;rsquo;s important for OST projects to be
+released publically as they can help promote security by educating defenders,
+supplying penetration testers with up-to-date tools, and help bring new talent
+into the industry, one that is already suffering from a shortage of trained
+professionals.&lt;/p&gt;
+&lt;p&gt;While this debate has been ongoing for years now, very few evidence actually
+exists to support either viewpoint. One thing that is for certain, is more and
+more threat actors are outsourcing their offensive capabilities into
+open-source OST projects:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/advanced-pasta-threat-mapping-malware-use-of-open-source-offensive-security-tools/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;In a research study conducted by yours truly, I sought to add more data to the
+conversation, aiming to make it a more productive discussion.&lt;/p&gt;
+&lt;p&gt;First, I created a central map to track threat actor adoption of open source
+Offensive Security Tools. I populated it with new, previously unknown
+connections identified through code reuse, with an emphasis on open source
+Offensive Security Libraries that are typically embedded into larger tools and
+aren&amp;rsquo;t previously mentioned by vendor reports. I invite you to add new
+connections via our corresponding
+&lt;a href="https://github.com/intezer/ost-map/"target="_blank" rel="noopener"&gt;GitHub repository&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/advanced-pasta-threat-mapping-malware-use-of-open-source-offensive-security-tools/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;I found numerous new connections by building a tool (now available on
+&lt;a href="https://github.com/intezer/ost-map/tree/master/vs-autocompiler"target="_blank" rel="noopener"&gt;GitHub&lt;/a&gt;!) that
+compiles dozens of OST libraries into all possible code patterns and searches
+for those patterns in Intezer&amp;rsquo;s Genome Database to detect code reuse prevalent
+among specific threat actors:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/advanced-pasta-threat-mapping-malware-use-of-open-source-offensive-security-tools/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Putting discussions of ethical considerations of OSTs to the side, I focused my
+research on how we can use the trend of increasing OST adoption to create
+code-based YARA signatures to target malware adopting Open Source OST
+libraries:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/advanced-pasta-threat-mapping-malware-use-of-open-source-offensive-security-tools/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;This part is also covered partially in a previous Intezer
+&lt;a href="../../../2020/09/turning-open-source-against-malware"&gt;article&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Last but not least, this research will be covered in depth during my
+pre-recorded Virus Bulletin talk, which is available on demand from September
+30. &lt;a href="https://vblocalhost.com/"target="_blank" rel="noopener"&gt;Registration is free&lt;/a&gt; and I invite you to join
+the discussion. The full research report which will be made available via
+Intezer&amp;rsquo;s website following the conclusion of the conference.&lt;/p&gt;</description></item><item><title>Using YARA Rules to Turn Open Source Against Malware</title><link>https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/</link><pubDate>Thu, 03 Sep 2020 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/</guid><description>
+&lt;h2&gt;Introduction&lt;span class="hx:absolute hx:-mt-20" id="introduction"&gt;&lt;/span&gt;
+&lt;a href="#introduction" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Offensive Security Tools are any kind of functionality meant to facilitate
+intrusions and security bypasses in order to achieve the former.&lt;/p&gt;
+&lt;p&gt;Generally we can divide them into three categories:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Close Source Tools:&lt;/strong&gt; The most infamous example is CobaltStrike.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Open Source &amp;ldquo;as is&amp;rdquo; Standalone Tools:&lt;/strong&gt; Metasploit, Mimikatz, and various
+RAT/C2 frameworks are some examples.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Open Source Libraries:&lt;/strong&gt; Examples include some memory injection libraries
+and other offensive libraries which must be incorporated in a tool in order
+to be useful.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Unsophisticated actors adopt OSTs to fill in R&amp;amp;D resources which they don&amp;rsquo;t
+possess while advanced actors, including government-backed ones, incorporate
+OSTs so they can spend their resources elsewhere in advancing operations or
+upgrading infrastructure, for example.&lt;/p&gt;
+&lt;p&gt;We analyzed thousands of threat actor reports from security companies dating
+back to 2015, checking for their references to open source OST projects. What
+we found is the number of references to open source OST projects is steadily on
+the rise which indicates their increasing usage.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;What is special about OST libraries is they can&amp;rsquo;t operate independently and
+must be included as part of a bigger tool. These embedded libraries are rarely
+documented by security companies due to the difficulty it takes to identify
+them, as they are only part of a malicious file and usually stripped of
+strings.&lt;/p&gt;
+&lt;p&gt;The ability to detect files that use offensive libraries can enhance threat
+hunting capabilities as very few legitimate programs will include such
+functionalities.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;In this article we will present a tutorial on how you can create code-based
+YARA signatures to find malware using OST libraries.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;This article is a part of a larger investigation into the effects of free
+publication of OSTs. The full research will be presented at
+&lt;a href="https://www.virusbulletin.com/"target="_blank" rel="noopener"&gt;VirusBulletin&lt;/a&gt;.&lt;/p&gt;
+&lt;h2&gt;Malware Adopting Open Source&lt;span class="hx:absolute hx:-mt-20" id="malware-adopting-open-source"&gt;&lt;/span&gt;
+&lt;a href="#malware-adopting-open-source" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Malware developers aren&amp;rsquo;t much different from normal programmers in that they
+both want to do their job in the easiest way possible. For some tasks, the most
+efficient solution is to simply copy and paste code from the Internet. If
+malware developers take this short cut when developing their tools, we as
+defenders should take advantage of it.&lt;/p&gt;
+&lt;p&gt;During our investigation, we identified which open source OST libraries threat
+actors most often copy and paste into their toolsets. One conclusion we drew is
+that many actors outsource memory injection logic into a small subset of open
+source libraries.&lt;/p&gt;
+&lt;p&gt;As an example, using only string reuse, we can observe that Lazarus, Winnti,
+Trickbot, Ramsay, and DarkHotel all have used the
+&lt;a href="https://github.com/dismantl/ImprovedReflectiveDLLInjection"target="_blank" rel="noopener"&gt;ImprovedReflectiveDllInjection&lt;/a&gt;
+library:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/images/fig2.png" title="(Search Exact String result available for Intezer Analyze users)" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;(Search Exact String result available for Intezer Analyze users)&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/images/fig3.png" title="(Strings from one of the files found when making the above string search)" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;(Strings from one of the files found when making the above string search)&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We can confirm this by searching for the strings on Github and finding
+&lt;a href="https://github.com/dismantl/ImprovedReflectiveDLLInjection/blob/master/inject/src/LoadLibraryR.c#L594"target="_blank" rel="noopener"&gt;the specific code they used&lt;/a&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Creating YARA signatures from OST library strings can yield some successful
+threat detections, however, attackers can easily remove those strings. We have
+witnessed first hand these malware families removing such strings once they
+have recognized their mistake and we are aware of multiple other threat actors
+using this library without the accompanying strings.&lt;/p&gt;
+&lt;p&gt;Therefore we must find a different method to create signatures to detect the
+use of these libraries.&lt;/p&gt;
+&lt;h2&gt;Code-based Signatures&lt;span class="hx:absolute hx:-mt-20" id="code-based-signatures"&gt;&lt;/span&gt;
+&lt;a href="#code-based-signatures" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The premise of code reuse signatures is to create YARA rules based on repeating
+binary patterns. These binary patterns are normalized code instructions.
+Normalized as in they must be readjusted to account for inconsistencies between
+different compilation outputs (e.g. different registers being used or varying
+immediate values). Each compiler has different compilation optimization rules
+and even the slightest difference can result in signatures becoming essentially
+ineffective.&lt;/p&gt;
+&lt;p&gt;To demonstrate how you can create a code-based YARA signature, let&amp;rsquo;s look at
+the &lt;a href="https://github.com/fancycode/MemoryModule"target="_blank" rel="noopener"&gt;MemoryModule&lt;/a&gt; library as an
+example. We uploaded a batch of precompiled MemoryModule binaries to
+&lt;a href="https://mega.nz/file/ytwyXYJY#SU5vCDYf_9M3gcC3HSqIWoKgcr7zfGSzskAP46VyJ9A"target="_blank" rel="noopener"&gt;Mega.nz&lt;/a&gt;
+so you can follow along.&lt;/p&gt;
+&lt;p&gt;We compile the library and search for assembly code that looks unique to our
+library (we also
+&lt;a href="https://docs.microsoft.com/en-us/cpp/build/reference/debug-generate-debug-info?view=vs-2019"target="_blank" rel="noopener"&gt;generate&lt;/a&gt;
+a PDB file so that we can easily track the code). We chose the following blocks
+in the &lt;code&gt;MemoryLoadLibraryEx&lt;/code&gt; function:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The blocks we will inspect specifically are the top center and middle left
+blocks, which can be traced to the
+&lt;a href="https://github.com/fancycode/MemoryModule/blob/master/MemoryModule.c#L571"target="_blank" rel="noopener"&gt;following code&lt;/a&gt;:&lt;/p&gt;
+&lt;p&gt;Note: It&amp;rsquo;s also possible to do this the opposite way. First, choose the source
+code which seems unique and then only track the related assembly. It really
+depends on what is most comfortable for you.&lt;/p&gt;
+&lt;p&gt;It&amp;rsquo;s important to compile the library via several compiler versions in order to
+ensure the binary patterns we are signing don&amp;rsquo;t change drastically. You can
+&lt;a href="https://github.com/intezer/ost-map/blob/master/vs-autocompiler/autocompiler.ps1"target="_blank" rel="noopener"&gt;find here an open source script&lt;/a&gt;
+we made available for this task. Generally, choosing small blocks with simple
+instructions like the ones we selected is recommended since there is less room
+for changes to be made through different compiler versions.&lt;/p&gt;
+&lt;p&gt;After browsing through these libraries to make certain that our code remains
+the same between different compiler versions, we can start building our binary
+YARA signature.&lt;/p&gt;
+&lt;p&gt;For the sake of brevity we rearranged the function so only the code we&amp;rsquo;re
+interested in appears on screen:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/images/fig6.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Using an &lt;a href="https://c9x.me/x86/"target="_blank" rel="noopener"&gt;Intel Instruction Set reference sheet&lt;/a&gt;, turn the
+first block into a binary pattern:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-asm" data-lang="asm"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;B8&lt;/span&gt; &lt;span class="mi"&gt;4&lt;/span&gt;&lt;span class="no"&gt;D&lt;/span&gt; &lt;span class="mi"&gt;5&lt;/span&gt;&lt;span class="no"&gt;A&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="no"&gt;mov&lt;/span&gt; &lt;span class="no"&gt;reg&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="no"&gt;imm32&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="no"&gt;B&lt;/span&gt;&lt;span class="err"&gt;?&lt;/span&gt; &lt;span class="mi"&gt;4&lt;/span&gt;&lt;span class="no"&gt;D&lt;/span&gt; &lt;span class="mi"&gt;5&lt;/span&gt;&lt;span class="no"&gt;A&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="err"&gt;66&lt;/span&gt; &lt;span class="err"&gt;39&lt;/span&gt; &lt;span class="err"&gt;01&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="nf"&gt;cmp&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="no"&gt;reg&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt; &lt;span class="no"&gt;reg&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="mi"&gt;66&lt;/span&gt; &lt;span class="mi"&gt;39&lt;/span&gt; &lt;span class="err"&gt;??&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;For example, &lt;code&gt;mov reg, imm32&lt;/code&gt; is encoded as &lt;code&gt;B8+ rd&lt;/code&gt; in the
+&lt;a href="https://c9x.me/x86/html/file_module_x86_id_176.html"target="_blank" rel="noopener"&gt;mov&lt;/a&gt; command. This means
+the second byte has possible values 8-0xf so let&amp;rsquo;s put a question mark over it.&lt;/p&gt;
+&lt;p&gt;We avoid signing the &lt;code&gt;jz&lt;/code&gt; instruction because it can turn to &lt;code&gt;jnz&lt;/code&gt; on another
+compiler&amp;rsquo;s whim. For this reason, familiarity with compiler behavior is useful
+and can be attained by reviewing multiple versions of the same code through
+binaries created for different library versions.&lt;/p&gt;
+&lt;p&gt;Moving on to the second block, let&amp;rsquo;s turn only its beginning sequence into a
+binary pattern:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-asm" data-lang="asm"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;B9&lt;/span&gt; &lt;span class="no"&gt;C1&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="no"&gt;mov&lt;/span&gt; &lt;span class="no"&gt;ecx&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="no"&gt;C1h&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="no"&gt;B9&lt;/span&gt; &lt;span class="no"&gt;C1&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;FF&lt;/span&gt; &lt;span class="mi"&gt;15&lt;/span&gt; &lt;span class="no"&gt;DE&lt;/span&gt; &lt;span class="mi"&gt;2&lt;/span&gt;&lt;span class="no"&gt;B&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="mi"&gt;00&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="no"&gt;call&lt;/span&gt; &lt;span class="no"&gt;cs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="no"&gt;offset&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="no"&gt;FF&lt;/span&gt; &lt;span class="mi"&gt;15&lt;/span&gt; &lt;span class="err"&gt;??&lt;/span&gt; &lt;span class="err"&gt;??&lt;/span&gt; &lt;span class="err"&gt;??&lt;/span&gt; &lt;span class="err"&gt;??&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="err"&gt;33&lt;/span&gt; &lt;span class="nf"&gt;C0&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="no"&gt;xor&lt;/span&gt; &lt;span class="no"&gt;eax&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="no"&gt;eax&lt;/span&gt; &lt;span class="err"&gt;=&amp;gt;&lt;/span&gt; &lt;span class="mi"&gt;33&lt;/span&gt; &lt;span class="no"&gt;C0&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;We don&amp;rsquo;t normalize &lt;code&gt;mov ecx, 0C1h&lt;/code&gt; because it isn&amp;rsquo;t part of the function&amp;rsquo;s
+logic (it&amp;rsquo;s used to handle the stack frame, aka &amp;rsquo;the function&amp;rsquo;s
+infrastructure&amp;rsquo;) and as you can see below it sometimes doesn&amp;rsquo;t trail our &amp;ldquo;real&amp;rdquo;
+logic:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/images/fig7.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Next let&amp;rsquo;s combine the two functions into a YARA rule and add a condition for
+the blocks to be close to each other. We chose a distance of 0x800 bytes after
+reviewing the same code in newer compilers, where the blocks end up on opposite
+sides of the same function due to new optimizations (as can be seen in the
+V142/V141 versions):&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;rule MemoryModule_x64 {
+strings:
+// First block:
+$s1 = {
+B? 4D 5A 00 00 // mov &amp;lt;reg&amp;gt;, 0x00004D5A
+66 39 // cmp &amp;lt;reg&amp;gt;, &amp;lt;reg&amp;gt;
+}
+// Second block:
+$s2 = {
+B9 C1 00 00 00 // mov ecx, 0x000000C1
+FF 15 ?? ?? ?? ?? // call cs:[mem]
+33 C0 48 // xor eax, eax
+}
+condition:
+$s1 and $s2 in (@s1..@s1&amp;#43;0x800) and $s3 in (@s1..@s1&amp;#43;0x50) and positives &amp;gt; 0
+}&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Finally we&amp;rsquo;ll test the validity of our new rule.&lt;/p&gt;
+&lt;p&gt;Let&amp;rsquo;s make sure we don&amp;rsquo;t miss any MemoryModule binaries (no false negatives):&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/09/turning-open-source-against-malware/images/fig8.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Before deploying the signature, we test it on VirusTotal.&lt;/p&gt;
+&lt;p&gt;In this case we had to add a block to the signature (we chose the one to the
+right from the initial figure) to reduce false positives, as we found the 0x800
+distance made the signature too generic and returned hits on programs that
+didn&amp;rsquo;t use MemoryModule.&lt;/p&gt;
+&lt;p&gt;The final signature looks like this:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;rule MemoryModule_x64 {
+strings:
+// First block:
+$s1 = {
+B? 4D 5A 00 00 // mov &amp;lt;reg&amp;gt;, 0x00004D5A
+66 39 // cmp &amp;lt;reg&amp;gt;, &amp;lt;reg&amp;gt;
+}
+// Second block:
+$s2 = {
+B9 C1 00 00 00 // mov ecx, 0x000000C1
+FF 15 ?? ?? ?? ?? // call cs:[mem]
+33 C0 48 // xor eax, eax
+}
+// Third block:
+$s3 = {
+48 63 ?? ?? // movsxd &amp;lt;reg&amp;gt;, dword ptr [reg&amp;#43;0x3C]
+48 8D ?? 08 01 00 00 // lea &amp;lt;reg&amp;gt;, [reg&amp;#43;0x108]
+4? ?? ?? // cmp &amp;lt;reg&amp;gt;, &amp;lt;reg&amp;gt;
+}
+condition:
+$s1 and $s2 in (@s1..@s1&amp;#43;0x800) and $s3 in (@s1..@s1&amp;#43;0x50) and positives &amp;gt; 0
+}&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Malware developers often incorporate open source libraries in order to cut
+costs and preserve their research and development resources for other
+activities. In this article we presented how you can create signatures to
+target malware that outsource their offensive capabilities to these libraries.
+We demonstrated why signatures based on strings can be easily broken when
+hunting for these projects and how you can create more advanced code-based
+signatures to catch malware that incorporate OST libraries.&lt;/p&gt;
+&lt;p&gt;We hope this post was productive for you and wish you happy hunting! We invite
+you to virtually attend the talk which will present the full research study at
+VirusBulletin.&lt;/p&gt;</description></item><item><title>The Evolution of APT15's Codebase 2020</title><link>https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/</link><pubDate>Thu, 21 May 2020 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/</guid><description>
+&lt;p&gt;The Ke3chang group, also known as APT15, is an alleged Chinese
+government-backed cluster of teams known to target various high-profile
+entities spanning multiple continents. Examples include attacks on
+&lt;a href="https://www.fireeye.com/content/dam/fireeye-www/global/en/current-threats/pdfs/wp-operation-ke3chang.pdf"target="_blank" rel="noopener"&gt;European ministries&lt;/a&gt;,
+&lt;a href="https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"target="_blank" rel="noopener"&gt;Indian embassies&lt;/a&gt;,
+and
+&lt;a href="https://www.nccgroup.trust/uk/about-us/newsroom-and-events/blogs/2018/march/apt15-is-alive-and-strong-an-analysis-of-royalcli-and-royaldns/"target="_blank" rel="noopener"&gt;British military contractors&lt;/a&gt;.
+The group&amp;rsquo;s activities have been traced back to 2010 and it is known to boast a
+large number of custom tools, most often tailored to their specific target.&lt;/p&gt;
+&lt;p&gt;In mid May, we identified three recently uploaded samples from VirusTotal that
+share code with older APT15 implants. We named this new family of samples,
+&amp;ldquo;Ketrum&amp;rdquo;, due to the merger of features in the documented backdoor families
+&amp;ldquo;Ketrican&amp;rdquo; and &amp;ldquo;Okrum&amp;rdquo;.&lt;/p&gt;
+&lt;p&gt;We believe the operation was conducted very recently. Below we present a
+technical analysis of these samples and explain the evolution of APT15&amp;rsquo;s
+codebase over the last year.&lt;/p&gt;
+&lt;h2&gt;Overview&lt;span class="hx:absolute hx:-mt-20" id="overview"&gt;&lt;/span&gt;
+&lt;a href="#overview" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The three samples we discovered seem to be a mix of the Ketrican and Okrum
+backdoors documented by researchers at
+&lt;a href="https://www.welivesecurity.com/wp-content/uploads/2019/07/ESET_Okrum_and_Ketrican.pdf"target="_blank" rel="noopener"&gt;ESET&lt;/a&gt;
+in 2019. Features have been merged from these two malware families to create a
+different RAT class for the group. We&amp;rsquo;ve decided to call this umbrella of
+malware &amp;ldquo;Ketrum.&amp;rdquo;&lt;/p&gt;
+&lt;p&gt;The new samples we found continue the Ke3chang group&amp;rsquo;s strategy of using a
+basic backdoor to gain control over the victim&amp;rsquo;s device, so that an operator
+can then connect to it and run commands manually to conduct further operations.&lt;/p&gt;
+&lt;p&gt;Before beginning our technical analysis, we were able to connect these binaries
+to Ke3chang using &lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=the-evolution-of-apt15s-codebase-2020&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;Intezer Analyze&lt;/a&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=the-evolution-of-apt15s-codebase-2020&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/files/271384a078f2a2f58e14d7703febae8a28c6e2d7ddb00a3c8d3eead4ea87a0c0"target="_blank" rel="noopener"&gt;Genetic Analysis&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;All three samples contacted the same C2 server and appear to have been used in
+two different time periods, judging by the PE timestamps and VirusTotal upload
+date:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th style="text-align: left"&gt;SHA256s&lt;/th&gt;
+&lt;th style="text-align: left"&gt;Name&lt;/th&gt;
+&lt;th style="text-align: left"&gt;VirusTotal Date&lt;/th&gt;
+&lt;th style="text-align: left"&gt;PE Timestamp&lt;/th&gt;
+&lt;th style="text-align: left"&gt;C2&lt;/th&gt;
+&lt;th style="text-align: left"&gt;Family&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;&lt;code&gt;a142625512e5372a1728595be19dbee23eea50524b4827cb64ed5aaeaaa0270b&lt;/code&gt;&lt;/td&gt;
+&lt;td style="text-align: left"&gt;&lt;code&gt;RavAudio64.exe&lt;/code&gt;&lt;/td&gt;
+&lt;td style="text-align: left"&gt;2019-12-03&lt;/td&gt;
+&lt;td style="text-align: left"&gt;7 Jan 2010&lt;/td&gt;
+&lt;td style="text-align: left"&gt;&lt;code&gt;menu.thehuguardian[.]com&lt;/code&gt;&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Ketrum1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;&lt;code&gt;271384a078f2a2f58e14d7703febae8a28c6e2d7ddb00a3c8d3eead4ea87a0c0&lt;/code&gt;&lt;/td&gt;
+&lt;td style="text-align: left"&gt;-&lt;/td&gt;
+&lt;td style="text-align: left"&gt;2020-05-16&lt;/td&gt;
+&lt;td style="text-align: left"&gt;13 May 2020&lt;/td&gt;
+&lt;td style="text-align: left"&gt;&lt;code&gt;www.thehuguardian[.]com&lt;/code&gt;&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Ketrum2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;&lt;code&gt;aacaf0d4729dd6fda2e452be763d209f92d107ecf24d8a341947c545de9b7311&lt;/code&gt;&lt;/td&gt;
+&lt;td style="text-align: left"&gt;-&lt;/td&gt;
+&lt;td style="text-align: left"&gt;2020-05-17&lt;/td&gt;
+&lt;td style="text-align: left"&gt;13 May 2020&lt;/td&gt;
+&lt;td style="text-align: left"&gt;&lt;code&gt;www.thehuguardian[.]com&lt;/code&gt;&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Ketrum2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;The C2 was registered towards the end of 2019, which makes us believe the first
+PE timestamp was tampered with, and the latter two timestamps are at least
+close to the real compilation date.&lt;/p&gt;
+&lt;p&gt;It&amp;rsquo;s also important to note the C2 was registered in China and ceased operating
+in mid May.&lt;/p&gt;
+&lt;h2&gt;The Best of Two Worlds&lt;span class="hx:absolute hx:-mt-20" id="the-best-of-two-worlds"&gt;&lt;/span&gt;
+&lt;a href="#the-best-of-two-worlds" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We documented several interesting differences between the backdoors:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th style="text-align: left"&gt;&lt;/th&gt;
+&lt;th style="text-align: left"&gt;Ketrican&lt;/th&gt;
+&lt;th style="text-align: left"&gt;Okrum&lt;/th&gt;
+&lt;th style="text-align: left"&gt;Ketrum1&lt;/th&gt;
+&lt;th style="text-align: left"&gt;Ketrum2&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;Identify installed proxy servers and use them for HTTP requests&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;Special folder retrieval using registry key &lt;code&gt;[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders]&lt;/code&gt;&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;The response from the server is an HTTP page with backdoor commands and arguments included in the HTML fields&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;Backdoor commands are determined by a hashing value received from C2&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;Communication with the C&amp;amp;C server is hidden in the Cookie and Set-Cookie headers of HTTP requests&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;Impersonate a logged in user&amp;rsquo;s security context&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;Create a copy of &lt;code&gt;cmd.exe&lt;/code&gt; in their working directory and use it to interpret backdoor commands&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;Usual Ke3chang backdoor functionalities - download, upload, execute files/shell commands and configure sleep time&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;Screenshot-grabbing functionality&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;td style="text-align: left"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: left"&gt;❌&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2&gt;Ketrum 1&lt;span class="hx:absolute hx:-mt-20" id="ketrum-1"&gt;&lt;/span&gt;
+&lt;a href="#ketrum-1" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The Ketrum 1 sample was uploaded to VirusTotal in December 2019. This version
+registers itself as a &amp;ldquo;WMI Provider Host&amp;rdquo; service &lt;em&gt;if&lt;/em&gt; it is able to obtain
+&lt;code&gt;SeDebugPrivilege&lt;/code&gt;; otherwise it creates an entry in the startup directory.&lt;/p&gt;
+&lt;p&gt;This sample incorporates many features from Okrum as can be seen in the table
+above, however, it abandons more advanced Okrum features such as offering a
+reflective injection via an export and the use of hashes to receive command
+IDs.&lt;/p&gt;
+&lt;p&gt;In the past, APT15 has used the
+&lt;a href="https://bohops.com/2018/03/17/abusing-exported-functions-and-exposed-dcom-interfaces-for-pass-thru-command-execution-and-lateral-movement/"target="_blank" rel="noopener"&gt;IWebBrowser2&lt;/a&gt;
+COM interface to manage its network communications. This time, the Ketrum
+developer abandoned this technique and used simple HTTP APIs:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Interestingly, this sample also incorporates a screenshot-grabbing command.&lt;/p&gt;
+&lt;h2&gt;Ketrum 2&lt;span class="hx:absolute hx:-mt-20" id="ketrum-2"&gt;&lt;/span&gt;
+&lt;a href="#ketrum-2" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Ketrum 2 seems to have been built for minimalism. As can be seen in Table 2,
+many functionalities have been dropped.&lt;/p&gt;
+&lt;p&gt;Unlike the Ketrican variant, Ketrum implants no longer try to weaken the
+system&amp;rsquo;s security configurations. In previous implants, Powershell was used for
+this end. Interestingly, a string still remains in Ketrum 2, which refers to
+this deleted feature—perhaps an unintentional left-over from copy-pasting:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Several other interesting unused file names are included in the binary such as
+&lt;code&gt;%sadult.sft&lt;/code&gt; and &lt;code&gt;%sMessage&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The malware first collects basic system information to track the infected
+endpoint and then sends it to the C2 server together with a hash of the system
+info:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;All incoming and outcoming payloads are fed through an RC4 encryption and
+base64 encoding. The RC4 encryption uses an unusual key:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig6.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;These are actually constants used in the MD5 and SHA1 algorithms. The Ketrum
+developer most likely intended to confuse researchers reversing this function.&lt;/p&gt;
+&lt;p&gt;A command is then extracted from the HTML in the response:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig7.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;This backdoor only supports a limited number of commands, which is typical of
+Okrum and Ketrican backdoors. Unlike Ketrum 1, Ketrum 2 does not support
+screenshot grabbing. This is the list of possible backdoor commands:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th style="text-align: left"&gt;Command ID&lt;/th&gt;
+&lt;th style="text-align: left"&gt;Description&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;1&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Adjust sleep time&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;2&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Execute a shell command&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;3&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Upload a file&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;4&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Download a file&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;5&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Execute a file&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;7 (there is no 6)&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Execute a shell command with adjusted sleep time&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;8&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Adjust execute shell sleep time&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;9&lt;/td&gt;
+&lt;td style="text-align: left"&gt;Download &amp;ldquo;Notice&amp;rdquo; file to working directory - * it is unclear how this is used&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2&gt;Code Reuse&lt;span class="hx:absolute hx:-mt-20" id="code-reuse"&gt;&lt;/span&gt;
+&lt;a href="#code-reuse" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Both Ketrum samples resemble a similar layout to previous Ke3chang tools, apart
+from low level implementation and use of system APIs. Even in the two Ketrum
+samples, there are differences between the low-level APIs used to achieve the
+same functionality. For example, the file upload feature is implemented using
+different APIs throughout the families; mostly using a constant value of
+&lt;code&gt;0x20000&lt;/code&gt; when reading files:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig8.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig9.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Ketrum 1 — Ketrum 2&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig10.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/images/fig11.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Ketrican 2018 — Okrum&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;As reported by FireEye and ESET, it&amp;rsquo;s likely the Ke3chang cluster of malware is
+developed by multiple teams and the developers of Ketrican/Okrum belong to a
+different team than the developers of Ketrum, albeit related. This could
+explain the high-level and flow similarities but also the low-level
+differences.&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Ke3chang&amp;rsquo;s numerous tools such as Okrum, Ketrican, TidePool, Mirage, Ketrum,
+and others all serve the same purpose, give or take a few techniques or
+functionalities tailored for specific targets. We can regard these tools under
+the same umbrella of BS2005 malware, distributed as different versions per
+operation. However, the distinction created by naming them differently is
+useful for tracking the group&amp;rsquo;s operations and different development cycles.&lt;/p&gt;
+&lt;p&gt;The Ke3chang&amp;rsquo;s group tools have not deviated much from the same tools reported
+in FireEye&amp;rsquo;s first Ke3chang report. The group continues to morph its code and
+switch basic functionalities in their various backdoors. This strategy has been
+working for the group for years and there is no indication yet that it will
+deviate from this modus operandi.&lt;/p&gt;
+&lt;p&gt;The information security field has seen many improvements since the group&amp;rsquo;s
+inception, however, surprisingly, this is not reflected in the group&amp;rsquo;s
+persistence to use the same old TTPs in their tools.&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;271384a078f2a2f58e14d7703febae8a28c6e2d7ddb00a3c8d3eead4ea87a0c0
+aacaf0d4729dd6fda2e452be763d209f92d107ecf24d8a341947c545de9b7311
+a142625512e5372a1728595be19dbee23eea50524b4827cb64ed5aaeaaa0270b
+thehuguardian[.]com
+45.56.84[.]25&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>Kaiji: New Chinese Linux malware turning to Golang</title><link>https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/</link><pubDate>Mon, 04 May 2020 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/</guid><description>
+&lt;p&gt;It is not often that you see a botnet&amp;rsquo;s tooling written from scratch. The
+Internet of things (IoT) botnet ecosystem is relatively well-documented by
+security specialists. New threat actors are generally discovered quickly due to
+the inherent noise caused by DDoS operations, both in terms of infecting new
+machines and conducting operations. Simply, it is difficult to hide such overt
+activities. Most DDoS actors do not invest resources in creating custom
+tooling, unless they require specific capabilities, and resort to using
+well-known botnet implants (e.g. Mirai, BillGates).&lt;/p&gt;
+&lt;p&gt;In late April we identified a new botnet campaign with definitive Chinese
+origins, targeting servers and IoT devices via SSH brute forcing. While most
+attackers derive their implants from popular and well-tested sources such as
+open source (e.g., Mirai) or blackmarket toolsets (e.g., BillGates), this
+botnet utilizes its own custom implant, which
+&lt;a href="https://twitter.com/malwaremustd1e/status/1256977666084761602"target="_blank" rel="noopener"&gt;MalwareMustDie&lt;/a&gt;
+named Kaiji based on one of the function names. The botnet was built from
+scratch using the Golang programming language, which is rare in the IoT botnet
+landscape.&lt;/p&gt;
+&lt;h2&gt;Technical Analysis&lt;span class="hx:absolute hx:-mt-20" id="technical-analysis"&gt;&lt;/span&gt;
+&lt;a href="#technical-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Kaiji spreads exclusively via SSH brute forcing by targeting the root user
+only. Accessing root is important to its operation since some DDoS attacks are
+only available via crafting custom network packets. In Linux, custom network
+packets are only given to a privileged user such as root.&lt;/p&gt;
+&lt;p&gt;Once a SSH connection is established, a bash script is executed which sets up
+the environment for the malware:&lt;/p&gt;
+&lt;p&gt;A &lt;code&gt;/usr/bin/lib&lt;/code&gt; directory is created and then Kaiji is installed under the
+filename &amp;rsquo;netstat&amp;rsquo;, &amp;lsquo;ps&amp;rsquo;, &amp;rsquo;ls&amp;rsquo;, or some other system tool name.&lt;/p&gt;
+&lt;p&gt;Kaiji has simple features. It consists of an arsenal of multiple DDoS attacks
+such as ipspoof and synack attacks, an ssh bruteforcer module to continue the
+spread, and another ssh spreader which relies on hijacking local SSH keys to
+infect known hosts which the server has connected to in the past.&lt;/p&gt;
+&lt;p&gt;Despite the Kaiji file being stripped, we were able to restore function names
+using &lt;a href="https://github.com/sibears/IDAGolangHelper"target="_blank" rel="noopener"&gt;IDAGolangHelper&lt;/a&gt;. This
+technique works by retrieving function definitions embedded within the Golang
+binary which are not removed by the strip command.&lt;/p&gt;
+&lt;p&gt;Once the malware is executed, it copies itself to &lt;code&gt;/tmp/seeintlog&lt;/code&gt; and
+launches a second instance which commences its malicious operations. Each
+operation is implemented within its own goroutine:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;There exist 13 central goroutines which are important for the implant&amp;rsquo;s
+operation. Many of these functions are named in an English representation of
+Chinese words. We have highlighted the most interesting functions and added a
+translation from Chinese to relevant functions:&lt;/p&gt;
+&lt;h3&gt;doLink routine&lt;span class="hx:absolute hx:-mt-20" id="dolink-routine"&gt;&lt;/span&gt;
+&lt;a href="#dolink-routine" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Decrypt C2 addresses, register the newly infected server to one of the command
+servers and launch the doTask and RotKit goroutines.&lt;/p&gt;
+&lt;p&gt;Incidentally, some of the C2 addresses are decrypted through a chain of three
+encryption schemes, while another C2 address is simply encoded in base64:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig2.png" title="C2 base64 decoding" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;C2 base64 decoding&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig3.png" title="C2 decryption" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;C2 decryption&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The binary contained four command server hostnames, two of which were resolved
+to localhost since they were registered. The only hostname which worked was
+operational for two weeks before failing to respond.&lt;/p&gt;
+&lt;h3&gt;main_doTask&lt;span class="hx:absolute hx:-mt-20" id="main_dotask"&gt;&lt;/span&gt;
+&lt;a href="#main_dotask" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Fetches commands from the C2. These include:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;DDoS instructions&lt;/li&gt;
+&lt;li&gt;SSH bruteforce instructions, including host range and a password to attempt
+login&lt;/li&gt;
+&lt;li&gt;Run shell command&lt;/li&gt;
+&lt;li&gt;Replace C2 servers&lt;/li&gt;
+&lt;li&gt;Delete itself and remove all persistence&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;For DDoS operations, a target and an attack technique are retrieved.&lt;/p&gt;
+&lt;p&gt;Attacks include:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Two TCPFlood implementations (one with raw sockets)&lt;/li&gt;
+&lt;li&gt;Two UDPFlood implementations (one with raw sockets)&lt;/li&gt;
+&lt;li&gt;IPSpoof attack&lt;/li&gt;
+&lt;li&gt;SYNACK attack&lt;/li&gt;
+&lt;li&gt;SYN attack&lt;/li&gt;
+&lt;li&gt;ACK attack&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;ddos_Rotkit&lt;span class="hx:absolute hx:-mt-20" id="ddos_rotkit"&gt;&lt;/span&gt;
+&lt;a href="#ddos_rotkit" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Tries to connect to known hosts through existing SSH RSA keys or IPs found in
+bash history:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h3&gt;main_runkshell&lt;span class="hx:absolute hx:-mt-20" id="main_runkshell"&gt;&lt;/span&gt;
+&lt;a href="#main_runkshell" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Install persistence through rc.d and Systemd services:&lt;/p&gt;
+&lt;p&gt;Systemd (&lt;code&gt;/etc/systemd/system/linux.service&lt;/code&gt;):&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;rc.d (&lt;code&gt;/etc/rc.d/init.d/linux_kill&lt;/code&gt;):&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig6.png" alt="" loading="lazy" /&gt; &lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig7.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h3&gt;main_runghost&lt;span class="hx:absolute hx:-mt-20" id="main_runghost"&gt;&lt;/span&gt;
+&lt;a href="#main_runghost" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Install persistence through &lt;code&gt;/etc/profile.d&lt;/code&gt; (/etc/profile.d/linux.sh)&lt;/p&gt;
+&lt;h3&gt;main_rundingshi (漢字: run timing)&lt;span class="hx:absolute hx:-mt-20" id="main_rundingshi-漢字-run-timing"&gt;&lt;/span&gt;
+&lt;a href="#main_rundingshi-%e6%bc%a2%e5%ad%97-run-timing" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Install persistence through crontab&lt;/p&gt;
+&lt;h3&gt;main_runganran (漢字: run infection)&lt;span class="hx:absolute hx:-mt-20" id="main_runganran-漢字-run-infection"&gt;&lt;/span&gt;
+&lt;a href="#main_runganran-%e6%bc%a2%e5%ad%97-run-infection" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Another persistence technique, backdoor the SSH init script &lt;code&gt;/etc/init.d/ssh&lt;/code&gt;
+to call the rootkit on startup.&lt;/p&gt;
+&lt;h3&gt;main_runshouhu (漢字: run surgery)&lt;span class="hx:absolute hx:-mt-20" id="main_runshouhu-漢字-run-surgery"&gt;&lt;/span&gt;
+&lt;a href="#main_runshouhu-%e6%bc%a2%e5%ad%97-run-surgery" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Copy the rootkit to &lt;code&gt;/etc/32679&lt;/code&gt; and run it every 30 seconds&lt;/p&gt;
+&lt;h3&gt;main_runkaiji (漢字: run boot)&lt;span class="hx:absolute hx:-mt-20" id="main_runkaiji-漢字-run-boot"&gt;&lt;/span&gt;
+&lt;a href="#main_runkaiji-%e6%bc%a2%e5%ad%97-run-boot" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Install more persistence init.d files, e.g.: &lt;code&gt;/etc/init.d/boot.local&lt;/code&gt;&lt;/p&gt;
+&lt;h3&gt;ddos_rdemokill&lt;span class="hx:absolute hx:-mt-20" id="ddos_rdemokill"&gt;&lt;/span&gt;
+&lt;a href="#ddos_rdemokill" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Check the CPU usage machine periodically and kill if CPU usage exceeds 85%.
+This can inadvertently kill unrelated processes. Interestingly, this function
+refers to the rootkit as a demo&lt;/p&gt;
+&lt;h3&gt;Dynamic Analysis&lt;span class="hx:absolute hx:-mt-20" id="dynamic-analysis"&gt;&lt;/span&gt;
+&lt;a href="#dynamic-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;In our own sandbox we observed that the rootkit tends to invoke itself too many
+times, leaving the machine gasping for memory:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig8.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;This, together with the fact that the C2 was operational only temporarily, and
+the presence of a &amp;lsquo;demo&amp;rsquo; string, led us to believe that this is an early
+version still in testing.&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;It is rare to see a botnet written from scratch, considering the tools readily
+available to attackers in blackmarket forums and open source projects. In this
+post we have uncovered a new DDoS operation in its early stages that was
+written from scratch. This is another confirmation of an interesting trajectory
+noted by vendors
+&lt;a href="https://unit42.paloaltonetworks.com/the-gopher-in-the-room-analysis-of-golang-malware-in-the-wild/"target="_blank" rel="noopener"&gt;such as Palo Alto&lt;/a&gt;
+that malware developers are turning to modern languages such as Golang for
+their operations.&lt;/p&gt;
+&lt;p&gt;The Kaiji samples are now
+&lt;a href="https://analyze.intezer.com/files/9f090a241eec74a69e06a5ffed876c7a37a2ff31e171924673b6bb5f1552814c?utm_campaign=research-blog&amp;amp;utm_content=kaiji-new-chinese-linux-malware-turning-to-golang&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;indexed in Intezer Analyze&lt;/a&gt;.
+Powered by our new Golang cross platform code connections, users will be able
+to easily spot if this threat actor switches to Windows.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/images/fig9.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;4e8d4338cd3b20cb027a8daf108c654c10843e549c3f3da6646ac2bb8ffbe24d
+9198853b8713560503a4b76d9b854722183a94f6e9b2a46c06cd2865ced329f7
+98aee62701d3a8a75aa19028437bc2d1156eb9bfc08661c25db5c2e26e364dca
+0ed0a9b9ce741934f8c7368cdf3499b2b60d866f7cc7669f65d0783f3d7e98f7
+f4a64ab3ffc0b4a94fd07a55565f24915b7a1aaec58454df5e47d8f8a2eec22a
+9f090a241eec74a69e06a5ffed876c7a37a2ff31e171924673b6bb5f1552814c
+370efd28a8c7ca50275957b47774d753aabb6d7c504f0b81a90c7f96c591ae97
+357acbacdb9069b8484f4fdead1aa946e2eb4a505583058f91f40903569fe3f3
+cu.versiondat[.]xyz
+1.versionday[.]xyz
+www.aresboot[.]xyz
+www.6x66[.]com
+www.2s11[.]com&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>New Iranian Campaign Tailored to US Companies Utilizes an Updated Toolset</title><link>https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/</link><pubDate>Thu, 30 Jan 2020 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/</guid><description>
+&lt;h2&gt;Introduction&lt;span class="hx:absolute hx:-mt-20" id="introduction"&gt;&lt;/span&gt;
+&lt;a href="#introduction" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Our researchers Paul Litvak and Michael Kajilolti have discovered a new
+campaign conducted by APT34 employing an updated toolset. Based on uncovered
+phishing documents, we believe this Iranian actor is targeting Westat
+employees, or
+&lt;a href="https://www.westat.com/about-us/clients"target="_blank" rel="noopener"&gt;United States organizations&lt;/a&gt; hiring
+Westat services.&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://en.wikipedia.org/wiki/Westat"target="_blank" rel="noopener"&gt;Westat&lt;/a&gt; is a United States-based company
+that &amp;ldquo;provides research services to agencies of the U.S. Government, as well as
+businesses, foundations, and state and local governments&amp;rdquo;. One example of the
+services Westat offers is a
+&lt;a href="https://www.westat.com/project/surveying-federal-workers-ensure-engaged-workforce"target="_blank" rel="noopener"&gt;survey&lt;/a&gt;
+for federal workers, which leads us to believe this attack may target Westat
+customers.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Official Westat response:&lt;/strong&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Westat understands that in their effort to identify threats and malware,
+Intezer has identified a malicious file that uses the Westat name and logo.
+This file was not created by, hosted by, or sent from Westat, and is likely
+the result of a bad actor stealing the Westat brand name and logo. Our
+cybersecurity team is working with Intezer and others to fully understand the
+nature of this report. We will continue to monitor the situation and respond
+accordingly.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2&gt;APT34 Background&lt;span class="hx:absolute hx:-mt-20" id="apt34-background"&gt;&lt;/span&gt;
+&lt;a href="#apt34-background" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;a href="https://attack.mitre.org/groups/G0049/"target="_blank" rel="noopener"&gt;APT34&lt;/a&gt; (also known as OilRig or Helix
+Kitten) is a cluster of Iranian government-backed cyber espionage activities
+that has been active since 2014. The group is known to target various
+international organizations, mainly in the Middle East. Among their targeted
+industries are government agencies, financial services, energy and utilities,
+&lt;a href="https://intezer.com/blog/incident-response/cyber-threats-telecom-industry/?utm_campaign=research-blog&amp;amp;utm_content=new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;telecommunications&lt;/a&gt;,
+and oil and gas.&lt;/p&gt;
+&lt;p&gt;More light was shed on this group in April 2019 as
+&lt;a href="https://www.zdnet.com/article/source-code-of-iranian-cyber-espionage-tools-leaked-on-telegram/"target="_blank" rel="noopener"&gt;leaks&lt;/a&gt;
+emerged from a mysterious individual with the pseudonym &amp;ldquo;Lab Dookhtegan&amp;rdquo;. This
+individual exposed data belonging to victims of this group, together with
+source code of hacking tools and data about previous APT34 operations;
+including IP addresses and domains where the group hosted web shells related to
+past operations.&lt;/p&gt;
+&lt;p&gt;Most recently,
+&lt;a href="https://www.fireeye.com/blog/threat-research/2019/07/hard-pass-declining-apt34-invite-to-join-their-professional-network.html"target="_blank" rel="noopener"&gt;FireEye&lt;/a&gt;
+exposed a spear-phishing operation conducted by APT34, which enabled us to
+connect this operation to this Iranian actor due to similarities in the
+techniques and tools employed in both campaigns.&lt;/p&gt;
+&lt;h2&gt;Initial Vector&lt;span class="hx:absolute hx:-mt-20" id="initial-vector"&gt;&lt;/span&gt;
+&lt;a href="#initial-vector" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;In late January 2020, we discovered a file named &lt;code&gt;survey.xls&lt;/code&gt; that was designed
+to look like an employee satisfaction survey tailored to either Westat
+employees or Westat customers.&lt;/p&gt;
+&lt;p&gt;At first the spreadsheet appeared to be blank. Only once the victim enables
+macros, the survey is displayed to the user and the malicious VBA code begins
+to execute.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig1.png" title="survey.xls" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;survey.xls&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The embedded VBA code unpacks a zip file into a temporary folder, extracts a
+&lt;code&gt;Client update.exe&lt;/code&gt; executable file and installs it to
+&lt;code&gt;C:Users&amp;lt;User&amp;gt;valsClient update.exe&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;Client update.exe&lt;/code&gt; is actually a highly modified version of the TONEDEAF
+malware, which we named TONEDEAF 2.0. Finally, the &lt;code&gt;crtt&lt;/code&gt; function creates a
+scheduled task &lt;code&gt;CheckUpdate&lt;/code&gt; that runs the unpacked executable five minutes
+after being infected by it, as well as on future log-ons.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig3.png" title="Survey.xls VBA Code" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Survey.xls VBA Code&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Both the extracted VBA code and the functionality of the code look similar to
+the one analyzed in the FireEye report:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig4.png" title="APT34 VBA Code from the FireEye Report" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;APT34 VBA Code from the FireEye Report&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;In addition, we found a similar document labelled as
+&lt;code&gt;Employee satisfaction survey.xls&lt;/code&gt; containing the same survey as the previous
+document.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig5.png" title="Employee Satisfaction survey.xls" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Employee Satisfaction survey.xls&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;However, it&amp;rsquo;s important to highlight that the code page field of this document
+is Arabic as can be seen when examining its file metadata, denoting the
+preferred language installed on the document author&amp;rsquo;s version of Microsoft
+Excel:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig6.png" title="Employee Satisfaction survey.xls Metadata" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Employee Satisfaction survey.xls Metadata&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;TONEDEAF 2.0&lt;span class="hx:absolute hx:-mt-20" id="tonedeaf-20"&gt;&lt;/span&gt;
+&lt;a href="#tonedeaf-20" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;At first glance, &lt;code&gt;Client update.exe&lt;/code&gt; seems like a completely new backdoor
+malware. However, further examination reveals it&amp;rsquo;s most likely a highly
+modified version of the previously seen TONEDEAF backdoor. TONEDEAF is a
+backdoor that communicates with its Command and Control server via HTTP in
+order to receive and execute commands. It was mentioned in FireEye&amp;rsquo;s recent
+report about an ongoing APT34 operation, as one of the group&amp;rsquo;s custom tools. We
+have named the new variant TONEDEAF 2.0.&lt;/p&gt;
+&lt;p&gt;TONEDEAF 2.0 is an advanced version of TONEDEAF, serving the same purpose as
+the original, but with a revamped C2 communication protocol and a substantially
+modified code base. In contrast to the original TONEDEAF, TONEDEAF 2.0 contains
+solely arbitrary shell execution capabilities, and doesn&amp;rsquo;t support any
+predefined commands. It&amp;rsquo;s also more stealthy and contains new tricks such as
+dynamic importing, string decoding, and a victim deception method.&lt;/p&gt;
+&lt;h3&gt;New Tricks&lt;span class="hx:absolute hx:-mt-20" id="new-tricks"&gt;&lt;/span&gt;
+&lt;a href="#new-tricks" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Upon execution the backdoor checks whether it was executed with &lt;code&gt;...&lt;/code&gt; as an
+argument, which is the way it&amp;rsquo;s configured to execute by the scheduled task, as
+part of the proper infection chain.&lt;/p&gt;
+&lt;p&gt;In the case it&amp;rsquo;s executed without the correct argument, such as by launching it
+via a double click, it will display a blank GUI Window to the user. This is
+most likely intended to serve as a deception method, to make the malware appear
+like a legitimate (alibiet broken) application titled &amp;ldquo;Bee&amp;rdquo;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig7.png" title="GUI Window Used for Deception" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;GUI Window Used for Deception&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;TONEDEAF 2.0 also attempts to be more stealthy than its predecessor by hiding
+many of the interesting API imports it uses. The names of these APIs, and the
+DLLs that contain them, are stored as encoded strings and are decoded and
+resolved on demand during runtime.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig8.png" title="Decoding and Resolving API Functions" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Decoding and Resolving API Functions&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;C2 Communication&lt;span class="hx:absolute hx:-mt-20" id="c2-communication"&gt;&lt;/span&gt;
+&lt;a href="#c2-communication" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The backdoor uses HTTP for C2 communication, with a custom encoding and
+handshake mechanisms. Messages sent by the backdoor always contain the HTTP
+query parameter &lt;code&gt;?ser=&amp;lt;6 digits&amp;gt;&lt;/code&gt; as an identifier. The first three digits are
+the &lt;code&gt;&amp;lt;server_id&amp;gt;&lt;/code&gt; and the last three are the &lt;code&gt;&amp;lt;client_id&amp;gt;&lt;/code&gt;. The backdoor will
+use one of the following two messages:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;code&gt;GET /dow?ser=&amp;lt;server_id&amp;gt;&amp;lt;client_id&amp;gt;&lt;/code&gt; - request message, used to obtain
+commands to execute from the server.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;POST /upl?ser==&amp;lt;server_id&amp;gt;&amp;lt;client_id&amp;gt;&lt;/code&gt; - reply to command message, used to
+send the executed command&amp;rsquo;s output to the server.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Before performing the first request, the malware will generate the
+&lt;code&gt;&amp;lt;client_id&amp;gt;&lt;/code&gt; derived from the environment variables &lt;code&gt;%HOMEPATH%&lt;/code&gt; and
+&lt;code&gt;%COMPUTERNAME%&lt;/code&gt; using a custom formula.&lt;/p&gt;
+&lt;p&gt;It will then send an initial GET message to the C2 using that ID.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig9.png" title="C2 Request" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;C2 Request&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;One odd element about the communication is the usage of a Windows Phone
+&lt;code&gt;User-Agent&lt;/code&gt; value in the HTTP message.&lt;/p&gt;
+&lt;p&gt;During our analysis the C2 was alive but continuously replied with a 403
+Forbidden HTTP error code to our requests. It&amp;rsquo;s possible that the C2 is
+filtering the targets since this backdoor is part of a targeted operation and
+our &lt;code&gt;client_id&lt;/code&gt; parameter does not match that of one of the intended victims.&lt;/p&gt;
+&lt;p&gt;Should the C2 accept the ID, it will reply with an encoded message that
+contains the &lt;code&gt;&amp;lt;server_id&amp;gt;&lt;/code&gt; and the command the backdoor needs to execute. The
+malware extracts the command by looking for an HTTP div element in the response
+with a special class name.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig10.png" title="Parsing of C2 Response" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Parsing of C2 Response&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The malware will then execute the command by prepending it with &lt;code&gt;cmd U c&lt;/code&gt; and
+will send the output of the command back to the C2 using the &lt;em&gt;POST reply
+message (2)&lt;/em&gt;.&lt;/p&gt;
+&lt;p&gt;When entering the C2 via a browser, the site tries to imitate
+&lt;a href="https://docs.microsoft.com/en-us/"target="_blank" rel="noopener"&gt;https://docs.microsoft.com/en-us/&lt;/a&gt;,
+although it fails to display it properly due to a misconfiguration with the
+CSS, as can be seen in the console:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig11.png" title="manygoodnews[.]com C2 webpage" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;manygoodnews[.]com C2 webpage&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We have also observed that an SSL certificate has been recently generated that
+matches the domain of the C2.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig12.png" title="SSL Certificate for the C2 Domain that was Issued One Month Ago" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;SSL Certificate for the C2 Domain that was Issued One Month Ago&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;&lt;a href="https://community.riskiq.com/search/certificate/sha1/86bfaced2e6568f9820b18a5600bfffada64c254"target="_blank" rel="noopener"&gt;SSL Certificate&lt;/a&gt;
+for the C2 Domain that was Issued One Month Ago&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;These findings might indicate that the attackers are in the process of
+transitioning into HTTPS for C2 communication, in an attempt to improve their
+OPSEC capabilities and avoid detection.&lt;/p&gt;
+&lt;h3&gt;Traces from the Original TONEDEAF&lt;span class="hx:absolute hx:-mt-20" id="traces-from-the-original-tonedeaf"&gt;&lt;/span&gt;
+&lt;a href="#traces-from-the-original-tonedeaf" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;With all of the changes and new additions, there are still enough similarities
+that link TONEDEAF 2.0 to the original. While the code is mostly modified, the
+general flow and functionality are similar. The C2 communication is different
+but still has similarities to its predecessor, such as the usage of three digit
+identifiers for both the victim and the server. However, most notably there are
+several places in the code where the similarity is most clear. One such place
+is a function that exists in both variants, which oddly enough creates a
+notification icon in the Windows status bar. The only notable changes are the
+usage of dynamic API resolution and the shortening of the notification message
+from &lt;code&gt;Updating&lt;/code&gt; to &lt;code&gt;up&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig13.png" title="Specific Function Comparison" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Specific Function Comparison&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Another instance is the code that sets the working directory of the program. It
+appears in different stages for each variant, but is identical:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig14.png" title="Similar Code Snippets" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Similar Code Snippets&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;VALUEVAULT 2.0&lt;span class="hx:absolute hx:-mt-20" id="valuevault-20"&gt;&lt;/span&gt;
+&lt;a href="#valuevault-20" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We were unable to download further modules, however, we believe this operation
+also includes the usage of a VALUEVAULT implant. VALUEVAULT is a browser
+credential theft tool built in Golang, discovered by FireEye in the
+aforementioned APT34 operation analysis.&lt;/p&gt;
+&lt;p&gt;We found the &lt;code&gt;survey.xls&lt;/code&gt; file uploaded to VirusTotal with a VALUEVAULT
+instance and a TONEDEAF 2.0 instance, uploaded from Lebanon by the same user,
+only a few minutes apart. This may indicate that these malware were delivered
+together as part of the same attack.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig15.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;This VALUEVAULT takes a more minimalistic approach than its predecessor. Many
+functionalities and strings were stripped from the new binary in order to lower
+its noise. Only Chrome password dumping is now supported, although
+interestingly the use of the file &lt;code&gt;fsociety.dat&lt;/code&gt; as a password data store under
+the &lt;code&gt;AppDataRoaming&lt;/code&gt; directory stayed the same.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig16.png" title="VALUEVAULT 2.0 Compilation Paths" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;VALUEVAULT 2.0 Compilation Paths&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig17.png" title="VALUEVAULT 1.0 Compilation Paths" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;VALUEVAULT 1.0 Compilation Paths&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Furthermore, VALUEVAULT 2.0 is a 64-bit binary as opposed to VALUEVAULT 1.0
+which is a 32-bit binary. These relatively minor changes were enough to create
+a fully undetected implant.&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The last APT34 operation was exposed only a few months ago by FireEye, and
+judging by our current findings we can confidently state that the group has
+since evolved its operations. The technical analysis of the new malware
+variants reveals this Iranian government-backed group has invested substantial
+efforts into upgrading its toolset in an attempt to evade future detection.&lt;/p&gt;
+&lt;p&gt;The binary code from these new malware samples are now indexed in our Genetic
+&lt;a href="https://intezer.com/intezer-analyze/?utm_campaign=research-blog&amp;amp;utm_content=new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;Malware Analysis platform&lt;/a&gt;, Intezer
+Analyze. We encourage you to use our
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyze"target="_blank" rel="noopener"&gt;free community edition&lt;/a&gt; to detect and
+classify threats that share code with APT34 malware.&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;manygoodnews[.]com
+c10cd1c78c180ba657e3921ee9421b9abd5b965c4cdfaa94a58e383b45bb72ca
+4c323bc11982b95266732c01645c39618550e68f25c34f6d3d79288eae7d4378
+a897164e3547f0ce3aaa476b0364a200769e8c07ce825bcfdc43939dd1314bb1
+20b3d046ed617b7336156a64a0550d416afdd80a2c32ce332be6bbfd4829832c
+d61eecd7492dfa461344076a93fc2668dc28943724190faf3d9390f8403b6411&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>Watching the WatchBog: New BlueKeep Scanner and Linux Exploits</title><link>https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/</link><pubDate>Wed, 24 Jul 2019 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/</guid><description>
+&lt;ul&gt;
+&lt;li&gt;We have discovered a new version of &lt;strong&gt;WatchBog&lt;/strong&gt;—a cryptocurrency-mining
+botnet operational since late 2018—that we suspect has compromised more than
+4,500 Linux machines in newer campaigns taking place since early June.&lt;/li&gt;
+&lt;li&gt;Among the new Linux exploits, this version of WatchBog implements a BlueKeep
+RDP protocol
+&lt;a href="../../../2019/05/hiddenwasp-malware-targeting-linux-systems/"&gt;vulnerability scanner&lt;/a&gt;
+module, which suggests that WatchBog is preparing a list of vulnerable
+systems to target in the future or to sell to third party vendors for profit.&lt;/li&gt;
+&lt;li&gt;The malware is currently undetected by all security vendors.&lt;/li&gt;
+&lt;li&gt;In this blog post we provide prevention and response recommendations for
+Windows and Linux users, in addition to a YARA signature for detecting this
+and future threats that share the same malicious code.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Intro to WatchBog Cryptomining Malware&lt;span class="hx:absolute hx:-mt-20" id="intro-to-watchbog-cryptomining-malware"&gt;&lt;/span&gt;
+&lt;a href="#intro-to-watchbog-cryptomining-malware" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;WatchBog is a cryptocurrency-mining botnet that was spotted as early as
+November 2018. The group is known to be exploiting known vulnerabilities to
+compromise Linux servers. The group was
+&lt;a href="https://www.alibabacloud.com/blog/return-of-watchbog-exploiting-jenkins-cve-2018-1000861_594798"target="_blank" rel="noopener"&gt;documented&lt;/a&gt;
+in the past by the Alibaba Cloud Security department.&lt;/p&gt;
+&lt;p&gt;Since the last publication regarding this group, it has upgraded its implants
+by implementing a new spreading module in order to improve the coverage of
+vulnerable servers. We have detected a new version of WatchBog, which
+incorporates recently published exploits—among them being Jira&amp;rsquo;s
+CVE-2019-11581 (added 12 days after the release of the exploit), Exim&amp;rsquo;s
+CVE-2019-10149, and Solr&amp;rsquo;s CVE-2019-0192.&lt;/p&gt;
+&lt;p&gt;We also found that this spreader module incorporated a BlueKeep scanner.&lt;/p&gt;
+&lt;p&gt;BlueKeep, also known as
+&lt;a href="https://en.wikipedia.org/wiki/Common_Vulnerabilities_and_Exposures_%28identifier%29"target="_blank" rel="noopener"&gt;CVE&lt;/a&gt;-&lt;a href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2019-0708"target="_blank" rel="noopener"&gt;2019-0708&lt;/a&gt;,
+is a Windows-based kernel vulnerability, which allows an attacker to gain RCE
+over a vulnerable system. The vulnerability is present in unpatched Windows
+versions ranging from Windows 2000 to Windows Server 2008 and Windows 7. There
+is no known public PoC available for achieving RCE with this vulnerability, and
+no attack has been spotted in the wild yet. The incorporation of this scanner
+module suggests that WatchBog is preparing a list of vulnerable systems for
+future developments with regards to BlueKeep.&lt;/p&gt;
+&lt;p&gt;The Jira, Solr and BlueKeep scanner modules were all added in the time frame of
+13 days. WatchBog seems to be accelerating the incorporation of new
+functionalities as of late.&lt;/p&gt;
+&lt;p&gt;The spreader binary is currently undetected by security vendors:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;&lt;a href="https://www.virustotal.com/gui/file/b17829d758e8689143456240ebd79b420f963722707246f5dc9b085a411f7b5e/detection"target="_blank" rel="noopener"&gt;VirusTotal&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;After uploading this file to Intezer Analyze we can immediately see that it
+shares code with WatchBog, before even beginning to reverse engineer the file:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/files/b17829d758e8689143456240ebd79b420f963722707246f5dc9b085a411f7b5e"target="_blank" rel="noopener"&gt;Intezer Analyze analysis&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;While investigating this new spreader module, we discovered a flaw with its
+design that allowed us to stage a &amp;lsquo;man-in-the-middle&amp;rsquo; attack, to help us
+analyze the binary. We provide an analysis of this module in the technical
+analysis below.&lt;/p&gt;
+&lt;h2&gt;Technical Analysis of WatchBog&lt;span class="hx:absolute hx:-mt-20" id="technical-analysis-of-watchbog"&gt;&lt;/span&gt;
+&lt;a href="#technical-analysis-of-watchbog" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The WatchBog threat actor group runs an initial deployment script when
+infecting a target. This script sets up persistence via crontab and downloads
+further Monero miner modules from Pastebin, as has been previously documented
+by Alibaba Cloud.&lt;/p&gt;
+&lt;p&gt;The interesting addition to this script is the following part in the end of the
+script:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;As per the WatchBog&amp;rsquo;s script&amp;rsquo;s typical way of operating, the script downloads
+another base64-encoded payload from &lt;em&gt;Pastebin&lt;/em&gt;, which further downloads another
+module and then executes it:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;However, this is not another miner module. Rather, it is the new spreader
+module.&lt;/p&gt;
+&lt;p&gt;From a quick view this is a plain dynamically linked ELF executable. However,
+once we started analyzing the executable, we were surprised to see that this
+was actually a Cython-compiled executable requiring us to expand our analysis
+efforts.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig5.png" title="Cython-compiled binary" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Cython-compiled binary&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;As stated by
+&lt;a href="https://medium.com/@xpl/protecting-python-sources-using-cython-dcd940bb188e"target="_blank" rel="noopener"&gt;this Medium article&lt;/a&gt;
+about Cython:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Meet &lt;strong&gt;&lt;a href="http://cython.org/?source=post_page---------------------------"target="_blank" rel="noopener"&gt;Cython&lt;/a&gt;&lt;/strong&gt;,
+an &lt;strong&gt;optimizing static compiler&lt;/strong&gt; that takes your .py modules and translates
+them to high-performant C files. Resulting C files can be compiled into
+native binary libraries with no effort. When the compilation is done there&amp;rsquo;s
+no way to reverse compiled libraries back to readable Python source code!&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;The compiled binary does, however, include some hints to the original Python
+module:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig6.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h3&gt;Initialization&lt;span class="hx:absolute hx:-mt-20" id="initialization"&gt;&lt;/span&gt;
+&lt;a href="#initialization" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Initially, the binary creates a file at &lt;code&gt;/tmp/.gooobb&lt;/code&gt; in which it writes its
+pid as a footprint of the malware execution. Consequent attempts to launch the
+spreader will fail while this file exists.&lt;/p&gt;
+&lt;p&gt;The binary then retrieves its C2 servers from Pastebin:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig7.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;An &lt;code&gt;.onion&lt;/code&gt; C2 server address is also hardcoded in the binary and is used as a
+fallback.&lt;/p&gt;
+&lt;p&gt;We can estimate the number of victims infected based on the number of visits to
+the Pastebin links:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig8.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig9.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig10.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;As seen above, we suspect around 4,500 endpoints were infected with the use of
+these specific Pastebin links. As WatchBog is known to have been active before
+June 5—which is the upload date of these Pastebins—we believe additional
+machines may have been infected with the use of older Pastebin links.&lt;/p&gt;
+&lt;p&gt;The binary first attempts to connect to one of the available static C2 servers.&lt;/p&gt;
+&lt;p&gt;We observed that the onion C2 server had an expired certificate.&lt;/p&gt;
+&lt;p&gt;Normally, HTTPS clients check the validation of the SSL certificate that they
+are interacting with. However, this was not the case with WatchBog&amp;rsquo;s implants.
+This led us to assume that the WatchBog client did not verify the certificate
+when using HTTPS, otherwise it would reject it and refuse to communicate with
+the C2.&lt;/p&gt;
+&lt;p&gt;This flaw allowed us to setup a transparent HTTPS proxy with our own
+certificate and stage a &amp;lsquo;man-in-the-middle&amp;rsquo; attack to analyze WatchBog SSL/TLS
+traffic:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig11.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The binary then generates a unique key for the infected victim and sends an
+initial message to the C2 under this key. The following images include a sample
+request and response payloads from the SSL/TLS decrypted traffic:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig12.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;These packets were encoded to obfuscate its content. During the analysis, we
+were able to determine the encoding algorithm used. The following script
+decodes the payload:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-python" data-lang="python"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;final&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;arr&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nb"&gt;input&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="n"&gt;a&lt;/span&gt; &lt;span class="ow"&gt;in&lt;/span&gt; &lt;span class="n"&gt;arr&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;stri&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;begin 666 n&lt;/span&gt;&lt;span class="si"&gt;{0}&lt;/span&gt;&lt;span class="s2"&gt;n nendn&amp;#34;&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;format&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;a&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;decode&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;uu&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;strip&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;x00&amp;#39;&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;decode&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;hex&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;decode&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;base64&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;final&lt;/span&gt; &lt;span class="o"&gt;+=&lt;/span&gt; &lt;span class="nb"&gt;chr&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nb"&gt;int&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;stri&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nb"&gt;print&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;final&lt;/span&gt;&lt;span class="p"&gt;[::&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mi"&gt;1&lt;/span&gt;&lt;span class="p"&gt;])&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The initial message contains the compromised system information:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig13.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;This information will be merged and hashed to build the route of WatchBog&amp;rsquo;s API
+hosted in its CNCs. The server replies with a &amp;ldquo;task&amp;rdquo; for the bot to perform on
+a list of targets:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig14.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h3&gt;BlueKeep Scanner&lt;span class="hx:absolute hx:-mt-20" id="bluekeep-scanner"&gt;&lt;/span&gt;
+&lt;a href="#bluekeep-scanner" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;In this newer version of WatchBog it seems that the group has integrated an RDP
+scanner in order to find vulnerable Windows machines to the
+&lt;a href="https://portal.msrc.microsoft.com/en-US/security-guidance/advisory/CVE-2019-0708"target="_blank" rel="noopener"&gt;BlueKeep&lt;/a&gt;
+vulnerability. This scanner is a Python port from zerosum0x0&amp;rsquo;s scanner hosted
+in &lt;a href="https://github.com/zerosum0x0/CVE-2019-0708"target="_blank" rel="noopener"&gt;Github&lt;/a&gt;. We can make this
+assessment based on function name similarities:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig15.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The scanner will then attempt to find vulnerable RDP servers from the IP list
+provided by the CNC:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig16.png" title="WatchBog scanning RDP ports" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;WatchBog scanning RDP ports&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The default Windows service port for RDP is TCP 3389, and can easily be
+identified in the packets with &lt;code&gt;Cookie: mstshash=&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig17.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;We can observe the use of the string &lt;code&gt;watchbog&lt;/code&gt; as the username of the RDP
+&lt;code&gt;mstshash&lt;/code&gt; field.&lt;/p&gt;
+&lt;p&gt;Among some of the IP lists we found being supplied for RDP scanning, we spotted
+that some of the IP addresses belonged to
+&lt;a href="https://db-ip.com/all/120.19.72"target="_blank" rel="noopener"&gt;Vodafone Australia&lt;/a&gt; and
+&lt;a href="https://db-ip.com/all/139.155.109"target="_blank" rel="noopener"&gt;Tencent Computer Systems&lt;/a&gt; infrastructure.&lt;/p&gt;
+&lt;p&gt;After the scanning stage, the WatchBog client returns an RC4 encrypted list of
+vulnerable IP addresses encoded as a hexadecimal string:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig18.png" title="Encrypted scanned IP addresses" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Encrypted scanned IP addresses&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The threat actors behind WatchBog may be gathering a list of vulnerable
+BlueKeep Windows endpoints for future use, or perhaps to sell to a third party
+to make a profit.&lt;/p&gt;
+&lt;h3&gt;Spreading&lt;span class="hx:absolute hx:-mt-20" id="spreading"&gt;&lt;/span&gt;
+&lt;a href="#spreading" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The WatchBog client includes five exploits for the following CVEs:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://www.tenable.com/blog/cve-2019-11581-critical-template-injection-vulnerability-in-atlassian-jira-server-and-data"target="_blank" rel="noopener"&gt;CVE-2019-11581&lt;/a&gt;
+(Jira)&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.tenable.com/blog/cve-2019-10149-critical-remote-command-execution-vulnerability-discovered-in-exim"target="_blank" rel="noopener"&gt;CVE-2019-10149&lt;/a&gt;
+(Exim)&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.tenable.com/cve/CVE-2019-0192"target="_blank" rel="noopener"&gt;CVE-2019-0192&lt;/a&gt; (Solr)&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.tenable.com/cve/CVE-2018-1000861"target="_blank" rel="noopener"&gt;CVE-2018-1000861&lt;/a&gt; (Jenkins)&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://blog.trendmicro.com/trendlabs-security-intelligence/cve-2019-7238-insufficient-access-controls-in-sonatype-nexus-repository-manager-3-allows-remote-code-execution/"target="_blank" rel="noopener"&gt;CVE-2019-7238&lt;/a&gt;
+(Nexus Repository Manager 3)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig19.png" title="Available pwn modules" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Available pwn modules&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Furthermore, two modules for bruteforcing CouchDB and Redis instances exist
+together along with code to achieve RCE.&lt;/p&gt;
+&lt;p&gt;All of the exploited &amp;ldquo;pwn&amp;rdquo; modules allow an attacker to achieve remote code
+execution.&lt;/p&gt;
+&lt;p&gt;Once a vulnerable service is discovered to which exists an exploit module, the
+binary spreads itself by invoking the right exploit and installing a malicious
+bash script hosted on Pastebin.&lt;/p&gt;
+&lt;p&gt;We were able to find an early test version of the spreader module uploaded to
+&lt;a href="https://www.hybrid-analysis.com/sample/cdf11a1fa7e551fe6be1f170ba9dedee80401396adf7e39ccde5df635c1117a9?environmentId=300"target="_blank" rel="noopener"&gt;HybridAnalysis&lt;/a&gt;,
+including an exploit to Solr CVE-2019-0192, an exploit to ActiveMQ
+CVE-2016-3088, and a module utilizing a technique to gain code execution over
+cracked Redis instances:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig20.png" title="Solr exploit as it appears in the test version." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Solr exploit as it appears in the test version.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We presented our findings regarding the high pace of adaptation that WatchBog
+is maintaining by integrating recently published exploits and updating its
+implants with more up-to-date offensive technologies.&lt;/p&gt;
+&lt;p&gt;It is important to highlight that Python malware can become harder to analyze
+if it is deployed natively with engines such as Cython. That is in contrast to
+other Python native frameworks such as pyinstaller, where Python code can not
+be recovered.&lt;/p&gt;
+&lt;p&gt;The incorporation of the BlueKeep scanner by a Linux botnet may indicate
+WatchBog is beginning to explore financial opportunities on a different
+platform. Currently, no known public RCE BlueKeep PoCs exist and it will be
+interesting to monitor this group once a PoC is published.&lt;/p&gt;
+&lt;h2&gt;Prevention and Response&lt;span class="hx:absolute hx:-mt-20" id="prevention-and-response"&gt;&lt;/span&gt;
+&lt;a href="#prevention-and-response" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;We recommend to update your relevant software to its latest version:
+&lt;ul&gt;
+&lt;li&gt;We suggest Windows users refer to Microsoft&amp;rsquo;s
+&lt;a href="https://support.microsoft.com/en-us/help/4500705/customer-guidance-for-cve-2019-0708"target="_blank" rel="noopener"&gt;customer guidance&lt;/a&gt;
+in order to mitigate the BlueKeep vulnerability.&lt;/li&gt;
+&lt;li&gt;We suggest Linux users, who use Exim, Jira, Solr, Jenkins or Nexus
+Repository Manager 3, to update to the latest versions.&lt;/li&gt;
+&lt;li&gt;We suggest Linux users, who use Redis or CouchDB, to ensure that there are
+no open ports that are exposed outside of trusted networks.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;We recommend Linux users who suspect that they are infected with WatchBog to
+check for the existence of the &lt;code&gt;/tmp/.tmplassstgggzzzqpppppp12233333&lt;/code&gt; file or
+the &lt;code&gt;/tmp/.gooobb&lt;/code&gt; file.&lt;/li&gt;
+&lt;li&gt;We have also created a custom
+&lt;a href="https://github.com/intezer/yara-rules/blob/master/WatchBog.yar"target="_blank" rel="noopener"&gt;YARA rule&lt;/a&gt;
+based on WatchBog&amp;rsquo;s malicious code for detecting this threat.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Genetic Analysis&lt;span class="hx:absolute hx:-mt-20" id="genetic-analysis"&gt;&lt;/span&gt;
+&lt;a href="#genetic-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;WatchBog is indexed in Intezer&amp;rsquo;s genetic database. If you have a suspicious
+file that you suspect to be WatchBog, you can upload it to Intezer Analyze in
+order to detect code reuse to this malware family. You are welcome to
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/"target="_blank" rel="noopener"&gt;try it in our free community edition&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/watching-the-watchbog-new-bluekeep-scanner-and-linux-exploits/images/fig21.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;b17829d758e8689143456240ebd79b420f963722707246f5dc9b085a411f7b5e
+26ebeac4492616baf977903bb8deb7803bd5a22d8a005f02398c188b0375dfa4
+cdf11a1fa7e551fe6be1f170ba9dedee80401396adf7e39ccde5df635c1117a9
+https://9d842cb6.ngrok[.]io
+https://7dc5fb4e.ngrok[.]io
+https://z5r6anrjbcasuikp.onion[.]to
+https://pastebin[.]com/raw/Dj3JTtnj
+https://pastebin[.]com/raw/p3mGdbpq
+https://pastebin[.]com/raw/UeynzXEr
+https://pastebin[.]com/raw/MMCFQMH9
+3.14.212[.]173
+3.14.202[.]129
+3.17.202[.]129
+3.19.3[.]150
+18.188.14[.]65&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>EvilGnome: Rare Malware Spying on Linux Desktop Users</title><link>https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/</link><pubDate>Wed, 17 Jul 2019 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/</guid><description>
+&lt;h2&gt;Introduction&lt;span class="hx:absolute hx:-mt-20" id="introduction"&gt;&lt;/span&gt;
+&lt;a href="#introduction" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Linux desktop remains an unpopular choice among mainstream desktop users,
+making up a little more than
+&lt;a href="https://netmarketshare.com/operating-system-market-share.aspx?options=%7B%22filter%22%3A%7B%22%24and%22%3A%5B%7B%22deviceType%22%3A%7B%22%24in%22%3A%5B%22Desktop%2Flaptop%22%5D%7D%7D%5D%7D%2C%22dateLabel%22%3A%22Trend%22%2C%22attributes%22%3A%22share%22%2C%22group%22%3A%22platform%22%2C%22sort%22%3A%7B%22share%22%3A-1%7D%2C%22id%22%3A%22platformsDesktop%22%2C%22dateInterval%22%3A%22Monthly%22%2C%22dateStart%22%3A%222018-07%22%2C%22dateEnd%22%3A%222019-06%22%2C%22segments%22%3A%22-1000%22%7D"target="_blank" rel="noopener"&gt;2%&lt;/a&gt;
+of the desktop operating system market share. This is in contrast to the web
+server market share, which consists of
+&lt;a href="https://w3techs.com/technologies/overview/operating_system/all"target="_blank" rel="noopener"&gt;70%&lt;/a&gt; of
+Linux-based operating systems. Consequently, the Linux malware ecosystem is
+plagued by financial driven crypto-miners and DDoS botnet tools which mostly
+target vulnerable servers.&lt;/p&gt;
+&lt;p&gt;This explains our surprise when in the beginning of July, we discovered a new,
+fully undetected &lt;strong&gt;Linux backdoor implant&lt;/strong&gt;, containing rarely seen
+functionalities with regards to Linux malware, targeting desktop users.&lt;/p&gt;
+&lt;p&gt;Throughout our investigation, we have found evidence that shows operational
+similarities between this implant and &lt;strong&gt;Gamaredon Group&lt;/strong&gt;. We have investigated
+this connection and in this blog we will present a technical analysis of the
+tool.&lt;/p&gt;
+&lt;p&gt;We have named the implant &lt;strong&gt;EvilGnome&lt;/strong&gt;, for its disguise as a Gnome extension.
+The malware is currently fully undetected across all major security solutions:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig1.png" title="Figure 1: VirusTotal detections of an EvilGnome sample" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 1: VirusTotal detections of an EvilGnome sample&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We believe this is a test version that was uploaded to VirusTotal, perhaps by
+mistake. The implant contains an unfinished keylogger functionality, comments,
+symbol names and compilation metadata which typically do not appear in
+production versions. EvilGnome&amp;rsquo;s functionalities include desktop screenshots,
+file stealing, allowing capturing audio recording from the user&amp;rsquo;s microphone
+and the ability to download and execute further modules.&lt;/p&gt;
+&lt;h2&gt;Gamaredon Group Connection&lt;span class="hx:absolute hx:-mt-20" id="gamaredon-group-connection"&gt;&lt;/span&gt;
+&lt;a href="#gamaredon-group-connection" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;a href="https://unit42.paloaltonetworks.com/unit-42-title-gamaredon-group-toolset-evolution/"target="_blank" rel="noopener"&gt;Gamaredon Group&lt;/a&gt;
+is an alleged Russian threat group. It has been active since at least 2013, and
+has targeted individuals likely involved with the Ukrainian government.
+Gamaredon Group infects victims using malicious attachments, delivered via
+spear phishing techniques. The group&amp;rsquo;s implants are characterized by the
+employment of information stealing tools—among them being screenshot and
+document stealers delivered via a SFX, and made to achieve persistence through
+a scheduled task. Gamaredon Group primarily makes use of Russian hosting
+providers in order to distribute its malware.&lt;/p&gt;
+&lt;p&gt;Our investigation into EvilGnome yielded several similarities between the
+threat actors behind EvilGnome and Gamaredon Group:&lt;/p&gt;
+&lt;h3&gt;Hosting Similarities&lt;span class="hx:absolute hx:-mt-20" id="hosting-similarities"&gt;&lt;/span&gt;
+&lt;a href="#hosting-similarities" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The operators of EvilGnome use a hosting provider that has been used by
+Gamaredon Group for years, and continues to be used by the group.&lt;/p&gt;
+&lt;p&gt;More specifically, EvilGnome&amp;rsquo;s C2 IP address (&lt;code&gt;195.62.52.101&lt;/code&gt;) was resolved two
+months ago by the domains &lt;code&gt;gamework.ddns.net&lt;/code&gt; and &lt;code&gt;workan.ddns.net&lt;/code&gt;,
+&lt;a href="https://x.threatbook.cn/nodev4/vb4/article?threatInfoID=1417"target="_blank" rel="noopener"&gt;associated&lt;/a&gt; with
+the Gamaredon Group:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig2.png" title="Figure 2: RiskIQ EvilGnome C2 IP query" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 2: RiskIQ EvilGnome C2 IP query&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We used &lt;a href="https://community.riskiq.com/search/gamework.ddns.net"target="_blank" rel="noopener"&gt;RiskIQ&lt;/a&gt; to map
+the history of the &lt;code&gt;gamework.ddns.net&lt;/code&gt; domain:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig3.png" title="Figure 3: gamework.ddns.net DNS timeline" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 3: gamework.ddns.net DNS timeline&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The finding shows that EvilGnome operates on an IP address that was controlled
+by the Gamaredon group two months ago.&lt;/p&gt;
+&lt;h3&gt;Infrastructure Similarities&lt;span class="hx:absolute hx:-mt-20" id="infrastructure-similarities"&gt;&lt;/span&gt;
+&lt;a href="#infrastructure-similarities" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;While investigating the EvilGnome C2, we observed that it served SSH over port
+3436.&lt;/p&gt;
+&lt;p&gt;We then checked for the 3436 port over three currently operating Gamaredon
+Group C2 servers, and found one server with this port open, serving SSH:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig4.png" title="Figure 4: SSH served on port 3436 both on EvilGnome C2 and Gamaredons rnbo-ua.ddns.net" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 4: SSH served on port 3436 both on EvilGnome C2 and Gamaredons rnbo-ua.ddns.net&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We proceeded to scan for this network fingerprint under EvilGnome&amp;rsquo;s host
+provider and we identified two additional servers with domain names similar to
+the naming pattern of Gamaredon domains (the use of the .space TTLD and ddns):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;185.158.115.44&lt;/code&gt; -&amp;gt; &lt;a href="https://community.riskiq.com/search/kotl.space"target="_blank" rel="noopener"&gt;kotl.space&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;185.158.115.154&lt;/code&gt; -&amp;gt; &lt;a href="https://community.riskiq.com/search/clsass.ddns.net"target="_blank" rel="noopener"&gt;clsass.ddns.net&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Tool Similarities&lt;span class="hx:absolute hx:-mt-20" id="tool-similarities"&gt;&lt;/span&gt;
+&lt;a href="#tool-similarities" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Gamaredon Group does not use any known Linux implants. It is difficult to make
+comparisons between tools built for different operating systems because they
+are developed with different challenges and objectives in mind. We can,
+however, observe similarities at a high-level. The techniques and modules
+employed by EvilGnome—that is the use of SFX, persistence with task scheduler
+and the deployment of information stealing tools—remind us of Gamaredon Group&amp;rsquo;s
+Windows tools. We present a thorough analysis of EvilGnome in the following
+section.&lt;/p&gt;
+&lt;h2&gt;Technical Analysis&lt;span class="hx:absolute hx:-mt-20" id="technical-analysis"&gt;&lt;/span&gt;
+&lt;a href="#technical-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;Deployment with Makeself SFX&lt;span class="hx:absolute hx:-mt-20" id="deployment-with-makeself-sfx"&gt;&lt;/span&gt;
+&lt;a href="#deployment-with-makeself-sfx" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;This implant is delivered in the form of a self-extracting archive shell script
+created with &lt;a href="https://github.com/megastep/makeself"target="_blank" rel="noopener"&gt;makeself&lt;/a&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&amp;ldquo;&lt;a href="https://makeself.io/"target="_blank" rel="noopener"&gt;makeself.sh&lt;/a&gt; is a small shell script that generates a
+self-extractable compressed tar archive from a directory. The resulting file
+appears as a shell script (many of those have a &lt;code&gt;.run&lt;/code&gt; suffix), and can be
+launched as is. The archive will then uncompress itself to a temporary
+directory and an optional arbitrary command will be executed (for example an
+installation script). This is pretty similar to archives generated with
+WinZip Self-Extractor in the Windows world.&amp;rdquo;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Interestingly, the tool&amp;rsquo;s operator did not omit metadata from the generated
+makeself SFX. The packaging date, development paths and the tool&amp;rsquo;s filename
+were all left exposed. We can observe that the sample is very recent, created
+on Thursday, July 4:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig6.png" title="Figure 5: Makeself packaging metadata and the archived files metadata" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 5: Makeself packaging metadata and the archived files metadata&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;As can be observed in the illustration above, the makeself script is instructed
+to run &lt;code&gt;./setup.sh&lt;/code&gt; after unpacking.&lt;/p&gt;
+&lt;p&gt;Using &lt;code&gt;makeself&lt;/code&gt;&amp;rsquo;s options, we are able to instruct the script to unpack itself
+without executing:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig7.png" title="Figure 6: Unpacking Makeself" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 6: Unpacking Makeself&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The archive contains four files:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;code&gt;gnome-shell-ext&lt;/code&gt; - the spy agent executable&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;gnome-shell-ext.sh&lt;/code&gt; - checks if &lt;code&gt;gnome-shell-ext&lt;/code&gt; is already running and if
+not, executes it&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;rtp.dat&lt;/code&gt; - configuration file for &lt;code&gt;gnome-shell-ext&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;setup.sh&lt;/code&gt; - the setup script that is run by makeself after unpacking&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;The setup script installs the agent to
+&lt;code&gt;~/.cache/gnome-software/gnome-shell-extensions/&lt;/code&gt;, in an attempt to masquerade
+itself as a Gnome shell extension. Gnome shell extensions allow tweaking the
+Gnome desktop and add functionalities. They are the desktop equivalent to
+browser extensions.&lt;/p&gt;
+&lt;p&gt;Persistence is achieved by registering &lt;code&gt;gnome-shell-ext.sh&lt;/code&gt; to run every minute
+in crontab.&lt;/p&gt;
+&lt;p&gt;Finally, the script executes &lt;code&gt;gnome-shell-ext.sh&lt;/code&gt;, which in turn launches the
+main executable &lt;code&gt;gnome-shell-ext&lt;/code&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig8.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig9.png" title="Figure 7: setup.sh" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 7: setup.sh&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;The Spy Agent&lt;span class="hx:absolute hx:-mt-20" id="the-spy-agent"&gt;&lt;/span&gt;
+&lt;a href="#the-spy-agent" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Analyzing the agent with Intezer Analyze demonstrated to us that the code was
+never seen before by the system:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig10.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Figure 8:
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=evilgnome-rare-malware-spying-on-linux-desktop-users&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/8db39fae-8f82-42b2-9816-b353a7dbb16b"target="_blank" rel="noopener"&gt;Intezer Analyze report of the Spy Agent sample&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;This large amount of unique genes located within this file is not a trend we
+regularly see in Linux files and therefore it seems suspicious.&lt;/p&gt;
+&lt;p&gt;The Spy Agent was built in C++, using classes with an object oriented
+structure. The binary was not stripped, which allowed us to read symbols and
+understand the developer&amp;rsquo;s intentions.&lt;/p&gt;
+&lt;p&gt;At launch, the agent forks to run in a new process. The agent then reads the
+&lt;code&gt;rtp.dat&lt;/code&gt; configuration file and loads it directly into memory:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig11.png" title="Figure 9: Loading configuration from rtp.dat" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 9: Loading configuration from rtp.dat&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We marked interesting fields within the configuration file:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig12.png" title="Figure 10: Configuration dissection" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 10: Configuration dissection&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The first four bytes are a hexadecimal representation of the C2&amp;rsquo;s IP address:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;0x65343ec3 -&amp;gt; 0xc3.0x3e.0x34.0x65 -&amp;gt; 195.62.52.101&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h3&gt;Modules&lt;span class="hx:absolute hx:-mt-20" id="modules"&gt;&lt;/span&gt;
+&lt;a href="#modules" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The spy agent contains five modules called &amp;ldquo;Shooters&amp;rdquo;:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig13.png" title="Figure 11: Shooter modules" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 11: Shooter modules&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;ShooterSound&lt;/code&gt; - captures audio from the user&amp;rsquo;s microphone and uploads to C2&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;ShooterImage&lt;/code&gt; - captures screenshots and uploads to C2&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;ShooterFile&lt;/code&gt; - scans the file system for newly created files and uploads them
+to C2&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;ShooterPing&lt;/code&gt; - receives new commands from C2&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;ShooterKey&lt;/code&gt; - unimplemented and unused, most likely an unfinished keylogging
+module&lt;/p&gt;
+&lt;p&gt;Each module is run in a separate thread, and access to shared resources (such
+as the configuration) is safeguarded by mutexes.&lt;/p&gt;
+&lt;p&gt;The modules encrypt their output and decrypt data from the C2 with RC5 with the
+key &amp;ldquo;&lt;code&gt;sdg62_AS.sa$die3&lt;/code&gt;&amp;rdquo;, using a modified version of a Russian open source
+library
+&lt;a href="https://webhamster.ru/site/page/index/articles/projectcode/157"target="_blank" rel="noopener"&gt;https://webhamster.ru/site/page/index/articles/projectcode/157&lt;/a&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig14.png" title="Figure 12: RC5 library" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 12: RC5 library&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;On connection failure, or if instructed by the C2, these modules store their
+output at &lt;code&gt;~/.cache/gnome-software/gnome-shell-extensions/tmp/&lt;/code&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig15.png" title="Figure 13: Stored files" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 13: Stored files&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We will now dive into each of the five modules and their options:&lt;/p&gt;
+&lt;h4&gt;ShooterPing&lt;span class="hx:absolute hx:-mt-20" id="shooterping"&gt;&lt;/span&gt;
+&lt;a href="#shooterping" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;The ShooterPing module processes commands received from the C2:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig16.png" title="Figure 14: C2 commands" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 14: C2 commands&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;These include:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Download &amp;amp; execute new files&lt;/li&gt;
+&lt;li&gt;Set new filters for file scanning&lt;/li&gt;
+&lt;li&gt;Download &amp;amp; set new runtime configuration&lt;/li&gt;
+&lt;li&gt;Exfiltrate stored output to C2&lt;/li&gt;
+&lt;li&gt;Stop the shooter modules from running&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The other modules run at a constant interval between each run, as defined by
+one of the configuration parameters. The C2 is able to control this interval
+via downloading new parameters through ShooterPing.&lt;/p&gt;
+&lt;h4&gt;ShooterFile&lt;span class="hx:absolute hx:-mt-20" id="shooterfile"&gt;&lt;/span&gt;
+&lt;a href="#shooterfile" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;The ShooterFile module uses a filter list to scan the filesystem, while
+ignoring specific files and folders as shown in the following illustration:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig17.png" title="Figure 15: File scanning filter" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 15: File scanning filter&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We can see from the &lt;code&gt;filter_accepted_files&lt;/code&gt; list that the agent&amp;rsquo;s purpose is to
+steal document related files. However, the list is not used by the malware and
+further indicates that this is a work in progress.&lt;/p&gt;
+&lt;h4&gt;ShooterAudio&lt;span class="hx:absolute hx:-mt-20" id="shooteraudio"&gt;&lt;/span&gt;
+&lt;a href="#shooteraudio" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig18.png" title="Figure 16: Capturing audio with PulseAudio" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 16: Capturing audio with PulseAudio&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The ShooterAudio module uses PulseAudio to capture audio from the user&amp;rsquo;s
+microphone.&lt;/p&gt;
+&lt;p&gt;Using default configuration from &lt;code&gt;rtp.dat&lt;/code&gt;, the module records only a size of
+80,000 bytes of audio per iteration. Consequently, the module only records
+audio for a brief moment, making this module non-functional until a larger
+recording size is set by the C2.&lt;/p&gt;
+&lt;h4&gt;ShooterImage&lt;span class="hx:absolute hx:-mt-20" id="shooterimage"&gt;&lt;/span&gt;
+&lt;a href="#shooterimage" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;This module opens a connection to the XOrg Display Server, which is the backend
+to the Gnome desktop. It uses the Cairo open source library to take screenshots
+of the user&amp;rsquo;s desktop.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig19.png" title="Figure 17: Screenshot capturing using XOrg Server" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 17: Screenshot capturing using XOrg Server&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Prevention and Response&lt;span class="hx:absolute hx:-mt-20" id="prevention-and-response"&gt;&lt;/span&gt;
+&lt;a href="#prevention-and-response" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We recommend to Linux users who want to check whether they are infected to
+check the &lt;code&gt;~/.cache/gnome-software/gnome-shell-extensions&lt;/code&gt; directory for the
+&lt;code&gt;gnome-shell-ext&lt;/code&gt; executable. We have also created a custom
+&lt;a href="https://github.com/intezer/yara-rules/blob/master/EvilGnome.yar"target="_blank" rel="noopener"&gt;YARA rule&lt;/a&gt;,
+based on code reuse technology, for detecting future variants of EvilGnome.&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;EvilGnome is a rare type of malware due to its appetite for Linux desktop
+users. Throughout this post, we have presented detailed infrastructure-related
+evidence to connect EvilGnome to the actors behind the Gamaredon Group. We
+believe this is a premature test version. We anticipate newer versions to be
+discovered and reviewed in the future, which could potentially shed more light
+into the group&amp;rsquo;s operations.&lt;/p&gt;
+&lt;h2&gt;Genetic Analysis&lt;span class="hx:absolute hx:-mt-20" id="genetic-analysis"&gt;&lt;/span&gt;
+&lt;a href="#genetic-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The EvilGnome malware variant is now indexed in Intezer&amp;rsquo;s genetic database. If
+you have a suspicious file that you suspect to be EvilGnome, you can upload it
+to Intezer Analyze in order to detect code reuse to this threat family and many
+others. You are welcome to
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=evilgnome-rare-malware-spying-on-linux-desktop-users&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/"target="_blank" rel="noopener"&gt;try it for free in our community edition&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/07/evilgnome-rare-malware-spying-on-linux-desktop-users/images/fig20.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Figure 18:
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=evilgnome-rare-malware-spying-on-linux-desktop-users&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyses/eeec2273-82ac-4190-b434-8ffb304deeef"target="_blank" rel="noopener"&gt;Intezer Analyze report of the Spy Agent sample&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;EvilGnome&lt;span class="hx:absolute hx:-mt-20" id="evilgnome"&gt;&lt;/span&gt;
+&lt;a href="#evilgnome" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;a21acbe7ee77c721f1adc76e7a7799c936e74348d32b4c38f3bf6357ed7e8032
+82b69954410c83315dfe769eed4b6cfc7d11f0f62e26ff546542e35dcd7106b7
+7ffab36b2fa68d0708c82f01a70c8d10614ca742d838b69007f5104337a4b869
+195.62.52[.]101&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h3&gt;Gamaredon Group&lt;span class="hx:absolute hx:-mt-20" id="gamaredon-group"&gt;&lt;/span&gt;
+&lt;a href="#gamaredon-group" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;185.158.115[.]44
+185.158.115[.]154
+clsass.ddns[.]net
+kotl[.]space&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item></channel></rss>

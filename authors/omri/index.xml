@@ -1,0 +1,1086 @@
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Intezer Research – Omri Ben Bassat</title><link>https://research.intezer.com/authors/omri/</link><description>Recent content in Omri Ben Bassat on Intezer Research</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Tue, 24 Sep 2019 00:00:00 +0000</lastBuildDate><atom:link href="https://research.intezer.com/authors/omri/index.xml" rel="self" type="application/rss+xml"/><item><title>Mapping the Connections Inside Russia’s APT Ecosystem</title><link>https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/</link><pubDate>Tue, 24 Sep 2019 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/</guid><description>
+&lt;p&gt;&lt;em&gt;This research is a joint effort conducted by Omri Ben-Bassat from Intezer and
+Itay Cohen from Check Point Research.&lt;/em&gt;&lt;/p&gt;
+&lt;h2&gt;Prologue пролог&lt;span class="hx:absolute hx:-mt-20" id="prologue-пролог"&gt;&lt;/span&gt;
+&lt;a href="#prologue-%d0%bf%d1%80%d0%be%d0%bb%d0%be%d0%b3" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;If the names Turla, Sofacy, and APT29 strike fear into your heart, you are not
+alone. These are known to be some of the most advanced, sophisticated and
+notorious APT groups out there, and not in vain. These Russian-attributed
+actors are part of a larger picture in which Russia is one of the strongest
+powers in cyber warfare today. Their advanced tools, unique approaches, and
+solid infrastructures suggest enormous and complicated operations that involve
+different military and government entities inside Russia.&lt;/p&gt;
+&lt;p&gt;Russia is known to conduct a wide range of cyber espionage and sabotage
+operations for the last three decades. Beginning with the first publicly known
+attacks by
+&lt;a href="https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2018/03/07180251/Penquins_Moonlit_Maze_PDF_eng.pdf"target="_blank" rel="noopener"&gt;Moonlight Maze&lt;/a&gt;,
+in 1996, the
+&lt;a href="https://web.archive.org/web/20090221124901/http://articles.latimes.com/2008/nov/28/nation/na-cyberattack28"target="_blank" rel="noopener"&gt;Pentagon breach&lt;/a&gt;
+in 2008,
+&lt;a href="https://www.wired.com/story/crash-override-malware/"target="_blank" rel="noopener"&gt;Blacking out Kyiv&lt;/a&gt; in
+2016, hacking the
+&lt;a href="https://www.dhs.gov/news/2016/10/07/joint-statement-department-homeland-security-and-office-director-national"target="_blank" rel="noopener"&gt;United States elections&lt;/a&gt;
+in 2016, and including some of the largest, most infamous cyberattacks in
+history,
+&lt;a href="https://www.washingtonpost.com/world/national-security/russian-military-was-behind-notpetya-cyberattack-in-ukraine-cia-concludes/2018/01/12/048d8506-f7ca-11e7-b34a-b85626af34ef_story.html?"target="_blank" rel="noopener"&gt;targeting an entire&lt;/a&gt;
+nation with NotPetya ransomware.&lt;/p&gt;
+&lt;p&gt;Indeed, numerous Russian operations and malware families were publicly exposed
+by different security vendors and intelligence organizations such as the
+&lt;a href="https://www.us-cert.gov/sites/default/files/publications/JAR_16-20296A_GRIZZLY%20STEPPE-2016-1229.pdf"target="_blank" rel="noopener"&gt;FBI&lt;/a&gt;
+and the
+&lt;a href="https://www.valisluureamet.ee/pdf/raport-2018-ENG-web.pdf"target="_blank" rel="noopener"&gt;Estonian Foreign Intelligence Services&lt;/a&gt;.
+While these discoveries shed light into specific Russian actors or operations,
+the larger picture remains hazy.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig1.png" title="Figure 1: An infographic that was published in a report by the Estonian Foreign Intelligence Service" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 1: An infographic that was published in a report by the Estonian Foreign Intelligence Service&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The fog behind these complicated operations made us realize that while we know
+a lot about single actors, we are short of seeing an entire ecosystem with
+actor interaction (or lack thereof) and particular TTPs that can be viewed on a
+larger scope. We decided to know more and to adopt a broader perspective. This
+led us to gather, classify, and analyze thousands of Russian APT malware
+samples in order to find connections not only between samples, but also between
+different families and actors.&lt;/p&gt;
+&lt;p&gt;During this research, we analyzed approximately 2,000 samples that were
+attributed to Russia and found 22,000 connections between the samples, in
+addition to 3.85 million non-unique pieces of code that were shared. We
+classified these samples into 60 families and 200 different modules.&lt;/p&gt;
+&lt;h2&gt;Key Findings ключевые результаты&lt;span class="hx:absolute hx:-mt-20" id="key-findings-ключевые-результаты"&gt;&lt;/span&gt;
+&lt;a href="#key-findings-%d0%ba%d0%bb%d1%8e%d1%87%d0%b5%d0%b2%d1%8b%d0%b5-%d1%80%d0%b5%d0%b7%d1%83%d0%bb%d1%8c%d1%82%d0%b0%d1%82%d1%8b" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;This research is the first and the most comprehensive of its kind. For the
+first time, thousands of samples were gathered, classified, and analyzed in
+order to map connections between different cyber espionage organizations of a
+superpower country.&lt;/li&gt;
+&lt;li&gt;In most cases, the Russian actors do not share code with one another. While
+each actor does reuse its code in different operations and between different
+malware families, there is no single tool, library or framework that is
+shared between different actors.&lt;/li&gt;
+&lt;li&gt;Every actor or organization under the Russain APT umbrella has its own
+dedicated malware development teams, working for years in parallel on similar
+malware toolkits and frameworks. Knowing that a lot of these toolkits serve
+the same purpose, it is possible to spot redundancy in this parallel
+activity.&lt;/li&gt;
+&lt;li&gt;These findings may suggest that Russia is investing a lot of effort into its
+operational security. By avoiding different organizations re-using the same
+tools on a wide range of targets, they overcome the risk that one compromised
+operation will expose other active operations.&lt;/li&gt;
+&lt;li&gt;We were able to verify previously reported connections between different
+families, supporting these connections with code similarity analysis as
+evidence.&lt;/li&gt;
+&lt;li&gt;We are releasing several tools to be used by the research community. An
+interactive map of connections between dozens of Russian APT families and
+their components. A signature-based tool to scan a host or a file against the
+most commonly re-used pieces of code leveraged by the Russian APTs.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;For the complete list of findings and their meaning, please refer to the
+extended results section.&lt;/p&gt;
+&lt;h2&gt;Getting Started ачинаем&lt;span class="hx:absolute hx:-mt-20" id="getting-started-ачинаем"&gt;&lt;/span&gt;
+&lt;a href="#getting-started-%d0%b0%d1%87%d0%b8%d0%bd%d0%b0%d0%b5%d0%bc" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Our journey into this complex ecosystem began, as any thorough research, with
+one question. To be honest, it wasn’t a single question, but several of them:&lt;/p&gt;
+&lt;p&gt;What information is already publicly available? What, if any, previous research
+of this type been conducted before? Who are the actors in the Russian APT
+ecosystem? What are the malware families used by these actors? Who are the
+targeted victims? What connections were already found between different actors,
+families, and samples? And more…&lt;/p&gt;
+&lt;p&gt;This led us to a deep background reading of public information that was shared
+by other researchers, vendors, and governments. Without the previous research
+conducted by these individuals, and without this information we would’ve been
+lost, so this is the time to say thank you.&lt;/p&gt;
+&lt;p&gt;After days of reading background materials and publications, it became more
+clear to us on how we should proceed. To put it simply, we split the research
+into four steps:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Gathering samples&lt;/li&gt;
+&lt;li&gt;Classifying the samples&lt;/li&gt;
+&lt;li&gt;Find code similarities between the samples&lt;/li&gt;
+&lt;li&gt;Analyze the identified connections&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;In the chapters below, we will try to explain each of these steps. We will
+describe what we have done, how we did it, and what challenges we encountered.&lt;/p&gt;
+&lt;h2&gt;Gathering Samples сбор образцов&lt;span class="hx:absolute hx:-mt-20" id="gathering-samples-сбор-образцов"&gt;&lt;/span&gt;
+&lt;a href="#gathering-samples-%d1%81%d0%b1%d0%be%d1%80-%d0%be%d0%b1%d1%80%d0%b0%d0%b7%d1%86%d0%be%d0%b2" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The first step was to gather samples that we know were attributed to malware
+families that are associated with official Russian actors. We began by listing
+the names of the actors and families we read about previously. We searched for
+technical reports that were published about these names and extracted
+potentially valuable Indication of Compromise from them. IOCs are usually
+posted at the bottom of technical analysis reports and used by researchers as a
+way to share hashes of the discussed malware samples. This information can
+later be used by other researchers, vendors, and SOC teams.&lt;/p&gt;
+&lt;p&gt;We then downloaded these samples from VirusTotal and from our internal
+databases, and gathered them all together. Overall, we began with approximately
+2,500 unique samples.&lt;/p&gt;
+&lt;h2&gt;Classifying классификация&lt;span class="hx:absolute hx:-mt-20" id="classifying-классификация"&gt;&lt;/span&gt;
+&lt;a href="#classifying-%d0%ba%d0%bb%d0%b0%d1%81%d1%81%d0%b8%d1%84%d0%b8%d0%ba%d0%b0%d1%86%d0%b8%d1%8f" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;When we find code similarities between two or more samples, we basically know
+that a sample file A shares a mutual code with another sample file B. This
+alone is not enough information for us, because we need to know what are A and
+B—are they variants or modules of the same family, do they belong to the same
+actor, or most importantly, are these samples a part of different families,
+written by different actors. In order to do this, we needed to have a clear
+understanding of the ascription of each sample. When taking this into practice,
+we tried to determine the following information about each and every sample we
+gathered:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Actor—which Russian APT actor is known or probable to have written this
+malware (Turla, Sofacy, GreyEnergy, …)?&lt;/li&gt;
+&lt;li&gt;Family—what is the common family name that is associated with this malware?&lt;/li&gt;
+&lt;li&gt;Module—many malware families are built in a modular way in which a certain
+malware can load different payloads embedded within it or downloaded from a
+Command and Control server. When possible, we wanted to know whether the
+sample we have is a Keylogger module, a communication module, an injection
+module, or anything else.&lt;/li&gt;
+&lt;li&gt;Version—some malware have a clear version stamp embedded in them. We wanted
+to be able to differentiate between earlier and recent versions, as well as
+versions that were written to different architectures and bits.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Although on the surface it looks easy, classifying turned out to be one of the
+most complicated parts of this research.&lt;/p&gt;
+&lt;p&gt;Starting with this frustrating fact–there is no naming standardization for
+malware and threat actors in the infosec industry. Every Russian APT actor and
+every malware family have more than a few names given to them by different
+vendors, researchers, and intelligence institutions. Some names will be used by
+different vendors to describe different families. Some malware families are
+described with different names by the same vendor. Other malware families
+simply do not have a clear name. These issues and more, made us face one of the
+most painful drawbacks of classification and required us to be very careful
+when we classify a specific piece of malware to a family and an actor.&lt;/p&gt;
+&lt;h2&gt;Code Similarities сходство кода&lt;span class="hx:absolute hx:-mt-20" id="code-similarities-сходство-кода"&gt;&lt;/span&gt;
+&lt;a href="#code-similarities-%d1%81%d1%85%d0%be%d0%b4%d1%81%d1%82%d0%b2%d0%be-%d0%ba%d0%be%d0%b4%d0%b0" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Once we finished collecting and classifying all of the Russian APT samples, we
+began to cluster them based on the shared unique and malicious code between the
+different samples. Using Intezer’s Malware Analysis technology, we
+automatically disassembled and dissected each binary file into thousands of
+small pieces of assembly code, also referred to as “genes”. Then, for each and
+every gene, we checked in which software/malware it was seen previously, by
+referencing Intezer’s code genome database. This code genome database contains
+binary genes from both previously seen malicious and legitimate software, which
+helps us to focus on only the unique and malicious genes per file (without
+wasting time on shared library code, for example).&lt;/p&gt;
+&lt;p&gt;Intezer’s technology also helped us to automatically unpack samples which were
+packed (statically or dynamically), and to ignore the irrelevant binary parts,
+such as library code. Since the genome database contains all of the genes from
+the files that we have collected, the output of this process was an
+automatically generated connections graph, based on the unique Russian code,
+for further investigation of the results as described in the following
+sections.&lt;/p&gt;
+&lt;h2&gt;Visualizing the Connections визуализация связей&lt;span class="hx:absolute hx:-mt-20" id="visualizing-the-connections-визуализация-связей"&gt;&lt;/span&gt;
+&lt;a href="#visualizing-the-connections-%d0%b2%d0%b8%d0%b7%d1%83%d0%b0%d0%bb%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f-%d1%81%d0%b2%d1%8f%d0%b7%d0%b5%d0%b9" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Now that we have analyzed thousands of samples for code similarities, it is
+time to gather and visualize all of the identified connections in one place.
+Our current situation is that we essentially have two lists:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;A list of all the samples • Sha256, Label, Actor&lt;/li&gt;
+&lt;li&gt;A list of found connections • sha256_sampleA, sha256_sampleB, # of shared
+genes&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;This is all we need in order to create an initial graph of the connections, in
+which every sample is a node (vertex), and a connection between two samples is
+an edge. We created the initial graph using the
+&lt;a href="https://networkx.github.io/"target="_blank" rel="noopener"&gt;networkx&lt;/a&gt; library for Python and produced a .gexf
+file that later can be used in our favorite graph visualizer tool, Gephi. Gephi
+is an open-source interactive visualization and exploration platform for all
+kinds of networks and complex systems, dynamic and hierarchical graphs.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;GEXF (Graph Exchange XML Format) is a language for describing complex
+networks structures, their associated data and dynamics.&lt;/p&gt;
+&lt;p&gt;Source: Gephi website&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;By loading the produced file to Gephi, we begin with a complex and crowded web
+of connections. In order to make it look clearer, we would need to apply some
+layout algorithms to it.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig2.png" title="Figure 2: The initial graph as created by Gephi" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 2: The initial graph as created by Gephi&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Without getting too deep into Graph Theory and Graph Drawing, layout algorithms
+are responsible for the way that vertices and edges are arranged in the graph.
+This has a direct effect on the aesthetics, understandability, and usability of
+the graph. For our graph, we chose a
+&lt;a href="https://en.wikipedia.org/wiki/Force-directed_graph_drawing"target="_blank" rel="noopener"&gt;Force-Directed layout algorithm&lt;/a&gt;,
+or more specifically–
+&lt;a href="https://github.com/gephi/gephi/wiki/Fruchterman-Reingold"target="_blank" rel="noopener"&gt;Fruchterman-Reingold algorithm&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig3.gif" title="Figure 3: The graph of connections after applying layout algorithms" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 3: The graph of connections after applying layout algorithms&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Now we can notice some big clusters that are created and bridges between two or
+more clusters like this. Circular and complete-linkage clusters are most likely
+to be collections of samples of the same family. Two clusters that are joined
+together are most likely to belong to the same family (different variants) or
+to the same ancestry. There are many clusters, big ones, and smaller ones. The
+different sizes indicate the number of nodes in the cluster. This is something
+that can be either relevant or irrelevant depending on the situation. We need
+to remember, after all, a graph will present the data it was given with. Thus,
+the size of the cluster is directly affected by the number of samples of the
+same family that were in our dataset. The family may indeed be a big one, but
+it is possible that the samples of this family were simply more accessible for
+us.&lt;/p&gt;
+&lt;p&gt;Now that we have the shape of the graph, let’s add another layer—text, and
+colors. In our research, we want to show connections between families and
+actors. Thus, for each node on the graph, we will add a label with its name and
+a unique color per attributed actor.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig4.png" title="Figure 4: Colors applied to the graph in order to make it more readable" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 4: Colors applied to the graph in order to make it more readable&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Analyzing the Connections анализ связей&lt;span class="hx:absolute hx:-mt-20" id="analyzing-the-connections-анализ-связей"&gt;&lt;/span&gt;
+&lt;a href="#analyzing-the-connections-%d0%b0%d0%bd%d0%b0%d0%bb%d0%b8%d0%b7-%d1%81%d0%b2%d1%8f%d0%b7%d0%b5%d0%b9" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Now that Gephi did its magic and we have a nice, yet busy, visual graph, it is
+time to inspect the thousands of connections, starting from the most
+interesting ones, cross-actor edges.&lt;/p&gt;
+&lt;p&gt;A cross-actor edge is a line connecting two nodes that are attributed to
+different actors. Such a connection, when verified, can indicate that two or
+more actors share code.&lt;/p&gt;
+&lt;p&gt;While there are thousands of inter-family connections on the graph (a code is
+shared between samples of the same family) and cross-family connections (a code
+is shared between samples of different families attributed to the same actor),
+it is uncommon to see cross-actor connections.&lt;/p&gt;
+&lt;p&gt;In order to analyze the graph and its connections, we used Gephi’s Python API
+module. We wrote several clean-up scripts to remove and reduce false-positives
+and false attributions. Then, we extracted a list of connections between
+samples belonging to different actors.&lt;/p&gt;
+&lt;p&gt;We then moved to our favorite part, reverse-engineering the shared genes in
+order to verify the unique mutuality or to flag the connection as a
+false-positive.&lt;/p&gt;
+&lt;p&gt;A false-positive connection, in our terminology, would be a connection which is
+indeed true (the samples do share code), but not uniquely true. Mutually shared
+genes that we flagged as false-positive most-likely belong to some version of
+an open-source library, such as PolarSSL, B-Zip or a fork of any other
+open-source library.&lt;/p&gt;
+&lt;p&gt;This part required us to analyze the mutual pieces of code that were shared by
+two or more samples in order to understand the nature of the connection. By
+looking at the shared code, we could understand the goal of this code, how it
+is being used and in what context it was written.&lt;/p&gt;
+&lt;p&gt;In this part, we also verified that our research was able to spot and detect
+previously reported connections between samples and actors, be it a TTP
+connection or a code-connection. In some cases, we are the first to provide
+code-based evidence for the connections.&lt;/p&gt;
+&lt;h2&gt;Interesting Connections интересные связи&lt;span class="hx:absolute hx:-mt-20" id="interesting-connections-интересные-связи"&gt;&lt;/span&gt;
+&lt;a href="#interesting-connections-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b5%d1%81%d0%bd%d1%8b%d0%b5-%d1%81%d0%b2%d1%8f%d0%b7%d0%b8" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Now, with the code connections graph in place, we were able to examine the
+interesting connections between the different Russian APTs. We have observed
+many connections between different tools used from the same actors, which
+ranged between a specific function to a whole module. Code similarities between
+samples of different actors were rare to find and those that we did find are
+not unique or large enough to indicate that code or modules were actively
+shared. Here are the highlights of these connections.&lt;/p&gt;
+&lt;h3&gt;BlackEnergy Password Stealer &amp;lt;—&amp;gt; PinchDuke&lt;span class="hx:absolute hx:-mt-20" id="blackenergy-password-stealer--pinchduke"&gt;&lt;/span&gt;
+&lt;a href="#blackenergy-password-stealer--pinchduke" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Both share credential dumping implementation for Outlook and “The Bat!”—which
+is a Moldovan email client. We know that
+&lt;a href="https://www.f-secure.com/documents/996508/1030745/dukes_whitepaper.pdf"target="_blank" rel="noopener"&gt;PinchDuke&lt;/a&gt;
+is based on an old credential stealer called Pinch (LdPinch) that was
+distributed in Russian speaking underground forums about a decade ago, and we
+believe that this shared piece of code between BlackEnergy and PinchDuke has
+originated from the Pinch source code. Not only that several functions are
+mutual, but there are also mutual strings—as can be seen in the screenshots
+below.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig5.png" title="Figure 5: Pinch Duke 0ce3bfa972ced61884ae7c1d77c7d4c45e17c7d767e669610cf2ef72b636b464" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 5: Pinch Duke 0ce3bfa972ced61884ae7c1d77c7d4c45e17c7d767e669610cf2ef72b636b464&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig6.png" title="Figure 6: Black Energy 3cf46c68dccb989fbda3f853cc19025d39d38d9ea5786f4ae6a926677d6c5f62" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 6: Black Energy 3cf46c68dccb989fbda3f853cc19025d39d38d9ea5786f4ae6a926677d6c5f62&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;BlackEnergy &amp;lt;—&amp;gt; Energetic Bear&lt;span class="hx:absolute hx:-mt-20" id="blackenergy--energetic-bear"&gt;&lt;/span&gt;
+&lt;a href="#blackenergy--energetic-bear" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;As
+&lt;a href="https://securingtomorrow.mcafee.com/other-blogs/mcafee-labs/operation-dragonfly-analysis-suggests-links-to-earlier-attacks/"target="_blank" rel="noopener"&gt;published by McAfee&lt;/a&gt;,
+we also observed identical self-delete functions between BlackEnergy sample
+from 2015 and the newer Energetic Bear (Dragonfly) sample from 2017. Despite
+the fact that self-delete functions are pretty common in malware, it is rare to
+see an exact 1:1 match in the binary level, which matches only for these two
+malware families out of all the malware families indexed in Intezer’s Genome
+Database. We believe that this function was not actively shared between these
+actors, but instead, was taken from a
+&lt;a href="https://www.c-plusplus.net/forum/topic/157481/selbstl%C3%B6schende-dll-m%C3%B6glich"target="_blank" rel="noopener"&gt;public source&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig7.png" title="Figure 7: Black Energy 11b7b8a7965b52ebb213b023b6772dd2c76c66893fc96a18a9a33c8cf125af80" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 7: Black Energy 11b7b8a7965b52ebb213b023b6772dd2c76c66893fc96a18a9a33c8cf125af80&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig8.png" title="Figure 8: Energetic Bear fc54d8afd2ce5cb6cc53c46783bf91d0dd19de604308d536827320826bc36ed9" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 8: Energetic Bear fc54d8afd2ce5cb6cc53c46783bf91d0dd19de604308d536827320826bc36ed9&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;Potao Main Module &amp;lt;—&amp;gt; X-Agent&lt;span class="hx:absolute hx:-mt-20" id="potao-main-module--x-agent"&gt;&lt;/span&gt;
+&lt;a href="#potao-main-module--x-agent" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Both Potao’s main module sample from
+&lt;a href="https://www.welivesecurity.com/wp-content/uploads/2015/07/Operation-Potao-Express_final_v2.pdf"target="_blank" rel="noopener"&gt;ESET&amp;rsquo;s publication&lt;/a&gt;
+and X-Agent sample which was uncovered by
+&lt;a href="https://twitter.com/CNMF_VirusAlert"target="_blank" rel="noopener"&gt;USCYBERCOM&lt;/a&gt; share slightly similar PE
+Loader implementation. Due to the low percentage of shared code, we cannot call
+if it was originated from a shared codebase or simply a generic implementation
+of a PE loader function.&lt;/p&gt;
+&lt;h3&gt;Industroyer &amp;lt;—&amp;gt; Exaramel&lt;span class="hx:absolute hx:-mt-20" id="industroyer--exaramel"&gt;&lt;/span&gt;
+&lt;a href="#industroyer--exaramel" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;As
+&lt;a href="https://www.welivesecurity.com/2018/10/11/new-telebots-backdoor-linking-industroyer-notpetya/"target="_blank" rel="noopener"&gt;published by ESET&lt;/a&gt;
+we also observed similar code connecting Exaramel backdoor used by TeleBots
+group to Industroyer’s main backdoor component, which suggests Exaramel is a
+newer version of this backdoor.&lt;/p&gt;
+&lt;h2&gt;Tools тулзы&lt;span class="hx:absolute hx:-mt-20" id="tools-тулзы"&gt;&lt;/span&gt;
+&lt;a href="#tools-%d1%82%d1%83%d0%bb%d0%b7%d1%8b" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We are happy to conclude the results of our research into two open-source
+accessible tools. These tools can be an asset for any researcher and security
+teams that will investigate or research Russian-related attacks.&lt;/p&gt;
+&lt;h3&gt;Russian APT Map&lt;span class="hx:absolute hx:-mt-20" id="russian-apt-map"&gt;&lt;/span&gt;
+&lt;a href="#russian-apt-map" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The Russian APT map is a web-based, interactive map that shows the different
+families and actors that are part of the Russian APT ecosystem, as well as the
+connections between them. The map is basically a one-stop-shop for anyone who
+is interested to learn and understand the connections and attributions of the
+samples, modules, families, and actors that together comprise this ecosystem.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig9.png" title="Figure 9: The map we created to show the connections inside the ecosystem" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 9: The map we created to show the connections inside the ecosystem&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The map is intuitive and rich with information. The user can get a full
+overview of the ecosystem or drill down into specific connections. By clicking
+on nodes in the graph, a side panel will reveal, containing information about
+the malware family the node belongs to, as well as links to analysis reports on
+Intezer’s platform and external links to related articles and publications.
+Basically, this side-panel is a short identity-card of the entities on the map.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/images/fig10.png" title="Figure 10: A side panel with additional information about the nodes" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Figure 10: A side panel with additional information about the nodes&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The map and its data are available open-sourced in our repository and we are
+inviting you all to add more information and improve it.&lt;/p&gt;
+&lt;p&gt;Click here to open: &lt;a href="https://apt-ecosystem.com/russia/map/"target="_blank" rel="noopener"&gt;Russian APT Map&lt;/a&gt;&lt;/p&gt;
+&lt;h3&gt;APT Scanning Tool&lt;span class="hx:absolute hx:-mt-20" id="apt-scanning-tool"&gt;&lt;/span&gt;
+&lt;a href="#apt-scanning-tool" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Having access to more than 3.5 million pieces of code that were shared between
+the Russian APT samples we gathered, allowed us to understand which unique
+genes are popular and more likely to be shared between samples, families, and
+actors. We used this knowledge to write a tool that can be used by
+organizations, CERT teams, researchers, and individuals to scan a specific
+file, a folder, or a whole file system, and search for infections by Russian
+APTs.&lt;/p&gt;
+&lt;p&gt;The tool, which we named Russian APT Detector, is a set of YARA rules produced
+by Intezer’s platform. The rules contain byte-sequences of popular mutual code
+between one or more samples. We then wrapped it up in a binary to ease the use
+of the tool. The full ruleset can be found in
+&lt;a href="https://github.com/ITAYC0HEN/APT-Ecosystem/tree/master/russia/detector"target="_blank" rel="noopener"&gt;our repository&lt;/a&gt;,
+and can be used
+freely using your favorite YARA scanner. Don’t hesitate to integrate this
+ruleset into your platform and toolset.&lt;/p&gt;
+&lt;p&gt;Click here to get:
+&lt;a href="https://github.com/ITAYC0HEN/APT-Ecosystem/releases/download/0.1/RussianAPTDetector.7z"target="_blank" rel="noopener"&gt;Russian APT Detector&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Results pезультаты&lt;span class="hx:absolute hx:-mt-20" id="results-pезультаты"&gt;&lt;/span&gt;
+&lt;a href="#results-p%d0%b5%d0%b7%d1%83%d0%bb%d1%8c%d1%82%d0%b0%d1%82%d1%8b" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;As far as we know, this was the first time that research of this kind, size,
+and comprehension was done. Using publicly known information we were able to
+gather, classify, and analyze thousands of samples attributed to one of the
+most active and advanced cyber-espionage ecosystems, Russia. Throughout this
+research, we analyzed and investigated dozens of potential pieces of code-based
+evidence that may indicate that code was shared between different Russian
+military, government, and intelligence entities.&lt;/p&gt;
+&lt;p&gt;The connections we analyzed clearly showed that pieces of code such as
+functions, whole or partial module and, encryption schemes were shared between
+different teams and projects of the same actor. That means that different
+malware families of the same organization are sharing such code. This
+information may suggest that different teams, belonging to the same
+organization, are aware of each other’s work and operations. By sharing code
+with each other, the teams can save hundreds of man-hours and a lot of money.
+Instead of re-implementing capabilities that already exist, the teams can focus
+on other things and re-use the code. Another benefit of using an existing code
+is that most likely, the code was tested in real-life cyber operations and the
+team that developed it had an experience of using and improving it. On the
+other hand, the price of sharing and re-using code is that when it gets caught
+by a security vendor or researchers, the shared pieces of code can be used to
+find new samples and families that are using the code. Thus, one detected
+family can make more operations fall apart.&lt;/p&gt;
+&lt;p&gt;Interestingly, our analysis and observations demonstrate that when it comes to
+cross-actor connections, in the vast majority of times, different actors do not
+share code. None of the connections we analyzed indicated that some pieces of
+code are shared between two or more organizations. We find it very interesting
+and unexpected. While we cannot know for sure what brought the organizations in
+the Russian APT ecosystem to not share code with one another, we can make some
+hypotheses.&lt;/p&gt;
+&lt;p&gt;A reasonable option can be that Russia, having one of the most advanced and
+strong cyber-espionage capabilities, is aware of the disadvantages of
+code-sharing that we listed above. By avoiding different organizations re-using
+the same tools on a wide range of targets, they overcome the risk that one
+compromised operation will expose other active operations, preventing a
+sensitive house of cards from collapsing. According to this assumption, Russia
+is willing to invest an enormous amount of money and man-power to write similar
+code again and again, instead of sharing tools, libraries or frameworks,
+causing redundancy in this parallel activity. If this is true, this can
+indicate that operational security has a priceless meaning for the Russian
+actors.&lt;/p&gt;
+&lt;p&gt;Another hypothesis is that the different organizations do not share code due to
+internal politics. Since we are not familiar enough with the politics and the
+relationships between Russia’s intelligence organizations, this hypothesis
+should be taken with caution. After the dissolution of the Soviet Union, KGB’s
+SIGINT unit was succeeded by other special service organizations such as FSB
+and SVR. In addition to the successors of KGB’s signal intelligence functions,
+there is another organization, The Main Directorate of the General Staff of the
+Armed Forces of the Russian Federation, or in short—GRU. Out of these special
+services, the GRU likely possesses the finest technological and operational
+capabilities. Sharing the responsibility for cyber-espionage operations between
+several groups (which is not rare) might cause problems such as
+miscommunication, redundant work, duplicate targets, and ego.&lt;/p&gt;
+&lt;p&gt;As briefly mentioned earlier, our research confirmed connections that were
+previously found by other security vendors. Some of these connections were
+proved before and others were only suspected. We are now able to back these
+claims with code-based evidence, such as Industroyer – TeleBots code
+connections discussed previously.&lt;/p&gt;
+&lt;p&gt;Finally, we concluded our research into two tools that we are publicly sharing
+with the research community. The Russian APT Map and the Russian APT Detector
+are thoroughly described in previous chapters in this article.&lt;/p&gt;
+&lt;h2&gt;Acknowledgments благодарности&lt;span class="hx:absolute hx:-mt-20" id="acknowledgments-благодарности"&gt;&lt;/span&gt;
+&lt;a href="#acknowledgments-%d0%b1%d0%bb%d0%b0%d0%b3%d0%be%d0%b4%d0%b0%d1%80%d0%bd%d0%be%d1%81%d1%82%d0%b8" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We want to thank our team leaders, Mark Lechtik and Ari Eitan, for accompanying
+us in this research, for helping us a lot and for always giving interesting and
+important insights. We would also like to thank our colleagues from
+&lt;a href="https://www.welivesecurity.com/"target="_blank" rel="noopener"&gt;ESET&lt;/a&gt; for providing some of the samples. And
+last but not least is our colleague Paul Litvak, who helped us with completing
+the APT Detector tool.&lt;/p&gt;</description></item><item><title>MoP – "Master of Puppets" – Advanced malware tracking framework revealed at BlackHat Arsenal 2019</title><link>https://research.intezer.com/blog/2019/08/mop-master-of-puppets-advanced-malware-tracking-framework-revealed-at-blackhat-arsenal-2019/</link><pubDate>Wed, 14 Aug 2019 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2019/08/mop-master-of-puppets-advanced-malware-tracking-framework-revealed-at-blackhat-arsenal-2019/</guid><description>
+&lt;p&gt;At BlackHat Arsenal 2019 Intezer’s researcher, Omri Ben-Bassat, revealed
+open-source tool called MoP (“Master of Puppets”) which is a framework for
+reverse engineers who wish to create and operate trackers for new malware found
+in the wild for research purposes.&lt;/p&gt;
+&lt;p&gt;To make it simple – MoP framework takes care of all the generic malware tracker
+stuff so the reverse engineer is left with pure reverse engineering work, You
+only need to implement a simple plugin on top of MoP which describes the
+malware’s network protocol.&lt;/p&gt;
+&lt;p&gt;MoP ships with a variety of workstation simulation capabilities, such as: fake
+filesystem manager, fake process manager, multi-worker orchestration, TOR
+integration and more, all of which aim to deceive adversaries into interacting
+with our simulated environment and possibly drop new unique samples. Since
+everything is done in pure python, no virtual machines or Docker containers are
+needed and no actual malicious code is executed.&lt;/p&gt;
+&lt;p&gt;This enables you to scale up in a click of a button, connecting to potentially
+thousands of different malicious servers at once from a single instance running
+on a single laptop. MoP framework comes with a number of pre-built plugins for
+known RATs, such as NjRAT and Gh0stRAT. Find it on
+&lt;a href="https://github.com/intezer/MoP/"target="_blank" rel="noopener"&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/08/mop-master-of-puppets-advanced-malware-tracking-framework-revealed-at-blackhat-arsenal-2019/images/fig1.png" title="Real NjRAT server with fake victim connected from MoP instance" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Real NjRAT server with fake victim connected from MoP instance&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;</description></item><item><title>New Variants of Agent.BTZ/ComRAT Found: The Threat That Hit The Pentagon In 2008 Still Evolving; Part 2/2</title><link>https://research.intezer.com/blog/2017/09/new-variants-of-agent-btz-comrat-found-part-2/</link><pubDate>Wed, 13 Sep 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/09/new-variants-of-agent-btz-comrat-found-part-2/</guid><description>
+&lt;p&gt;&lt;a href="../../../2017/08/new-variants-of-agent-btz-comrat-found/"&gt;Our previous blog&lt;/a&gt;
+post was a short brief of new Agent.BTZ variants that we found. This second
+part in the series will demonstrate in greater detail exactly how we discovered
+these new variants.&lt;/p&gt;
+&lt;h2&gt;Methodology&lt;span class="hx:absolute hx:-mt-20" id="methodology"&gt;&lt;/span&gt;
+&lt;a href="#methodology" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;To begin, we used our hunting methodology, which consist of four main parts:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Collection: Collect multiple samples from different versions.&lt;/li&gt;
+&lt;li&gt;Analysis: Mark functions that have stayed consistent across all versions that
+are likely to be a part of the next version.&lt;/li&gt;
+&lt;li&gt;Creating a signature: Create a robust yet flexible YARA rule for these
+functions.&lt;/li&gt;
+&lt;li&gt;Hunting: Search a large repository of files with that YARA rule (VirusTotal,
+for example).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Why focus on Agent.BTZ?&lt;span class="hx:absolute hx:-mt-20" id="why-focus-on-agentbtz"&gt;&lt;/span&gt;
+&lt;a href="#why-focus-on-agentbtz" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We chose to focus on Agent.BTZ for several reasons: First, This is one of the
+oldest state-sponsored threat, developed and operated by the Turla group since
+(at least) 2007 for dozens of targeted attacks.&lt;/p&gt;
+&lt;p&gt;Second, there is also a lot of public knowledge regarding
+&lt;a href="../../../2017/08/new-variants-of-agent-btz-comrat-found/"&gt;Agent.BTZ&lt;/a&gt;
+specifically and Turla group in general available online, including intel
+reports, technical analyses and malware samples, which we used for our
+research.&lt;/p&gt;
+&lt;p&gt;Third is the fact that this specific malware has remained out of public view
+for the last two to three years; however, we recognized that it wasn’t likely
+to disappear–it has just continued to fly under the radar.&lt;/p&gt;
+&lt;h2&gt;Do the math&lt;span class="hx:absolute hx:-mt-20" id="do-the-math"&gt;&lt;/span&gt;
+&lt;a href="#do-the-math" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We based our research on an earlier publication from three years ago:
+&amp;ldquo;Evolution of sophisticated spyware: from Agent.BTZ to ComRAT&amp;rdquo; by Paul
+Rascagnères of GDATA (at the time). In this excellent blog post, Paul described
+the evolution of Agent.BTZ to ComRAT between 2007-2014 by manually diffing
+(BinDiff) two different candidates from each major internal hard-coded version
+(referred by the authors as &amp;ldquo;Ch&amp;rdquo; or &amp;ldquo;PVer&amp;rdquo;).&lt;/p&gt;
+&lt;p&gt;The following table shows the code’s similarity between each version to its
+direct neighbors. By summing up the data in this table we can conclude that, in
+general, about ~30% of the original code has been used in every version up to
+the latest known version as of 2014 (marked in red).&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/09/new-variants-of-agent-btz-comrat-found-part-2/images/fig1.png" title="https://www.gdatasoftware.com/blog/2015/01/23927-evolution-of-sophisticated-spyware-from-agent-btz-to-comrat" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;https://www.gdatasoftware.com/blog/2015/01/23927-evolution-of-sophisticated-spyware-from-agent-btz-to-comrat&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Obviously this 30% isn’t comprised of totally unique code made by Agent.BTZ’s
+developers; rather, it is a mixture made of mostly common code that can be
+found in many more software products (both legit and malware). For example,
+these could include C Runtime Library or any other 3rd party library such as
+zlib. Using Intezer’s technology, we were able to do a ‘deep dive’ into this
+code, automatically mapping all of the common, library and (most importantly)
+unique pieces of code created by the malware’s authors.&lt;/p&gt;
+&lt;h2&gt;Mysterious magic number&lt;span class="hx:absolute hx:-mt-20" id="mysterious-magic-number"&gt;&lt;/span&gt;
+&lt;a href="#mysterious-magic-number" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;After filtering out all of the common and library code, we were left with
+several unique functions that can be found in every version of the malware
+since 2007. The most prominent is the following function:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/09/new-variants-of-agent-btz-comrat-found-part-2/images/fig2.png" title="Mysterious magic number" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Mysterious magic number&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;In the picture you can see the two, almost identical functions from the first
+version (Ch 1.0) on the right and the latest version (Ch 3.26) of Agent.BTZ on
+the left. This function is initially reading first four bytes of a given file,
+and then comparing them for the magic number 0xAAFF1290 (marked in red). If it
+matches, the function will return true; otherwise, it is false.&lt;/p&gt;
+&lt;p&gt;So, what is this magic number? Which file is it? We were actually unable to
+find the function that creates this file within the same binary (ver 3.26). The
+function shown above is the only reference to that magic number. Luckily, while
+re-reading old ThreatExpert’s Agent.BTZ analysis from 2008 we happened to
+notice the following paragraph:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/09/new-variants-of-agent-btz-comrat-found-part-2/images/fig3.png" title="http://blog.threatexpert.com/2008/11/agentbtz-threat-that-hit-pentagon.html" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;http://blog.threatexpert.com/2008/11/agentbtz-threat-that-hit-pentagon.html&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;So now we know that this function is used to verify thumb.dd files, which are
+log/config files leaked over newly-connected USB drives (to overcome air-gapped
+networks, like those of the Pentagon). But wait… why didn’t we found the
+function which creates these files? Because the USB-infection vector was
+removed few years earlier! &lt;strong&gt;And yet the adversary is still looking for these
+valuable thumb.dd files…&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/09/new-variants-of-agent-btz-comrat-found-part-2/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;Hunting for new variants&lt;span class="hx:absolute hx:-mt-20" id="hunting-for-new-variants"&gt;&lt;/span&gt;
+&lt;a href="#hunting-for-new-variants" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;So far, we know that this function exists, and it has stayed consistent across
+all versions of the malware; we know what it does (verify certain magic number)
+and why (detect thumb.dd files leaked from internal network by older versions
+of the malware). By that information, we can tell that it’s likely to be used
+in future versions as well.&lt;/p&gt;
+&lt;p&gt;The next step involves writing a dedicated YARA rule(see appendix) for that
+specific function and searching for new samples. The rule has to be tolerant to
+minor changes between versions (mainly due to different compilation flags).
+Using the VirusTotal Intelligence service, we were able to scan about 2-3
+months’ worth of file uploads. As soon as the scan finished, we dug into the
+results and &lt;strong&gt;discovered this first new variant of Agent.BTZ that wasn’t yet
+mentioned in any public report&lt;/strong&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/09/new-variants-of-agent-btz-comrat-found-part-2/images/fig5.png" title="A screenshot from the Intezer Analyze™ product displaying partial code connections between new sample to old samples of Agent.BTZ(Turla group)." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;A screenshot from the Intezer Analyze™ product displaying partial code connections between new sample to old samples of Agent.BTZ(Turla group).&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;This
+&lt;a href="https://www.virustotal.com/en/file/6ad78f069c3619d0d18eef8281219679f538cfe0c1b6d40b244beb359762cf96/analysis/"target="_blank" rel="noopener"&gt;specific file&lt;/a&gt;
+was supposedly compiled at 2016-07-13 (the timestamp was modified in some of
+the earlier samples) and uploaded to VT 2017-05-11, which means that this
+sample is at least two years newer than any previous sample.&lt;/p&gt;
+&lt;h2&gt;Main differences between old(3.26) &amp;amp; new samples&lt;span class="hx:absolute hx:-mt-20" id="main-differences-between-old326--new-samples"&gt;&lt;/span&gt;
+&lt;a href="#main-differences-between-old326--new-samples" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;Filename
+&lt;ul&gt;
+&lt;li&gt;New file names
+&lt;ul&gt;
+&lt;li&gt;activeds.dll – proxy dll&lt;/li&gt;
+&lt;li&gt;stdole2.tlb – main payload&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;Exports&lt;/li&gt;
+&lt;li&gt;AddAtomS removed
+&lt;ul&gt;
+&lt;li&gt;Legacy stub function&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;AddAtomT removed
+&lt;ul&gt;
+&lt;li&gt;Legacy installation function&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;UnInstallW added
+&lt;ul&gt;
+&lt;li&gt;Force delete file. Used by new dropper for self delete.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;PVer(internal version tracking)
+&lt;ul&gt;
+&lt;li&gt;random version id(see following picture) instead of incremental, might be
+due to GDATA’s 2014 publications.
+&lt;ul&gt;
+&lt;li&gt;For example:
+&lt;ul&gt;
+&lt;li&gt;0.8.1529506101&lt;/li&gt;
+&lt;li&gt;0.9.1528434231&lt;/li&gt;
+&lt;li&gt;…&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;Persistence(COM Hijacking)
+&lt;ul&gt;
+&lt;li&gt;New CLSID
+&lt;ul&gt;
+&lt;li&gt;{DFFACDC5-679F-4156-8947-C5C76BC0B67F}&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;C2 Infrastructure&lt;/li&gt;
+&lt;li&gt;Both using “Satellite Turla” infrastructure&lt;/li&gt;
+&lt;li&gt;Config &amp;amp; Log Files&lt;/li&gt;
+&lt;li&gt;Same 512 bytes encryption key as 3.26&lt;/li&gt;
+&lt;li&gt;Different file paths:&lt;/li&gt;
+&lt;li&gt;config: &lt;code&gt;%appdata%\Microsoft\Windows\PrivacIE\High\desktop.ini&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;log: &lt;code&gt;%appdata%\Microsoft\Windows\PrivacIE\High\index.dat&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Indicators of Compromise&lt;span class="hx:absolute hx:-mt-20" id="indicators-of-compromise"&gt;&lt;/span&gt;
+&lt;a href="#indicators-of-compromise" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;Files&lt;span class="hx:absolute hx:-mt-20" id="files"&gt;&lt;/span&gt;
+&lt;a href="#files" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;69690f609140db503463daf6a3699f1bf3e2a5a6049cefe7e6437f762040e548 dropper
+6798b3278ae926b0145ee342ee9840d0b2e6ba11ff995c2bc84d3c6eb3e55ff4 dropper
+73db4295c5b29958c5d93c20be9482c1efffc89fc4e5c8ba59ac9425a4657a88 activeds.dll
+50067ebcc2d2069b3613a20b81f9d61f2cd5be9c85533c4ea34edbefaeb8a15f activeds.dll
+380b0353ba8cd33da8c5e5b95e3e032e83193019e73c71875b58ec1ed389bdac activeds.dll
+9c163c3f2bd5c5181147c6f4cf2571160197de98f496d16b38c7dc46b5dc1426 activeds.dll
+628d316a983383ed716e3f827720915683a8876b54677878a7d2db376d117a24 activeds.dll
+f27e9bba6a2635731845b4334b807c0e4f57d3b790cecdc77d8fef50629f51a2 activeds.dll
+a093fa22d7bc4ee99049a29b66a13d4bf4d1899ed4c7a8423fbb8c54f4230f3c activeds.dll
+6ad78f069c3619d0d18eef8281219679f538cfe0c1b6d40b244beb359762cf96 stdole2.tlb
+49c5c798689d4a54e5b7099b647b0596fb96b996a437bb8241b5dd76e974c24e stdole2.tlb
+e88970fa4892150441c1616028982fe63c875f149cd490c3c910a1c091d3ad49 stdole2.tlb
+89db8a69ff030600f26d5c875785d20f15d45331d007733be9a2422261d16cea stdole2.tlb
+0e0045d2c4bfff4345d460957a543e2e7f1638de745644f6bf58555c1d287286 other
+bdcc7e900f10986cdb6dc7762de35b4f07f2ee153a341bef843b866e999d73a3 other
+fac13f08afe2745fc441ada37120cebce0e0aa16d03a03e9cda3ec9384dd40f2 backdoor
+bae62f7f96c4cc300ec685f42eb451388cf50a13aa624b3f2a019d071fddaeb1 other&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h3&gt;Network&lt;span class="hx:absolute hx:-mt-20" id="network"&gt;&lt;/span&gt;
+&lt;a href="#network" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;81.199.34[.]150
+elephant.zzux[.]com
+angrybear.ignorelist[.]com
+bigalert.mefound[.]com
+bughouse.yourtrap[.]com
+getfreetools.strangled[.]net
+news100top.diskstation[.]org
+pro100sport.mein-vigor[.]de
+redneck.yourtrap[.]com
+savage.2waky[.]com
+tehnologtrade.4irc[.]com
+81.199.160[.]11
+forums.chatnook[.]com
+goodengine.darktech[.]org
+locker.strangled[.]net
+simple-house.zzux[.]com
+specialcar.mooo[.]com
+sunseed.strangled[.]net
+whitelibrary.4irc[.]com
+bloodpearl.strangled[.]net
+getlucky.ignorelist[.]com
+proriot.zzux[.]com
+fourapi.mooo[.]com
+nopasaran.strangled[.]net
+78.138.25[.]29
+showme.twilightparadox[.]com
+mouses.strangled[.]net
+82.146.175[.]69
+mouses.strangled[.]net
+178.219.68[.]242
+ftp.fueldust.compress[.]to
+ftp.linear.wikaba[.]com
+ftp.mysterysoft.epac[.]to
+ftp.scroller.longmusic[.]com
+ftp.spartano.mefound[.]com
+fueldust.compress[.]to
+linear.wikaba[.]com
+mysterysoft.epac.to
+safety.deaftone[.]com
+salary.flnet[.]org
+scroller.longmusic[.]com
+spartano.mefound[.]com
+88.83.25[.]122
+robot.wikaba[.]com
+41.223.91[.]217
+smileman.compress[.]to
+decent.ignorelist[.]com
+dekka.biz[.]tm
+disol.strangled[.]net
+eraser.2waky[.]com
+filelord.epac[.]to
+justsoft.epac[.]to
+smuggler.zzux[.]com
+sport-journal.twilightparadox[.]com
+sportinfo.yourtrap[.]com
+stager.ignorelist[.]com
+tankos.wikaba[.]com
+grandfathers.mooo[.]com
+homeric.mooo[.]com
+jamming.mooo[.]com
+pneumo.mooo[.]com
+razory.mooo[.]com
+anger.scieron[.]com
+gantama.mefound[.]com
+letgetbad.epac[.]to
+rowstate.epac[.]to
+memento.info[.]tm
+196.43.240[.]177
+bughouse.yourtrap[.]com
+news100top.diskstation[.]org
+169.255.102[.]240
+harm17.zzux[.]com
+mountain8.wikaba[.]com&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2&gt;Related articles&lt;span class="hx:absolute hx:-mt-20" id="related-articles"&gt;&lt;/span&gt;
+&lt;a href="#related-articles" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://www.gdatasoftware.com/blog/2014/11/23937-the-uroburos-case-new-sophisticated-rat-identified"target="_blank" rel="noopener"&gt;https://www.gdatasoftware.com/blog/2014/11/23937-the-uroburos-case-new-sophisticated-rat-identified&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.gdatasoftware.com/blog/2015/01/23927-evolution-of-sophisticated-spyware-from-agent-btz-to-comrat"target="_blank" rel="noopener"&gt;https://www.gdatasoftware.com/blog/2015/01/23927-evolution-of-sophisticated-spyware-from-agent-btz-to-comrat&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="http://blog.threatexpert.com/2008/11/agentbtz-threat-that-hit-pentagon.html"target="_blank" rel="noopener"&gt;http://blog.threatexpert.com/2008/11/agentbtz-threat-that-hit-pentagon.html&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://securelist.com/satellite-turla-apt-command-and-control-in-the-sky/72081/"target="_blank" rel="noopener"&gt;https://securelist.com/satellite-turla-apt-command-and-control-in-the-sky/72081/&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.symantec.com/content/en/us/enterprise/media/security_response/whitepapers/waterbug-attack-group.pdf"target="_blank" rel="noopener"&gt;https://www.symantec.com/content/en/us/enterprise/media/security_response/whitepapers/waterbug-attack-group.pdf&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://securelist.com/the-epic-turla-operation/65545/"target="_blank" rel="noopener"&gt;https://securelist.com/the-epic-turla-operation/65545/&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="http://artemonsecurity.com/snake_whitepaper.pdf"target="_blank" rel="noopener"&gt;http://artemonsecurity.com/snake_whitepaper.pdf&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.gdatasoftware.com/blog/2015/01/23926-analysis-of-project-cobra"target="_blank" rel="noopener"&gt;https://www.gdatasoftware.com/blog/2015/01/23926-analysis-of-project-cobra&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>New Variants of Agent.BTZ/ComRAT Found: The Threat That Hit The Pentagon In 2008 Still Evolving; Part 1/2</title><link>https://research.intezer.com/blog/2017/08/new-variants-of-agent-btz-comrat-found/</link><pubDate>Mon, 07 Aug 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/08/new-variants-of-agent-btz-comrat-found/</guid><description>
+&lt;p&gt;Agent.BTZ–also known as ComRAT–is one of the world’s oldest known
+state-sponsored threats, mainly known for the
+&lt;a href="http://articles.latimes.com/2008/nov/28/nation/na-cyberattack28"target="_blank" rel="noopener"&gt;2008 Pentagon breach&lt;/a&gt;.
+Technically speaking, Agent.BTZ is a sophisticated user-mode RAT developed and
+operated by the Turla group in conjunction with Snake/Uroburos rootkit. In the
+past few months, we conducted research on Agent.BTZ’s code-base and how it
+evolved using Intezer Code Intelligence™ technology. &lt;strong&gt;Based on our research
+conclusions, we were able to hunt about a dozen new samples and more than
+seventy previously unknown live IP &amp;amp; DNS addresses indicating the ongoing abuse
+of
+&lt;a href="https://securelist.com/satellite-turla-apt-command-and-control-in-the-sky/72081/"target="_blank" rel="noopener"&gt;satellite internet providers&lt;/a&gt;
+operating in both Africa &amp;amp; the Middle East&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;This is a short memo regarding our findings from the past few months; get more
+details in Part 2 of this blog,
+&lt;a href="../../../2017/09/new-variants-of-agent-btz-comrat-found-part-2"&gt;a whitepaper we wrote on Agent.BTZ/ComRAT&lt;/a&gt;
+describing in more details how we found these new variants using our
+technology, along with a thorough analysis of the new samples.&lt;/p&gt;
+&lt;h2&gt;Dropper&lt;span class="hx:absolute hx:-mt-20" id="dropper"&gt;&lt;/span&gt;
+&lt;a href="#dropper" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Although the code itself was written from scratch and has nothing to do with
+WinRAR, the adversary tried to mimic WinRAR’s SFX installer. Resource data was
+duplicated, including icons and layouts used by the original installer, as you
+can see in the following screenshot:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/08/new-variants-of-agent-btz-comrat-found/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Once executed, the dropper installs activeds.dll – a proxy dll which is loaded
+directly to explorer.exe once the machine reboots. The purpose of this proxy
+dll is to load the malware’s main payload – stdole2.tlb. The dropper then also
+deletes any previous installation of Agent.BTZ if it exists. This is done using
+a hard-coded file path:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;C:\Documents and Settings\&amp;lt;USER&amp;gt;\Application Data\Microsoft\Windows\Themes\termsvr32.dll&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;C:\Documents and Settings\&amp;lt;USER&amp;gt;\Application Data\Microsoft\Windows\Themes\pcasrc.tlb&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;**Note: These file names were first used by Agent.BTZ in late 2014, as you
+can see in this
+&lt;a href="https://vms.drweb.ru/virus/?i=4268384"target="_blank" rel="noopener"&gt;automatic Dr.WEB report&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Once finished, the dropper renames and self delete using the following command
+line:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;C:\WINDOWS\system32\rundll32.exe C:\DOCUME~1\&amp;lt;USER&amp;gt;~1\APPLIC~1\MICROS~1\Windows\stdole2.tlb,UnInstall C:\~$.tmp&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Samples found:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;69690f609140db503463daf6a3699f1bf3e2a5a6049cefe7e6437f762040e548&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;6798b3278ae926b0145ee342ee9840d0b2e6ba11ff995c2bc84d3c6eb3e55ff4&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;stdole2.tlb&lt;span class="hx:absolute hx:-mt-20" id="stdole2tlb"&gt;&lt;/span&gt;
+&lt;a href="#stdole2tlb" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;As previously mentioned, this file is the main component installed by the
+fake-sfx dropper and loaded by activeds.dll. We extracted the configuration
+from each sample in order to obtain the c2 address and inner version
+(&amp;quot;&lt;code&gt;PVer&lt;/code&gt;&amp;quot;), which is built into every Agent.BTZ sample. In the past,
+Agent.BTZ’s developers have used an incremental value to indicate the inner
+build version, the last known value is 3.26 as
+&lt;a href="https://www.gdatasoftware.com/blog/2014/11/23937-the-uroburos-case-new-sophisticated-rat-identified"target="_blank" rel="noopener"&gt;published by G-Data in late 2014&lt;/a&gt;,
+It seems that the developers have reacted to G-Data’s publication and have
+stopped using an incremental value. New variants are now using a different
+numbering system of &lt;code&gt;0.8/9.&amp;lt;RANDOM_VALUE&amp;gt;&lt;/code&gt;, making it more difficult for
+researchers to track the exact version of the samples.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/08/new-variants-of-agent-btz-comrat-found/images/fig2.png" title="Example configuration extracted from one of the samples – PVer 0.9.1528434231." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Example configuration extracted from one of the samples – PVer 0.9.1528434231.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Even without the PVer numbering, we were able to determine using our technology
+that these samples are from a newer version, which is based on the latest known
+versions of Agent.BTZ – 3.25 / 3.26. These are the two top files you can see in
+the following screenshot:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://www.virustotal.com/en/file/4e553bce90f0b39cd71ba633da5990259e185979c2859ec2e04dd8efcdafe356/analysis/"target="_blank" rel="noopener"&gt;4e553bce90f0b39cd71ba633da5990259e185979c2859ec2e04dd8efcdafe356 (VirusTotal)&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.virustotal.com/en/file/3a6c1aa367476ea1a6809814cf534e094035f88ac5fb759398b783f3929a0db2/analysis/"target="_blank" rel="noopener"&gt;3a6c1aa367476ea1a6809814cf534e094035f88ac5fb759398b783f3929a0db2 (VirusTotal)&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Both of these files were uploaded almost three years ago to VT(!)&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/08/new-variants-of-agent-btz-comrat-found/images/fig3.png" title="A screenshot from the Intezer Analyze™ product displaying a list of files in our database that share pieces of code with one of the new samples. These pieces of code are specific to the Turla malware family, and were not seen in any other malicious or legitimate software." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;A screenshot from the Intezer Analyze™ product displaying a list of files in our database that share pieces of code with one of the new samples. These pieces of code are specific to the Turla malware family, and were not seen in any other malicious or legitimate software.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Samples found:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;6ad78f069c3619d0d18eef8281219679f538cfe0c1b6d40b244beb359762cf96&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;49c5c798689d4a54e5b7099b647b0596fb96b996a437bb8241b5dd76e974c24e&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;e88970fa4892150441c1616028982fe63c875f149cd490c3c910a1c091d3ad49&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;89db8a69ff030600f26d5c875785d20f15d45331d007733be9a2422261d16cea&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Indicators of Compromise&lt;span class="hx:absolute hx:-mt-20" id="indicators-of-compromise"&gt;&lt;/span&gt;
+&lt;a href="#indicators-of-compromise" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;Files&lt;span class="hx:absolute hx:-mt-20" id="files"&gt;&lt;/span&gt;
+&lt;a href="#files" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;69690f609140db503463daf6a3699f1bf3e2a5a6049cefe7e6437f762040e548 dropper
+6798b3278ae926b0145ee342ee9840d0b2e6ba11ff995c2bc84d3c6eb3e55ff4 dropper
+73db4295c5b29958c5d93c20be9482c1efffc89fc4e5c8ba59ac9425a4657a88 activeds.dll
+50067ebcc2d2069b3613a20b81f9d61f2cd5be9c85533c4ea34edbefaeb8a15f activeds.dll
+380b0353ba8cd33da8c5e5b95e3e032e83193019e73c71875b58ec1ed389bdac activeds.dll
+9c163c3f2bd5c5181147c6f4cf2571160197de98f496d16b38c7dc46b5dc1426 activeds.dll
+628d316a983383ed716e3f827720915683a8876b54677878a7d2db376d117a24 activeds.dll
+f27e9bba6a2635731845b4334b807c0e4f57d3b790cecdc77d8fef50629f51a2 activeds.dll
+a093fa22d7bc4ee99049a29b66a13d4bf4d1899ed4c7a8423fbb8c54f4230f3c activeds.dll
+6ad78f069c3619d0d18eef8281219679f538cfe0c1b6d40b244beb359762cf96 stdole2.tlb
+49c5c798689d4a54e5b7099b647b0596fb96b996a437bb8241b5dd76e974c24e stdole2.tlb
+e88970fa4892150441c1616028982fe63c875f149cd490c3c910a1c091d3ad49 stdole2.tlb
+89db8a69ff030600f26d5c875785d20f15d45331d007733be9a2422261d16cea stdole2.tlb
+0e0045d2c4bfff4345d460957a543e2e7f1638de745644f6bf58555c1d287286 other
+bdcc7e900f10986cdb6dc7762de35b4f07f2ee153a341bef843b866e999d73a3 other
+fac13f08afe2745fc441ada37120cebce0e0aa16d03a03e9cda3ec9384dd40f2 backdoor
+bae62f7f96c4cc300ec685f42eb451388cf50a13aa624b3f2a019d071fddaeb1 other&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h3&gt;Network&lt;span class="hx:absolute hx:-mt-20" id="network"&gt;&lt;/span&gt;
+&lt;a href="#network" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;81.199.34[.]150
+elephant.zzux[.]com
+angrybear.ignorelist[.]com
+bigalert.mefound[.]com
+bughouse.yourtrap[.]com
+getfreetools.strangled[.]net
+news100top.diskstation[.]org
+pro100sport.mein-vigor[.]de
+redneck.yourtrap[.]com
+savage.2waky[.]com
+tehnologtrade.4irc[.]com
+81.199.160[.]11
+forums.chatnook[.]com
+goodengine.darktech[.]org
+locker.strangled[.]net
+simple-house.zzux[.]com
+specialcar.mooo[.]com
+sunseed.strangled[.]net
+whitelibrary.4irc[.]com
+bloodpearl.strangled[.]net
+getlucky.ignorelist[.]com
+proriot.zzux[.]com
+fourapi.mooo[.]com
+nopasaran.strangled[.]net
+78.138.25[.]29
+showme.twilightparadox[.]com
+mouses.strangled[.]net
+82.146.175[.]69
+mouses.strangled[.]net
+178.219.68[.]242
+ftp.fueldust.compress[.]to
+ftp.linear.wikaba[.]com
+ftp.mysterysoft.epac[.]to
+ftp.scroller.longmusic[.]com
+ftp.spartano.mefound[.]com
+fueldust.compress[.]to
+linear.wikaba[.]com
+mysterysoft.epac.to
+safety.deaftone[.]com
+salary.flnet[.]org
+scroller.longmusic[.]com
+spartano.mefound[.]com
+88.83.25[.]122
+robot.wikaba[.]com
+41.223.91[.]217
+smileman.compress[.]to
+decent.ignorelist[.]com
+dekka.biz[.]tm
+disol.strangled[.]net
+eraser.2waky[.]com
+filelord.epac[.]to
+justsoft.epac[.]to
+smuggler.zzux[.]com
+sport-journal.twilightparadox[.]com
+sportinfo.yourtrap[.]com
+stager.ignorelist[.]com
+tankos.wikaba[.]com
+grandfathers.mooo[.]com
+homeric.mooo[.]com
+jamming.mooo[.]com
+pneumo.mooo[.]com
+razory.mooo[.]com
+anger.scieron[.]com
+gantama.mefound[.]com
+letgetbad.epac[.]to
+rowstate.epac[.]to
+memento.info[.]tm
+196.43.240[.]177
+bughouse.yourtrap[.]com
+news100top.diskstation[.]org
+169.255.102[.]240
+harm17.zzux[.]com
+mountain8.wikaba[.]com&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2&gt;Related articles&lt;span class="hx:absolute hx:-mt-20" id="related-articles"&gt;&lt;/span&gt;
+&lt;a href="#related-articles" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://www.gdatasoftware.com/blog/2014/11/23937-the-uroburos-case-new-sophisticated-rat-identified"target="_blank" rel="noopener"&gt;https://www.gdatasoftware.com/blog/2014/11/23937-the-uroburos-case-new-sophisticated-rat-identified&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.gdatasoftware.com/blog/2015/01/23927-evolution-of-sophisticated-spyware-from-agent-btz-to-comrat"target="_blank" rel="noopener"&gt;https://www.gdatasoftware.com/blog/2015/01/23927-evolution-of-sophisticated-spyware-from-agent-btz-to-comrat&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="http://blog.threatexpert.com/2008/11/agentbtz-threat-that-hit-pentagon.html"target="_blank" rel="noopener"&gt;http://blog.threatexpert.com/2008/11/agentbtz-threat-that-hit-pentagon.html&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://securelist.com/satellite-turla-apt-command-and-control-in-the-sky/72081/"target="_blank" rel="noopener"&gt;https://securelist.com/satellite-turla-apt-command-and-control-in-the-sky/72081/&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.symantec.com/content/en/us/enterprise/media/security_response/whitepapers/waterbug-attack-group.pdf"target="_blank" rel="noopener"&gt;https://www.symantec.com/content/en/us/enterprise/media/security_response/whitepapers/waterbug-attack-group.pdf&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://securelist.com/the-epic-turla-operation/65545/"target="_blank" rel="noopener"&gt;https://securelist.com/the-epic-turla-operation/65545/&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="http://artemonsecurity.com/snake_whitepaper.pdf"target="_blank" rel="noopener"&gt;http://artemonsecurity.com/snake_whitepaper.pdf&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.gdatasoftware.com/blog/2015/01/23926-analysis-of-project-cobra"target="_blank" rel="noopener"&gt;https://www.gdatasoftware.com/blog/2015/01/23926-analysis-of-project-cobra&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>"EternalMiner" Copycats exploiting SambaCry for cryptocurrency mining</title><link>https://research.intezer.com/blog/2017/07/eternalminer-copycats/</link><pubDate>Wed, 26 Jul 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/07/eternalminer-copycats/</guid><description>
+&lt;p&gt;About eight weeks ago, a critical RCE vulnerability present in every Samba
+version since 2010 was reported and patched. This vulnerability is mostly known
+as &amp;ldquo;SambaCry&amp;rdquo; after the famous WannaCry attack targeting Windows systems
+vulnerable to &amp;ldquo;EternalBlue&amp;rdquo; SMB exploit. The vulnerability lies in a logical
+bug, which enables an attacker with write-only access to a share to load a
+malicious samba module and execute arbitrary code.&lt;/p&gt;
+&lt;p&gt;Immediately after writing &amp;amp; publishing the first public
+&lt;a href="https://github.com/omri9741/cve-2017-7494"target="_blank" rel="noopener"&gt;POC code&lt;/a&gt;, I wrote a yara signature
+for a possible exploit payload and we began monitoring our data feeds for
+threats exploiting this vulnerability. Over time, we have noticed countless
+bind/reverse shells and droppers. Most of them are either Metasploit payload or
+other publicly available implants.&lt;/p&gt;
+&lt;p&gt;On June 9th, Kaspersky Labs published an article about
+&amp;ldquo;&lt;a href="https://securelist.com/sambacry-is-coming/78674/"target="_blank" rel="noopener"&gt;EternalMiner&lt;/a&gt;&amp;rdquo; — a
+financially driven cryptocurrency mining malware turning victim machines into
+&amp;ldquo;a workhouse on a large farm, mining crypto-currency for the attackers&amp;rdquo;.&lt;/p&gt;
+&lt;p&gt;Less than a week later, we were able to observe copycat cybercriminals actively
+exploiting the vulnerability with a similar yet improved setup for better
+cryptomining &amp;amp; control over the victim machines. Naturally, we decided to name
+this threat &amp;ldquo;&lt;strong&gt;CopyMiner&lt;/strong&gt;&amp;rdquo;!&lt;/p&gt;
+&lt;h2&gt;Overview&lt;span class="hx:absolute hx:-mt-20" id="overview"&gt;&lt;/span&gt;
+&lt;a href="#overview" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;As we mentioned above, the copycats used a similar yet improved setup.
+Implementing a multistage flexible approach with daily updates from multiple
+backup servers, a persistent backdoor for better control of the victim machines
+and even a more efficient
+&lt;a href="../../../2021/01/a-rare-look-inside-a-cryptojacking-campaign-and-its-profit/"&gt;cryptominer&lt;/a&gt;
+for better consumption of the victim machine’s resources! &lt;strong&gt;The copycats took
+EternalMiner to the next level as an operation suitable for multiple victim’s
+machines&lt;/strong&gt;. In the following sections, we will drill down on each component of
+the following graph, comparing CopyMiner’s setup vs EternalMiner:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/07/eternalminer-copycats/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;Technical Analysis&lt;span class="hx:absolute hx:-mt-20" id="technical-analysis"&gt;&lt;/span&gt;
+&lt;a href="#technical-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;&amp;ldquo;CopyMiner&amp;rdquo; Dropper&lt;span class="hx:absolute hx:-mt-20" id="copyminer-dropper"&gt;&lt;/span&gt;
+&lt;a href="#copyminer-dropper" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;On the 14th of June a small unique dropper
+&lt;a href="https://www.virustotal.com/en/file/444d0fae73e1221b81dc6c5d53cf087afa88248fc22ef36e756841ab04df24a8/analysis/1497997544/"target="_blank" rel="noopener"&gt;sample&lt;/a&gt;
+was uploaded to VirusTotal. The dropper starts executing from
+&amp;ldquo;samba_init_module&amp;rdquo; exports then tries to fetch a payload from the server &amp;amp;
+execute it as root user in the background. This is done using a hard-coded
+obfuscated bash one-liner as you can see in the picture below.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/07/eternalminer-copycats/images/fig2.png" title="sample hash: 444d0fae73e1221b81dc6c5d53cf087afa88248fc22ef36e756841ab04df24a8" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;sample hash: 444d0fae73e1221b81dc6c5d53cf087afa88248fc22ef36e756841ab04df24a8&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;Payload&lt;span class="hx:absolute hx:-mt-20" id="payload"&gt;&lt;/span&gt;
+&lt;a href="#payload" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The payload (&lt;code&gt;http://update1.sdgndsfajfsdf[.]info/u1&lt;/code&gt;) is a short bash script
+which relays on system tools for 3 main tasks&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Setup daily updates from 3 different backup servers using crontab.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;http://update.sdgndsfajfsdf.info/upd&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;http://update.sdgsafdsf.pw/upd2&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;http://update.omfg.pw/upd3&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol start="2"&gt;
+&lt;li&gt;Drop and execute Tsunami backdoor &amp;amp; CPUMiner in the background.&lt;/li&gt;
+&lt;li&gt;Prevent further exploitation by other players who might compete for
+resources(patch &lt;code&gt;smb.conf&lt;/code&gt;).&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;We were also able to fetch the daily update script from a live server
+(&lt;code&gt;http://update.sdgndsfajfsdf.info/upd&lt;/code&gt;). It seems that this script is just a
+stripped version of the payload script, lacking the daily updates setup
+functionality:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/07/eternalminer-copycats/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h3&gt;CPUMiner&lt;span class="hx:absolute hx:-mt-20" id="cpuminer"&gt;&lt;/span&gt;
+&lt;a href="#cpuminer" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;CPUMiner is an open source cryptomining command line utility supporting
+multiple coins/algorithms. It seems that the attackers used
+&amp;ldquo;&lt;a href="https://github.com/tpruvot/cpuminer-multi"target="_blank" rel="noopener"&gt;cpuminer-multi&lt;/a&gt;&amp;rdquo; – multithreaded
+more efficient version of the original @poolers cpuminer used by EternalMiner.
+This sample was &amp;ldquo;upgraded&amp;rdquo; it in a similar way as EternalMiner so it could run
+standalone without command line parameters. Once started, the upgraded cpuminer
+automatically login into the attackers private mining pool server
+(&lt;code&gt;p.theywant[.]in:8080&lt;/code&gt;), unlike the public mining pool server used by
+EternalMiner (&lt;code&gt;xmr.crypto-pool[.]fr:3333&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/07/eternalminer-copycats/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h3&gt;Tsunami Backdoor&lt;span class="hx:absolute hx:-mt-20" id="tsunami-backdoor"&gt;&lt;/span&gt;
+&lt;a href="#tsunami-backdoor" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Alongside CPUMiner the payload script would also fetch &amp;amp; execute &amp;ldquo;Tsunami&amp;rdquo;
+(also known as Kaiten) which is an old Linux irc backdoor/ddos botnet best
+known for been used to infect
+&lt;a href="https://researchcenter.paloaltonetworks.com/2017/04/unit42-new-iotlinux-malware-targets-dvrs-forms-botnet/"target="_blank" rel="noopener"&gt;IOT devices&lt;/a&gt;
+and
+&lt;a href="https://www.welivesecurity.com/2011/10/25/linux-tsunami-hits-os-x/"target="_blank" rel="noopener"&gt;OSX systems&lt;/a&gt;
+in the past. The source is
+&lt;a href="https://dl.packetstormsecurity.net/irc/kaiten.c"target="_blank" rel="noopener"&gt;publicly available&lt;/a&gt; and could
+be used by anyone. This sample
+(&lt;code&gt;d8e93252f41e8b0d10cffa92923eeab94c6c42e8acc308e91340df102042c8c8&lt;/code&gt;) is
+configured with hardcoded c2 irc server (&lt;code&gt;asdgsd.uselesslongdomain[.]info&lt;/code&gt;). We
+were able to connect to the live irc server using credentials hard coded in the
+malware. In the following picture you can see two victims currently logged in
+(running as root user).&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/07/eternalminer-copycats/images/fig5.png" title="Tsunami Backdoor" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Tsunami Backdoor&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;Quickly adopting&lt;span class="hx:absolute hx:-mt-20" id="quickly-adopting"&gt;&lt;/span&gt;
+&lt;a href="#quickly-adopting" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;We found that the domain used to host the payload file (&lt;code&gt;sdgndsfajfsdf[.]info&lt;/code&gt;)
+was registered on June 13th. Not only that but the first malicious
+CPUMiner/Tsunami samples were uploaded to VT a day after(June 14th), meaning
+that the attacks started within a short time of only 4-5 days after the
+original EternalMiner publication!&lt;/p&gt;
+&lt;h2&gt;Indicators of Compromise&lt;span class="hx:absolute hx:-mt-20" id="indicators-of-compromise"&gt;&lt;/span&gt;
+&lt;a href="#indicators-of-compromise" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;Files&lt;span class="hx:absolute hx:-mt-20" id="files"&gt;&lt;/span&gt;
+&lt;a href="#files" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;444d0fae73e1221b81dc6c5d53cf087afa88248fc22ef36e756841ab04df24a8 Dropper
+2b96805abdbd1d9ca03d584e48fcfb30740d051dfc93248ff3e21b3a831c0e1a Payload
+22a8dc0603005e3eee49706330c6a5b90214dcb0b3d2f89411fa10a6b3942e3b update file(daily)
+d8e93252f41e8b0d10cffa92923eeab94c6c42e8acc308e91340df102042c8c8 Tsunami
+162de4e95e5e5d35d80ca4cf752c80b2b32b52c9e5fef5551caa20b0d5ed83af Tsunami
+26a717a7a14f10880a2869949814400b31d1f4c9cc45384be38289b012587468 Cpuminer&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h3&gt;Network&lt;span class="hx:absolute hx:-mt-20" id="network"&gt;&lt;/span&gt;
+&lt;a href="#network" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;update1.sdgndsfajfsdf[.]info
+update.sdgndsfajfsdf.info
+update.sdgsafdsf.pw
+update.omfg.pw
+188.138.109.103
+asdgsd.uselesslongdomain.info
+p.theywant.in&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item></channel></rss>

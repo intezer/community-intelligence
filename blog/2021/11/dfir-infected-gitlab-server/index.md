@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/11/dfir-infected-gitlab-server/
 - Published: 2021-11-04
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: ir, linux
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

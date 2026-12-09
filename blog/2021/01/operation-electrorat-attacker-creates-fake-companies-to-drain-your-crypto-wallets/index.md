@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/01/operation-electrorat-attacker-creates-fake-companies-to-drain-your-crypto-wallets/
 - Published: 2021-01-05
-- Authors: Avigayil Mechtinger
+- Authors: [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/)
 - Tags: rat, information_stealer, multiplatform
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

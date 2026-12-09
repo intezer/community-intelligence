@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2020/12/russian-apt-uses-covid-19-lures-to-deliver-zebrocy/
 - Published: 2020-12-09
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: apt, apt_russia, russia, zebrocy
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

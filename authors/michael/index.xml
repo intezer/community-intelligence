@@ -1,0 +1,827 @@
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Intezer Research – Michael Kajiloti</title><link>https://research.intezer.com/authors/michael/</link><description>Recent content in Michael Kajiloti on Intezer Research</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Tue, 28 Jul 2020 00:00:00 +0000</lastBuildDate><atom:link href="https://research.intezer.com/authors/michael/index.xml" rel="self" type="application/rss+xml"/><item><title>Watch Your Containers: Doki Infecting Docker Servers in the Cloud</title><link>https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/</link><pubDate>Tue, 28 Jul 2020 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/</guid><description>
+&lt;h2&gt;Key Findings&lt;span class="hx:absolute hx:-mt-20" id="key-findings"&gt;&lt;/span&gt;
+&lt;a href="#key-findings" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://blog.netlab.360.com/a-new-mining-botnet-blends-its-c2s-into-ngrok-service/"target="_blank" rel="noopener"&gt;Ngrok Mining Botnet&lt;/a&gt;
+is an active campaign targeting exposed Docker servers in AWS, Azure, and
+other cloud platforms. It has been active for at least two years.&lt;/li&gt;
+&lt;li&gt;We have detected a recent attack which includes a completely undetected Linux
+malware and a previously undocumented technique, using a blockchain wallet
+for generating C&amp;amp;C domain names.&lt;/li&gt;
+&lt;li&gt;Anyone with publicly open Docker API access is at high risk to be hacked
+within the span of just a few hours. This is probable due to the hackers'
+automated and continuous internet-wide scanning for vulnerable victims.&lt;/li&gt;
+&lt;li&gt;The new malware, dubbed &amp;ldquo;Doki&amp;rdquo;, hasn&amp;rsquo;t been detected by any of the 60 malware
+detection engines in VirusTotal since it was first analyzed on January 14,
+2020.&lt;/li&gt;
+&lt;li&gt;The attacker is using the infected victims to search for additional
+vulnerable cloud servers.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Introduction&lt;span class="hx:absolute hx:-mt-20" id="introduction"&gt;&lt;/span&gt;
+&lt;a href="#introduction" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Linux threats are becoming more common. A contributing factor to this is the
+increasing shift and reliance on cloud environments, which are mostly based on
+Linux infrastructure. Hence, attackers have been adapting accordingly with new
+tools and techniques designed specifically for this infrastructure.&lt;/p&gt;
+&lt;p&gt;A technique that has become popular is the abuse of misconfigured Docker API
+ports, where attackers scan for publicly accessible Docker servers and exploit
+them in order to set up their own containers and execute malware on the
+victim&amp;rsquo;s infrastructure.&lt;/p&gt;
+&lt;p&gt;One of the longest ongoing attack campaigns exploiting Docker API ports is the
+Ngrok Botnet, previously reported on by researchers at
+&lt;a href="https://blog.netlab.360.com/a-new-mining-botnet-blends-its-c2s-into-ngrok-service/"target="_blank" rel="noopener"&gt;Netlab&lt;/a&gt;
+and
+&lt;a href="https://blog.trendmicro.com/trendlabs-security-intelligence/exposed-docker-control-api-and-community-image-abused-to-deliver-cryptocurrency-mining-malware/"target="_blank" rel="noopener"&gt;Trend Micro&lt;/a&gt;.
+As part of the attack, the attackers abuse Docker configuration features in
+order to elude standard container restrictions and execute various malicious
+payloads from the host. They also deploy a network scanner and use it to scan
+the cloud providers&amp;rsquo; IP ranges for additional potentially vulnerable targets.
+Our evidence shows that it takes only a few hours from when a new misconfigured
+Docker server is up online to become infected by this campaign.&lt;/p&gt;
+&lt;p&gt;Recently, we have detected a new malware payload that is different from the
+standard cryptominers typically deployed in this attack. The malware is a fully
+undetected backdoor which we have named Doki.&lt;/p&gt;
+&lt;p&gt;Doki uses a previously undocumented method to contact its operator by abusing
+the Dogecoin cryptocurrency blockchain in a unique way in order to dynamically
+generate its C2 domain address. The malware has managed to stay under the radar
+for over six months despite samples being publicly available in VirusTotal.&lt;/p&gt;
+&lt;p&gt;In this article we will cover the attack and provide a detailed analysis of the
+techniques that were implemented by the undetected Doki backdoor.&lt;/p&gt;
+&lt;h2&gt;The Attack&lt;span class="hx:absolute hx:-mt-20" id="the-attack"&gt;&lt;/span&gt;
+&lt;a href="#the-attack" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The threat is targeting misconfigured containerized environments in the cloud.
+The attackers scan for publicly accessible Docker API ports and exploit them in
+order to set up their own containers and execute malware on the victims'
+infrastructure. The attackers are spawning and deleting a number of containers
+during this attack.&lt;/p&gt;
+&lt;p&gt;Each container that is created during the attack is based on an alpine image
+with curl installed. The image is available on the
+&lt;a href="https://hub.docker.com/r/byrnedo/alpine-curl/tags/"target="_blank" rel="noopener"&gt;Docker hub&lt;/a&gt;. The image is
+not malicious but rather it&amp;rsquo;s being abused to carry out malicious activities.
+By using an image that contains the curl software, curl commands are executed
+as soon as the container is up and running.&lt;/p&gt;
+&lt;p&gt;The advantage of using a publicly available image is the attacker doesn&amp;rsquo;t need
+to hide it on Docker hub or other hosting solutions. Instead, the attackers can
+use an existing image and run their own logic and malware on top of it.&lt;/p&gt;
+&lt;p&gt;As mentioned above, attackers can create any container, however, to execute
+code from the hosting machine they must use a container escape method. The
+technique is based on the creation of a new container, accomplished by posting
+a
+‘&lt;a href="https://docs.docker.com/engine/api/v1.40/#operation/ContainerCreate"target="_blank" rel="noopener"&gt;create&lt;/a&gt;'
+API request. The body of the request contains configuration parameters for the
+container. One of the parameters is
+&lt;a href="https://docs.docker.com/storage/bind-mounts/"target="_blank" rel="noopener"&gt;bind&lt;/a&gt; which lets the user
+configure which file or directory on the host machine to mount into a
+container.&lt;/p&gt;
+&lt;p&gt;Containers that are created during the attack are configured to bind
+&lt;code&gt;/tmpXXXXXX&lt;/code&gt; directory to the root directory of the hosting server. This means
+every file on the server&amp;rsquo;s filesystem can be accessed and even modified, with
+the correct user permissions, from within the container.&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://ngrok.com/"target="_blank" rel="noopener"&gt;Ngrok&lt;/a&gt; is a service which provides secure tunnels to
+connect between local servers and the public internet. The attacker abuses
+Ngrok to craft unique URLs with a short lifetime and uses them to download
+payloads during the attack by passing them to the curl based image. The
+downloaded payload is saved in &lt;code&gt;/tmpXXXXXX&lt;/code&gt; directory in the container.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/images/fig1.png" title="The command that created the container as seen on the syslog of the attacked server" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;The command that created the container as seen on the syslog of the attacked server&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;By using the bind configuration the attacker can control the cron utility of
+the host. The attacker modifies the host&amp;rsquo;s cron to execute the downloaded
+payload every minute. We observed two types of payloads, one is a network
+scanner script and the other is a downloader script.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The network scanner uses zmap, zgrap, and jq to scan ports associated with
+Redis, Docker, SSH, and HTTP.&lt;/p&gt;
+&lt;p&gt;Using a list of hardcoded ranges of IP addresses, which belong mostly to cloud
+servers such as AWS and local cloud providers in foreign regions (we have seen
+providers from China, Austria, and the United Kingdom), the script gathers the
+information and uploads it to another Ngrok URL.&lt;/p&gt;
+&lt;p&gt;The downloader script is responsible for downloading and installing various
+malware binaries, often one of several well known cryptominers. We have noticed
+it can also install a fully undetected malware component. We named this malware
+Doki and will provide a technical analysis in the next section.&lt;/p&gt;
+&lt;p&gt;The attacker has full control over the configuration of the container he
+creates and the files that are dropped into the container. By using legitimate
+API commands, the attacker is able to escape from the container he created and
+execute any code from within the server itself.&lt;/p&gt;
+&lt;h2&gt;The Doki Malware&lt;span class="hx:absolute hx:-mt-20" id="the-doki-malware"&gt;&lt;/span&gt;
+&lt;a href="#the-doki-malware" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Doki is a backdoor for Linux which function is to execute code received from
+its operators. The malware utilizes the
+&lt;a href="https://account.dyn.com/"target="_blank" rel="noopener"&gt;DynDNS service&lt;/a&gt; and a unique Domain Generation
+Algorithm (DGA) based on the Dogecoin cryptocurrency blockchain in order to
+find the domain of its C2 in real time.&lt;/p&gt;
+&lt;p&gt;The malware is a fully undetected backdoor. It has managed to stay undetected
+for over six months despite having
+&lt;a href="https://www.virustotal.com/gui/file/4aadb47706f0fe1734ee514e79c93eed65e1a0a9f61b63f3e7b6367bd9a3e63b/detection"target="_blank" rel="noopener"&gt;been uploaded to VirusTotal&lt;/a&gt;
+on January 14, 2020 and scanned multiple times since.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Doki is multi-threaded and uses the embedTLS library for cryptographic
+functions and network communication. When executed, the malware will create a
+seperate thread in order to handle all C2 communications.&lt;/p&gt;
+&lt;p&gt;The malware starts by generating a C2 domain using its unique DGA. In order to
+construct the C2 address the malware performs the following steps:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Query dogechain.info API, a Dogecoin cryptocurrency block explorer, for the
+value that was sent out (spent) from a hardcoded wallet address that is
+controlled by the attacker. The query format is:
+&lt;code&gt;https://dogechain.info/api/v1/address/sent/{address}&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Perform SHA256 on the value returned under &amp;ldquo;sent&amp;rdquo;&lt;/li&gt;
+&lt;li&gt;Save the first 12 characters from the hex-string representation of the SHA256
+value, to be used as the subdomain.&lt;/li&gt;
+&lt;li&gt;Construct the full address by appending the subdomain to ddns.net. An example
+domain would be: &lt;code&gt;6d77335c4f23[.]ddns[.]net&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Using this technique the attacker controls which address the malware will
+contact by transferring a specific amount of Dogecoin from his or her wallet.
+Since only the attacker has control over the wallet, only he can control when
+and how much dogecoin to transfer, and thus switch the domain accordingly.
+Additionally, since the blockchain is both immutable and decentralized, this
+novel method can prove to be quite resilient to both infrastructure takedowns
+from law enforcement and domain filtering attempts from security products.&lt;/p&gt;
+&lt;p&gt;It&amp;rsquo;s worth noting that once the domain is generated, the malware ensures it&amp;rsquo;s
+not &amp;ldquo;46927e019820&amp;rdquo;, which is what&amp;rsquo;s generated for &amp;ldquo;0.000000&amp;rdquo;, meaning when no
+Dogecoin was ever transferred from the wallet. In the case that this domain is
+generated, the malware will exit without continuing any further.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Otherwise, the malware continues to download a shell script by contacting its
+C2 via HTTPS, using the URL &lt;code&gt;&amp;lt;c2_address&amp;gt;/update.sh&lt;/code&gt; and saving the returned
+data as &lt;code&gt;/tmp/update.sh&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;It will then resolve the current process&amp;rsquo;s PID and path to be used as script
+arguments, and proceeds to execute the script by running:
+&lt;code&gt;/bin/sh -c ./update.sh &amp;lt;process_id&amp;gt; &amp;lt;process_path&amp;gt;&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Meanwhile, the main thread of the malware reads from STDIN, expecting to
+receive binary data from that shell script. The arguments are passed to the
+script in order to allow it to communicate with the malware in this way and
+receive code to execute.&lt;/p&gt;
+&lt;p&gt;If data is received via STDIN, the malware saves it as a file under /tmp,
+choosing its name randomly from a predefined list of Linux kernel modules.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/images/fig6.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;While it&amp;rsquo;s a very basic deception method, it&amp;rsquo;s not something commonly seen in
+Linux malware, which often don&amp;rsquo;t bother disguising as system files.&lt;/p&gt;
+&lt;p&gt;Finally, the malware proceeds to fork so the child process executes the file
+and the main process loops to repeat the malware&amp;rsquo;s logic flow.&lt;/p&gt;
+&lt;h2&gt;Bottom Line&lt;span class="hx:absolute hx:-mt-20" id="bottom-line"&gt;&lt;/span&gt;
+&lt;a href="#bottom-line" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The Ngrok Botnet campaign has been ongoing for over two years and is rather
+effective, infecting any misconfigured Docker API server in a matter of hours.
+The incorporation of the unique and undetected Doki malware indicates the
+operation is continuing to evolve.&lt;/p&gt;
+&lt;p&gt;This attack is very dangerous due to the fact the attacker uses container
+escape techniques to gain full control of the victim&amp;rsquo;s infrastructure. Our
+evidence shows that it takes only a few hours from when a new misconfigured
+Docker server is up online to become infected by this campaign.&lt;/p&gt;
+&lt;h3&gt;Immediate Action Required by Container Server Owners&lt;span class="hx:absolute hx:-mt-20" id="immediate-action-required-by-container-server-owners"&gt;&lt;/span&gt;
+&lt;a href="#immediate-action-required-by-container-server-owners" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Both companies and individuals who own container servers in the cloud must
+immediately fix configuration to prevent exposure. This includes: Checking for
+any exposed ports, verifying there are no foregin or unknown containers among
+the existing containers, and monitoring excessive use of resources.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;We recommend you read our article,
+&lt;a href="https://intezer.com/blog/best-practices-for-securing-a-docker-runtime-environment/?utm_campaign=research-blog&amp;amp;utm_content=watch-your-containers-doki-infecting-docker-servers-in-the-cloud&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;Best Practices for Securing a Docker Runtime Environment&lt;/a&gt;.
+You can also run our
+&lt;a href="https://github.com/intezer/yara-rules/blob/master/Doki_Attack.yar"target="_blank" rel="noopener"&gt;YARA rule&lt;/a&gt;
+on your cloud servers to check if you have been infected by this campaign.&lt;/strong&gt;&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;6d77335c4f23[.]ddns[.]net
+36b397f0da96fa0639a1e60f56af8be1a3060c4d1b98f108b7dc8e3c572b3337
+4aadb47706f0fe1734ee514e79c93eed65e1a0a9f61b63f3e7b6367bd9a3e63b
+9907eaa1b487306c43b1352369f0409ba59a9aa0f5590fbd60e8825999db1f14&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>Fantastic payloads and where we find them</title><link>https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/</link><pubDate>Mon, 30 Mar 2020 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/</guid><description>
+&lt;p&gt;Attackers have long used evasion features in their malware to avoid detection
+by security products and analysis systems. One of the most common anti-analysis
+tricks we have seen in today’s Windows malware is the use of packers. Packers
+often complicate the analysis and detection of binary files by hiding the
+malware’s real code and data; often referred to as the payload.&lt;/p&gt;
+&lt;p&gt;The most common solution to overcome packing is the use of &lt;strong&gt;dynamic analysis&lt;/strong&gt;
+(sandboxes) and emulation systems. However, as these solutions have become more
+mainstream, packers have started to incorporate new &lt;strong&gt;anti-analysis&lt;/strong&gt; methods
+to both detect and evade these systems.&lt;/p&gt;
+&lt;p&gt;One such anti-analysis method which is becoming increasingly popular is the
+malformation or complete removal of the Windows PE header from unpacked
+malicious payloads. This can make both finding the malware payload and properly
+analyzing its code more challenging.&lt;/p&gt;
+&lt;p&gt;While removal of Windows PE headers from malicious payloads is not an entirely
+new method, we are seeing some of the most popular and sophisticated crimeware
+families fully incorporate this approach into their packers. Below we will
+present some examples that demonstrate this trend through our Genetic Malware
+Analysis platform, Intezer Analyze.&lt;/p&gt;
+&lt;h2&gt;On packers and payloads&lt;span class="hx:absolute hx:-mt-20" id="on-packers-and-payloads"&gt;&lt;/span&gt;
+&lt;a href="#on-packers-and-payloads" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;When we investigate a packed malware file, the malware (payload) itself is
+encrypted or encoded and therefore we can’t access its real code and data.
+Typically, in order to analyze the malware’s code, we must execute the file in
+a sandboxed environment, let it unpack itself, and then grab the payload from
+memory.&lt;/p&gt;
+&lt;p&gt;While various malware and packers operate in different ways, an abstraction of
+a typical unpacking flow looks like this:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;In this flow we can see that the packer will decode and execute a shellcode
+component that will in turn decode and execute the real payload. This is just a
+common scenario; some packers will not use a shellcode loader and instead they
+will unpack the payload directly. It’s worth noting that unlike the packer’s
+code, which is designed to be obfuscated and appear random, we have observed
+that these shellcode components are often reused. This means that these
+components generally have more value than the packer itself when investigating
+them with code reuse analysis. Therefore, detecting and analyzing this
+component’s code can be worthwhile for us.&lt;/p&gt;
+&lt;p&gt;With that said, finding and analyzing the malware module itself is by far the
+most effective way to properly detect and classify packed malware. The most
+common way to identify malware payloads in memory is to search for PE header
+artifacts. Knowing this, many attackers try to stay undetected by removing
+these artifacts from the PE Header of the payload, or by using no PE header at
+all, as we’ll see soon in the examples presented in this article.&lt;/p&gt;
+&lt;h2&gt;The many faces of Emotet&lt;span class="hx:absolute hx:-mt-20" id="the-many-faces-of-emotet"&gt;&lt;/span&gt;
+&lt;a href="#the-many-faces-of-emotet" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Emotet is one of the most widespread malware in the crimeware ecosystem which
+has undergone a number of updates since its inception. In particular, we have
+noticed that this malware is constantly evolving and adapting, both in the
+malware code itself, and in the packers it uses. While switching the packer is
+relatively inexpensive for the attacker and happens frequently, modifying the
+malware’s code is much more costly and happens rarely.&lt;/p&gt;
+&lt;p&gt;An interesting example of this can be seen when we compare the following Emotet
+samples:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Emotet sample from June 2019:
+&lt;code&gt;8e5089260064a955819a92ebccc43d05520e32d234dd3c176bed5f6d0665ebdb&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Emotet sample from December 2019:
+&lt;code&gt;3e8a273f80575ab6079d6512008bb6355b59de978fabc2a9a66c0ed148b94fef&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;When looking at the code of the packed files themselves, we can see just how
+different these samples are, showing no apparent connections to one another:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig2.png" title="Packer (June 2019) – 8e5089260064a955819a92ebccc43d05520e32d234dd3c176bed5f6d0665ebdb" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Packer (June 2019) – 8e5089260064a955819a92ebccc43d05520e32d234dd3c176bed5f6d0665ebdb&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig3.png" title="Packer (December 2019) – 3e8a273f80575ab6079d6512008bb6355b59de978fabc2a9a66c0ed148b94fef" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Packer (December 2019) – 3e8a273f80575ab6079d6512008bb6355b59de978fabc2a9a66c0ed148b94fef&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;But if we look at the unpacked memory module payloads after undergoing dynamic
+analysis, we can see that they are nearly identical from a binary code
+perspective:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig4.png" title="Payload (June 2019) – 8e5089260064a955819a92ebccc43d05520e32d234dd3c176bed5f6d0665ebdb" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Payload (June 2019) – 8e5089260064a955819a92ebccc43d05520e32d234dd3c176bed5f6d0665ebdb&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig5.png" title="Payload (December 2019) – 3e8a273f80575ab6079d6512008bb6355b59de978fabc2a9a66c0ed148b94fef" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Payload (December 2019) – 3e8a273f80575ab6079d6512008bb6355b59de978fabc2a9a66c0ed148b94fef&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;There is one notable exception: in the December 2019 sample, the payload memory
+module has a &amp;ldquo;&lt;strong&gt;malformed header&lt;/strong&gt;&amp;rdquo; tag. In this case, this indicates that the
+packer loaded the module with a PE Header that’s missing certain PE artifacts,
+such as the &amp;ldquo;MZ&amp;rdquo; magic or other PE Header constants. This is usually done in an
+attempt to make it more difficult to find these modules in memory, since the
+most common method of finding PE memory modules is by scanning for these
+artifacts.&lt;/p&gt;
+&lt;p&gt;It is worth mentioning that in Intezer Analyze we repair the malformed header
+as part of our analysis process. Downloading and examining the memory module
+will reveal that it has a full PE header.&lt;/p&gt;
+&lt;p&gt;It is also important to note that even in the instance of a constantly evolving
+threat such as Emotet, when the attacker modifies the code of the malware
+itself, there are still parts that remain unchanged. Therefore, when Intezer
+Analyze executes the malware, finds its payload, and then analyzes its code, we
+can still detect those traces to Emotet’s code that have not been modified.&lt;/p&gt;
+&lt;p&gt;This can be observed when we investigate a recent sample of Emotet from March
+2020. Looking at the packer’s code, we can see that it is different yet again,
+and has no relations to any code we have seen previously:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig6.png" title="Packer (March 2020) – C6684aa4af41685ffc584c1b1bb78855c894b3dae7f6fae4fb572bc02525102f" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Packer (March 2020) – C6684aa4af41685ffc584c1b1bb78855c894b3dae7f6fae4fb572bc02525102f&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;However, when we look at the memory module payload itself, we can see that some
+of the code is new and has been modified from previous versions. Most
+importantly, a substantial part of the code has been reused from previous
+Emotet variants that we have seen before:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig7.png" title="Payload (March 2020) – C6684aa4af41685ffc584c1b1bb78855c894b3dae7f6fae4fb572bc02525102f" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Payload (March 2020) – C6684aa4af41685ffc584c1b1bb78855c894b3dae7f6fae4fb572bc02525102f&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;When less is more&lt;span class="hx:absolute hx:-mt-20" id="when-less-is-more"&gt;&lt;/span&gt;
+&lt;a href="#when-less-is-more" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;While using a malformed PE Header is a relatively simple trick, using no PE
+header at all is a more sophisticated and complicated affair. It takes more
+than just removing a few unused magic constants from the header in order to
+conceal it. This method requires loading and executing the payload just like
+shellcode.&lt;/p&gt;
+&lt;p&gt;When malware authors write and compile the malware payload itself, it is
+usually compiled and built into the form of standard PE files, not position
+independent shellcode. Directly converting a sophisticated malware’s codebase
+such as Dridex or TrickBot to run like shellcode can be complicated.&lt;/p&gt;
+&lt;p&gt;Most malware authors choose a simpler option, using a packer that unpacks and
+loads the payload module without using its PE Header at load time. These
+packers typically store the relevant information from the PE header, such as
+API import and relocations data, in a custom structure during packing time. The
+packer then uses that structure during the unpacking process in order to
+properly load the malware code.&lt;/p&gt;
+&lt;h2&gt;Same Dridex, new tricks&lt;span class="hx:absolute hx:-mt-20" id="same-dridex-new-tricks"&gt;&lt;/span&gt;
+&lt;a href="#same-dridex-new-tricks" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;An example of a popular malware that has recently adopted such a packer is the
+Dridex banking trojan. Let’s compare two recent Dridex samples from February
+2020:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;9b6ffb05ec826b3fbff7db04ebd187e2f956a5730af1d36e10a9f56ee1bb767a&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;45e0408d3ae2647cb9be835a5277eb7de41c83d8e473d22d5b3772c2f65305fb&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Similar to Emotet, these packed files are very different from one another at
+the code level, showing no resemblance:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig8.png" title="Packer – 9b6ffb05ec826b3fbff7db04ebd187e2f956a5730af1d36e10a9f56ee1bb767a" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Packer – 9b6ffb05ec826b3fbff7db04ebd187e2f956a5730af1d36e10a9f56ee1bb767a&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig9.png" title="Packer – 45e0408d3ae2647cb9be835a5277eb7de41c83d8e473d22d5b3772c2f65305fb" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Packer – 45e0408d3ae2647cb9be835a5277eb7de41c83d8e473d22d5b3772c2f65305fb&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;However, when we look at the payloads themselves, we can see again that they
+are actually very similar:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig10.png" title="Payload – 9b6ffb05ec826b3fbff7db04ebd187e2f956a5730af1d36e10a9f56ee1bb767a" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Payload – 9b6ffb05ec826b3fbff7db04ebd187e2f956a5730af1d36e10a9f56ee1bb767a&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig11.png" title="Payload – 45e0408d3ae2647cb9be835a5277eb7de41c83d8e473d22d5b3772c2f65305fb" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Payload – 45e0408d3ae2647cb9be835a5277eb7de41c83d8e473d22d5b3772c2f65305fb&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;There is one notable exception here as well, but in this case it is much more
+substantial. In the second payload we can see the &amp;ldquo;&lt;strong&gt;fileless_code&lt;/strong&gt;&amp;rdquo; tag,
+which indicates this module has no PE header. Downloading and examining this
+module will make it known that it is indeed a binary file with no structure.&lt;/p&gt;
+&lt;p&gt;Intezer Analyze detects these modules during dynamic analysis and analyzes
+their code even though no PE Header is present. It will also detect any other
+shellcode pieces that are used by the malware.&lt;/p&gt;
+&lt;h2&gt;Look ma! No heads!&lt;span class="hx:absolute hx:-mt-20" id="look-ma-no-heads"&gt;&lt;/span&gt;
+&lt;a href="#look-ma-no-heads" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;To demonstrate how prevalent this trend is, let’s look at the analyses of
+recent samples of the Ursnif and TrickBot malware. When looking at the dynamic
+analysis modules, we see several different malicious modules that are detected
+and analyzed:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig12.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;If we review them more closely, we will see that all of them — minus copies of
+the original packer file — have the &amp;ldquo;fileless_code&amp;rdquo; tag, indicating that they
+are all shellcode-style modules with no PE header:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig13.png" title="TrickBot – 26d61225f07e39d9e35880631c5043626eb8e3846a526a44015d3a5d03642d55" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;TrickBot – 26d61225f07e39d9e35880631c5043626eb8e3846a526a44015d3a5d03642d55&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/images/fig14.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The use of pure shellcode and shellcode-style components in modern malware
+seems to be a growing trend, one that is being adopted by some of the most
+successful malware developers. At the same time, when we identify and analyze
+these components using code reuse analysis, we can see that they are mostly
+just a different version of the same thing.&lt;/p&gt;</description></item><item><title>New Iranian Campaign Tailored to US Companies Utilizes an Updated Toolset</title><link>https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/</link><pubDate>Thu, 30 Jan 2020 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/</guid><description>
+&lt;h2&gt;Introduction&lt;span class="hx:absolute hx:-mt-20" id="introduction"&gt;&lt;/span&gt;
+&lt;a href="#introduction" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Our researchers Paul Litvak and Michael Kajilolti have discovered a new
+campaign conducted by APT34 employing an updated toolset. Based on uncovered
+phishing documents, we believe this Iranian actor is targeting Westat
+employees, or
+&lt;a href="https://www.westat.com/about-us/clients"target="_blank" rel="noopener"&gt;United States organizations&lt;/a&gt; hiring
+Westat services.&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://en.wikipedia.org/wiki/Westat"target="_blank" rel="noopener"&gt;Westat&lt;/a&gt; is a United States-based company
+that &amp;ldquo;provides research services to agencies of the U.S. Government, as well as
+businesses, foundations, and state and local governments&amp;rdquo;. One example of the
+services Westat offers is a
+&lt;a href="https://www.westat.com/project/surveying-federal-workers-ensure-engaged-workforce"target="_blank" rel="noopener"&gt;survey&lt;/a&gt;
+for federal workers, which leads us to believe this attack may target Westat
+customers.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Official Westat response:&lt;/strong&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Westat understands that in their effort to identify threats and malware,
+Intezer has identified a malicious file that uses the Westat name and logo.
+This file was not created by, hosted by, or sent from Westat, and is likely
+the result of a bad actor stealing the Westat brand name and logo. Our
+cybersecurity team is working with Intezer and others to fully understand the
+nature of this report. We will continue to monitor the situation and respond
+accordingly.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2&gt;APT34 Background&lt;span class="hx:absolute hx:-mt-20" id="apt34-background"&gt;&lt;/span&gt;
+&lt;a href="#apt34-background" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;a href="https://attack.mitre.org/groups/G0049/"target="_blank" rel="noopener"&gt;APT34&lt;/a&gt; (also known as OilRig or Helix
+Kitten) is a cluster of Iranian government-backed cyber espionage activities
+that has been active since 2014. The group is known to target various
+international organizations, mainly in the Middle East. Among their targeted
+industries are government agencies, financial services, energy and utilities,
+&lt;a href="https://intezer.com/blog/incident-response/cyber-threats-telecom-industry/?utm_campaign=research-blog&amp;amp;utm_content=new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;telecommunications&lt;/a&gt;,
+and oil and gas.&lt;/p&gt;
+&lt;p&gt;More light was shed on this group in April 2019 as
+&lt;a href="https://www.zdnet.com/article/source-code-of-iranian-cyber-espionage-tools-leaked-on-telegram/"target="_blank" rel="noopener"&gt;leaks&lt;/a&gt;
+emerged from a mysterious individual with the pseudonym &amp;ldquo;Lab Dookhtegan&amp;rdquo;. This
+individual exposed data belonging to victims of this group, together with
+source code of hacking tools and data about previous APT34 operations;
+including IP addresses and domains where the group hosted web shells related to
+past operations.&lt;/p&gt;
+&lt;p&gt;Most recently,
+&lt;a href="https://www.fireeye.com/blog/threat-research/2019/07/hard-pass-declining-apt34-invite-to-join-their-professional-network.html"target="_blank" rel="noopener"&gt;FireEye&lt;/a&gt;
+exposed a spear-phishing operation conducted by APT34, which enabled us to
+connect this operation to this Iranian actor due to similarities in the
+techniques and tools employed in both campaigns.&lt;/p&gt;
+&lt;h2&gt;Initial Vector&lt;span class="hx:absolute hx:-mt-20" id="initial-vector"&gt;&lt;/span&gt;
+&lt;a href="#initial-vector" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;In late January 2020, we discovered a file named &lt;code&gt;survey.xls&lt;/code&gt; that was designed
+to look like an employee satisfaction survey tailored to either Westat
+employees or Westat customers.&lt;/p&gt;
+&lt;p&gt;At first the spreadsheet appeared to be blank. Only once the victim enables
+macros, the survey is displayed to the user and the malicious VBA code begins
+to execute.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig1.png" title="survey.xls" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;survey.xls&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The embedded VBA code unpacks a zip file into a temporary folder, extracts a
+&lt;code&gt;Client update.exe&lt;/code&gt; executable file and installs it to
+&lt;code&gt;C:Users&amp;lt;User&amp;gt;valsClient update.exe&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;Client update.exe&lt;/code&gt; is actually a highly modified version of the TONEDEAF
+malware, which we named TONEDEAF 2.0. Finally, the &lt;code&gt;crtt&lt;/code&gt; function creates a
+scheduled task &lt;code&gt;CheckUpdate&lt;/code&gt; that runs the unpacked executable five minutes
+after being infected by it, as well as on future log-ons.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig3.png" title="Survey.xls VBA Code" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Survey.xls VBA Code&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Both the extracted VBA code and the functionality of the code look similar to
+the one analyzed in the FireEye report:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig4.png" title="APT34 VBA Code from the FireEye Report" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;APT34 VBA Code from the FireEye Report&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;In addition, we found a similar document labelled as
+&lt;code&gt;Employee satisfaction survey.xls&lt;/code&gt; containing the same survey as the previous
+document.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig5.png" title="Employee Satisfaction survey.xls" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Employee Satisfaction survey.xls&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;However, it&amp;rsquo;s important to highlight that the code page field of this document
+is Arabic as can be seen when examining its file metadata, denoting the
+preferred language installed on the document author&amp;rsquo;s version of Microsoft
+Excel:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig6.png" title="Employee Satisfaction survey.xls Metadata" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Employee Satisfaction survey.xls Metadata&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;TONEDEAF 2.0&lt;span class="hx:absolute hx:-mt-20" id="tonedeaf-20"&gt;&lt;/span&gt;
+&lt;a href="#tonedeaf-20" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;At first glance, &lt;code&gt;Client update.exe&lt;/code&gt; seems like a completely new backdoor
+malware. However, further examination reveals it&amp;rsquo;s most likely a highly
+modified version of the previously seen TONEDEAF backdoor. TONEDEAF is a
+backdoor that communicates with its Command and Control server via HTTP in
+order to receive and execute commands. It was mentioned in FireEye&amp;rsquo;s recent
+report about an ongoing APT34 operation, as one of the group&amp;rsquo;s custom tools. We
+have named the new variant TONEDEAF 2.0.&lt;/p&gt;
+&lt;p&gt;TONEDEAF 2.0 is an advanced version of TONEDEAF, serving the same purpose as
+the original, but with a revamped C2 communication protocol and a substantially
+modified code base. In contrast to the original TONEDEAF, TONEDEAF 2.0 contains
+solely arbitrary shell execution capabilities, and doesn&amp;rsquo;t support any
+predefined commands. It&amp;rsquo;s also more stealthy and contains new tricks such as
+dynamic importing, string decoding, and a victim deception method.&lt;/p&gt;
+&lt;h3&gt;New Tricks&lt;span class="hx:absolute hx:-mt-20" id="new-tricks"&gt;&lt;/span&gt;
+&lt;a href="#new-tricks" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Upon execution the backdoor checks whether it was executed with &lt;code&gt;...&lt;/code&gt; as an
+argument, which is the way it&amp;rsquo;s configured to execute by the scheduled task, as
+part of the proper infection chain.&lt;/p&gt;
+&lt;p&gt;In the case it&amp;rsquo;s executed without the correct argument, such as by launching it
+via a double click, it will display a blank GUI Window to the user. This is
+most likely intended to serve as a deception method, to make the malware appear
+like a legitimate (alibiet broken) application titled &amp;ldquo;Bee&amp;rdquo;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig7.png" title="GUI Window Used for Deception" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;GUI Window Used for Deception&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;TONEDEAF 2.0 also attempts to be more stealthy than its predecessor by hiding
+many of the interesting API imports it uses. The names of these APIs, and the
+DLLs that contain them, are stored as encoded strings and are decoded and
+resolved on demand during runtime.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig8.png" title="Decoding and Resolving API Functions" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Decoding and Resolving API Functions&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;C2 Communication&lt;span class="hx:absolute hx:-mt-20" id="c2-communication"&gt;&lt;/span&gt;
+&lt;a href="#c2-communication" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The backdoor uses HTTP for C2 communication, with a custom encoding and
+handshake mechanisms. Messages sent by the backdoor always contain the HTTP
+query parameter &lt;code&gt;?ser=&amp;lt;6 digits&amp;gt;&lt;/code&gt; as an identifier. The first three digits are
+the &lt;code&gt;&amp;lt;server_id&amp;gt;&lt;/code&gt; and the last three are the &lt;code&gt;&amp;lt;client_id&amp;gt;&lt;/code&gt;. The backdoor will
+use one of the following two messages:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;code&gt;GET /dow?ser=&amp;lt;server_id&amp;gt;&amp;lt;client_id&amp;gt;&lt;/code&gt; - request message, used to obtain
+commands to execute from the server.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;POST /upl?ser==&amp;lt;server_id&amp;gt;&amp;lt;client_id&amp;gt;&lt;/code&gt; - reply to command message, used to
+send the executed command&amp;rsquo;s output to the server.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Before performing the first request, the malware will generate the
+&lt;code&gt;&amp;lt;client_id&amp;gt;&lt;/code&gt; derived from the environment variables &lt;code&gt;%HOMEPATH%&lt;/code&gt; and
+&lt;code&gt;%COMPUTERNAME%&lt;/code&gt; using a custom formula.&lt;/p&gt;
+&lt;p&gt;It will then send an initial GET message to the C2 using that ID.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig9.png" title="C2 Request" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;C2 Request&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;One odd element about the communication is the usage of a Windows Phone
+&lt;code&gt;User-Agent&lt;/code&gt; value in the HTTP message.&lt;/p&gt;
+&lt;p&gt;During our analysis the C2 was alive but continuously replied with a 403
+Forbidden HTTP error code to our requests. It&amp;rsquo;s possible that the C2 is
+filtering the targets since this backdoor is part of a targeted operation and
+our &lt;code&gt;client_id&lt;/code&gt; parameter does not match that of one of the intended victims.&lt;/p&gt;
+&lt;p&gt;Should the C2 accept the ID, it will reply with an encoded message that
+contains the &lt;code&gt;&amp;lt;server_id&amp;gt;&lt;/code&gt; and the command the backdoor needs to execute. The
+malware extracts the command by looking for an HTTP div element in the response
+with a special class name.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig10.png" title="Parsing of C2 Response" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Parsing of C2 Response&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The malware will then execute the command by prepending it with &lt;code&gt;cmd U c&lt;/code&gt; and
+will send the output of the command back to the C2 using the &lt;em&gt;POST reply
+message (2)&lt;/em&gt;.&lt;/p&gt;
+&lt;p&gt;When entering the C2 via a browser, the site tries to imitate
+&lt;a href="https://docs.microsoft.com/en-us/"target="_blank" rel="noopener"&gt;https://docs.microsoft.com/en-us/&lt;/a&gt;,
+although it fails to display it properly due to a misconfiguration with the
+CSS, as can be seen in the console:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig11.png" title="manygoodnews[.]com C2 webpage" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;manygoodnews[.]com C2 webpage&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;We have also observed that an SSL certificate has been recently generated that
+matches the domain of the C2.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig12.png" title="SSL Certificate for the C2 Domain that was Issued One Month Ago" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;SSL Certificate for the C2 Domain that was Issued One Month Ago&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;&lt;a href="https://community.riskiq.com/search/certificate/sha1/86bfaced2e6568f9820b18a5600bfffada64c254"target="_blank" rel="noopener"&gt;SSL Certificate&lt;/a&gt;
+for the C2 Domain that was Issued One Month Ago&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;These findings might indicate that the attackers are in the process of
+transitioning into HTTPS for C2 communication, in an attempt to improve their
+OPSEC capabilities and avoid detection.&lt;/p&gt;
+&lt;h3&gt;Traces from the Original TONEDEAF&lt;span class="hx:absolute hx:-mt-20" id="traces-from-the-original-tonedeaf"&gt;&lt;/span&gt;
+&lt;a href="#traces-from-the-original-tonedeaf" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;With all of the changes and new additions, there are still enough similarities
+that link TONEDEAF 2.0 to the original. While the code is mostly modified, the
+general flow and functionality are similar. The C2 communication is different
+but still has similarities to its predecessor, such as the usage of three digit
+identifiers for both the victim and the server. However, most notably there are
+several places in the code where the similarity is most clear. One such place
+is a function that exists in both variants, which oddly enough creates a
+notification icon in the Windows status bar. The only notable changes are the
+usage of dynamic API resolution and the shortening of the notification message
+from &lt;code&gt;Updating&lt;/code&gt; to &lt;code&gt;up&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig13.png" title="Specific Function Comparison" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Specific Function Comparison&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Another instance is the code that sets the working directory of the program. It
+appears in different stages for each variant, but is identical:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig14.png" title="Similar Code Snippets" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Similar Code Snippets&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;VALUEVAULT 2.0&lt;span class="hx:absolute hx:-mt-20" id="valuevault-20"&gt;&lt;/span&gt;
+&lt;a href="#valuevault-20" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We were unable to download further modules, however, we believe this operation
+also includes the usage of a VALUEVAULT implant. VALUEVAULT is a browser
+credential theft tool built in Golang, discovered by FireEye in the
+aforementioned APT34 operation analysis.&lt;/p&gt;
+&lt;p&gt;We found the &lt;code&gt;survey.xls&lt;/code&gt; file uploaded to VirusTotal with a VALUEVAULT
+instance and a TONEDEAF 2.0 instance, uploaded from Lebanon by the same user,
+only a few minutes apart. This may indicate that these malware were delivered
+together as part of the same attack.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig15.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;This VALUEVAULT takes a more minimalistic approach than its predecessor. Many
+functionalities and strings were stripped from the new binary in order to lower
+its noise. Only Chrome password dumping is now supported, although
+interestingly the use of the file &lt;code&gt;fsociety.dat&lt;/code&gt; as a password data store under
+the &lt;code&gt;AppDataRoaming&lt;/code&gt; directory stayed the same.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig16.png" title="VALUEVAULT 2.0 Compilation Paths" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;VALUEVAULT 2.0 Compilation Paths&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/images/fig17.png" title="VALUEVAULT 1.0 Compilation Paths" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;VALUEVAULT 1.0 Compilation Paths&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Furthermore, VALUEVAULT 2.0 is a 64-bit binary as opposed to VALUEVAULT 1.0
+which is a 32-bit binary. These relatively minor changes were enough to create
+a fully undetected implant.&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The last APT34 operation was exposed only a few months ago by FireEye, and
+judging by our current findings we can confidently state that the group has
+since evolved its operations. The technical analysis of the new malware
+variants reveals this Iranian government-backed group has invested substantial
+efforts into upgrading its toolset in an attempt to evade future detection.&lt;/p&gt;
+&lt;p&gt;The binary code from these new malware samples are now indexed in our Genetic
+&lt;a href="https://intezer.com/intezer-analyze/?utm_campaign=research-blog&amp;amp;utm_content=new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;Malware Analysis platform&lt;/a&gt;, Intezer
+Analyze. We encourage you to use our
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/analyze"target="_blank" rel="noopener"&gt;free community edition&lt;/a&gt; to detect and
+classify threats that share code with APT34 malware.&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;manygoodnews[.]com
+c10cd1c78c180ba657e3921ee9421b9abd5b965c4cdfaa94a58e383b45bb72ca
+4c323bc11982b95266732c01645c39618550e68f25c34f6d3d79288eae7d4378
+a897164e3547f0ce3aaa476b0364a200769e8c07ce825bcfdc43939dd1314bb1
+20b3d046ed617b7336156a64a0550d416afdd80a2c32ce332be6bbfd4829832c
+d61eecd7492dfa461344076a93fc2668dc28943724190faf3d9390f8403b6411&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>PureLocker: New Ransomware-as-a-Service Being Used in Targeted Attacks Against Servers</title><link>https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/</link><pubDate>Tue, 12 Nov 2019 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/</guid><description>
+&lt;p&gt;&lt;em&gt;Analysis by Intezer and IBM X-Force points its origins to a
+Malware-as-a-Service (MaaS) provider utilized by the Cobalt Gang and FIN6
+attack groups&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;This is a mutual research between Intezer and IBM&amp;rsquo;s X-Force IRIS team&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;We have found a new and undetected ransomware threat that is being used for
+targeted attacks against production servers of enterprises. Using code reuse
+analysis, we discovered this threat is closely related to the &amp;ldquo;more_eggs&amp;rdquo;
+backdoor malware, which is sold on the dark web by a veteran
+&lt;a href="https://medium.com/@quoscient/golden-chickens-uncovering-a-malware-as-a-service-maas-provider-and-two-new-threat-actors-using-61cf0cb87648"target="_blank" rel="noopener"&gt;MaaS provider&lt;/a&gt;
+and has been used by the Cobalt Gang, FIN6, and other threat groups.&lt;/p&gt;
+&lt;p&gt;While the samples we analyzed are for the Windows platform, we have noticed
+that the group operating this ransomware is also employing a Linux variant in
+order to attack the Linux infrastructure of its targets.&lt;/p&gt;
+&lt;p&gt;We have named this ransomware PureLocker because it&amp;rsquo;s written in the PureBasic
+programming language. As part of our analysis, we have identified the evasion
+methods and design features that have allowed this ransomware to remain under
+the radar for several months. Below we present our findings through a technical
+analysis of the malware samples.&lt;/p&gt;
+&lt;h2&gt;Initial Analysis&lt;span class="hx:absolute hx:-mt-20" id="initial-analysis"&gt;&lt;/span&gt;
+&lt;a href="#initial-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The Windows sample we analyzed is a 32-bit DLL, masquerading as a C++
+cryptography library called &lt;a href="https://www.cryptopp.com/"target="_blank" rel="noopener"&gt;Crypto++&lt;/a&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;In viewing the exports section we quickly noticed that something was unusual,
+as the library supposedly contains functions related to music playback.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;When looking at anti-virus vendor scan results in VirusTotal, we observed that
+the file has been essentially undetected for more than three weeks now, which
+is quite rare for a malicious file:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Additionally, when we executed this file in several sandbox environments it
+didn&amp;rsquo;t exhibit any malicious or suspicious behaviors.&lt;/p&gt;
+&lt;p&gt;However, after genetically analyzing the file in Intezer Analyze we made three
+key observations:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig4.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;There is no Crypto++ code connection here, meaning the sample is not a
+Crypto++ library.&lt;/li&gt;
+&lt;li&gt;The file contains reused code from several malware families, mainly from
+Cobalt Gang binaries. This means the file is malicious and may have
+relations to Cobalt Gang.&lt;/li&gt;
+&lt;li&gt;The majority of the relevant code in this file is unique, indicating that
+it&amp;rsquo;s likely a new or highly modified malware. A Closer Look&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;A closer look reveals this file is a ransomware written in the
+&lt;a href="https://www.purebasic.com/"target="_blank" rel="noopener"&gt;PureBasic programming language&lt;/a&gt;, a rather uncommon
+programming language. This unusual choice poses advantages for the attacker. AV
+vendors have trouble generating reliable detection signatures for PureBasic
+binaries. In addition, PureBasic code is portable between Windows, Linux, and
+OS-X, making targeting different platforms easier.&lt;/p&gt;
+&lt;p&gt;The malware is designed to be executed as a COM server DLL by regsrv32.exe,
+which will invoke the DllRegisterServer export, where the malware&amp;rsquo;s code
+resides. All of the other, music related, exports have no functionality and are
+included in the ransomware for deception only.&lt;/p&gt;
+&lt;p&gt;The malware&amp;rsquo;s strings are encoded and stored as Unicode hex strings. Each
+string is decoded on demand by calling a string decoding function.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig5.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The malware&amp;rsquo;s code begins by checking if it was executed as intended by the
+attackers, and that it&amp;rsquo;s not being analyzed or debugged. If any of these checks
+fail, the malware will exit immediately, without deleting itself, likely as an
+anti-analysis method not to raise suspicion. The main function flow graph is
+presented below:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig6.png" title="Overview of main payload function" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Overview of main payload function&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;In case the malware&amp;rsquo;s payload is executed, the malware will delete itself
+immediately afterwards.&lt;/p&gt;
+&lt;h2&gt;Part of a Targeted Attack Chain&lt;span class="hx:absolute hx:-mt-20" id="part-of-a-targeted-attack-chain"&gt;&lt;/span&gt;
+&lt;a href="#part-of-a-targeted-attack-chain" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;There are several hints suggesting that this component is part of a targeted
+and multi-stage attack. The malware begins by checking whether it was executed
+with the &lt;code&gt;/s /i&lt;/code&gt; arguments, which instructs regsrv32.exe to install the DLL
+component without raising any dialogues (silent):&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig7.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;Later on the malware verifies that it&amp;rsquo;s indeed executed by &lt;code&gt;regsrv32.exe&lt;/code&gt;, and
+that its file extension is either &lt;code&gt;.dll&lt;/code&gt; or &lt;code&gt;.ocx&lt;/code&gt;. It also verifies that the
+current year on the machine is 2019, and that it has administrator rights. As
+mentioned, if any of these checks fail, the malware will exit without
+performing any malicious activity, likely in an attempt to conceal its
+functionality.&lt;/p&gt;
+&lt;p&gt;This type of behavior is not common in ransomware, which typically prefer to
+infect as many victims as possible in the hopes of gaining as much profit as
+possible. Additionally, being a DLL file designed to be executed in a very
+specific manner reveals this ransomware is a later-stage component of a
+multi-stage attack.&lt;/p&gt;
+&lt;h2&gt;Evasion and Anti-Analysis Techniques&lt;span class="hx:absolute hx:-mt-20" id="evasion-and-anti-analysis-techniques"&gt;&lt;/span&gt;
+&lt;a href="#evasion-and-anti-analysis-techniques" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Uncharacteristically for a ransomware, the malware uses an anti-hooking
+technique by manually loading another copy of &amp;ldquo;ntdll.dll&amp;rdquo; and resolving API
+addresses manually from there. This is an attempt by the malware to evade
+user-mode hooking of ntdll functions. While it&amp;rsquo;s a known trick, it&amp;rsquo;s rarely
+used in ransomware.&lt;/p&gt;
+&lt;p&gt;The imports themselves are stored as 32bit hash values, and the ransomware uses
+the familiar resolve-by-hash method to obtain the function addresses.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig8.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;It&amp;rsquo;s also worth noting that the
+&lt;a href="../../../2019/11/acbackdoor-analysis-of-a-new-multiplatform-backdoor/"&gt;malware uses low level Windows&lt;/a&gt;
+API functions in ntdll.dll for most of its functionality—with some exceptions
+from kernel32.dll and advapi32.dll—notably for file manipulation. The malware
+also does not use the Windows Crypto API functions, instead relying on the
+compiled-in purebasic crypto library for its encryption needs, with the
+exception of utilizing
+&lt;a href="https://docs.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-rtlgenrandom"target="_blank" rel="noopener"&gt;SystemFunction036 from advapi32.dll&lt;/a&gt;
+(RtlGenRandom) for pseudo-random number generation.&lt;/p&gt;
+&lt;h2&gt;Encryption and Ransom Note&lt;span class="hx:absolute hx:-mt-20" id="encryption-and-ransom-note"&gt;&lt;/span&gt;
+&lt;a href="#encryption-and-ransom-note" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;In the event that all anti-analysis and integrity tests performed by the
+malware are satisfied, it proceeds to encrypt the files on the victim&amp;rsquo;s machine
+with the standard AES+RSA combination, using a hard-coded RSA key. The
+ransomware adds the &lt;code&gt;.CR1&lt;/code&gt; extension for each encrypted file. It encrypts
+mostly data files, skipping encryption for executable files according to the
+particular file&amp;rsquo;s extension. The ransomware then secure-deletes the original
+files in order to prevent recovery. Once the malware has completed the
+encryption it leaves a ransom note file on the user&amp;rsquo;s desktop named
+&lt;code&gt;YOUR_FILES.txt&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig9.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;It&amp;rsquo;s worth noting that the ransom note does not ask for the payment type or for
+the monetary amount inside of the note itself, instead instructing the victim
+to contact the attacker via email. The attackers use the anonymous and
+encrypted &lt;a href="https://protonmail.com/"target="_blank" rel="noopener"&gt;Proton email service&lt;/a&gt;. Each sample we
+analyzed contained a different email address, which might be how the attackers
+can link between different victims and their respective decryption keys (each
+email corresponds to a specific RSA key pair). This is further evidence that
+this threat is different from typical forms of ransomware.&lt;/p&gt;
+&lt;p&gt;Another element to note is the &lt;code&gt;CR1&lt;/code&gt; string, which appears in the attacker
+email addresses, the encrypted file extension, and ransom note. Since this is a
+RaaS, we believe this string is most likely the identifier of the group that is
+operating these specific samples.&lt;/p&gt;
+&lt;h2&gt;Code Connections and Origin&lt;span class="hx:absolute hx:-mt-20" id="code-connections-and-origin"&gt;&lt;/span&gt;
+&lt;a href="#code-connections-and-origin" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;A deeper examination of the genetic analysis results reveals that the code
+reuse connections to Cobalt Gang are related to a specific component used by
+the group in its attack chain,
+&lt;a href="http://blog.morphisec.com/cobalt-gang-2.0"target="_blank" rel="noopener"&gt;described here by Morphisec&lt;/a&gt; as the
+Stage 3 Dropper DLL. More specifically, this component is the loader part of
+the &amp;ldquo;more_eggs&amp;rdquo; JScript backdoor, also known as &amp;ldquo;SpicyOmelette&amp;rdquo;.&lt;/p&gt;
+&lt;p&gt;Last year,
+&lt;a href="https://medium.com/@quoscient/golden-chickens-uncovering-a-malware-as-a-service-maas-provider-and-two-new-threat-actors-using-61cf0cb87648"target="_blank" rel="noopener"&gt;QuoScient uncovered&lt;/a&gt;
+that Cobalt Gang had been buying its malware kits from a malware-as-a-service
+(MaaS) provider on underground cybercrime forums. QuoScient also observed two
+additional threat groups using the same MaaS kits in their operations,
+including the &amp;ldquo;more_eggs&amp;rdquo; backdoor.&lt;/p&gt;
+&lt;p&gt;Most recently, IBM X-Force has
+&lt;a href="https://securityintelligence.com/posts/more_eggs-anyone-threat-actor-itg08-strikes-again/"target="_blank" rel="noopener"&gt;uncovered several campaigns by FIN6&lt;/a&gt;
+(also known as ITG08) where they observed heavy usage of the &amp;ldquo;more_eggs&amp;rdquo;
+malware kit.&lt;/p&gt;
+&lt;p&gt;A comparison between the PureLocker ransomware samples and recent more_eggs
+loader samples reveals it&amp;rsquo;s extremely likely that they were created by the same
+author. The lines of similarity are evident:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;COM Server DLL components written in PureBasic&lt;/li&gt;
+&lt;li&gt;Nearly identical pre-payload stage in both functionality and code, with
+identical evasion and anti-analysis methods&lt;/li&gt;
+&lt;li&gt;Identical string encoding and decoding methods&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2019/11/purelocker-ransomware-being-used-in-targeted-attacks-against-servers/images/fig10.png" title="COM Server DLL components written in PureBasic" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;COM Server DLL components written in PureBasic&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;These findings strongly suggest that the MaaS provider of &amp;ldquo;more_eggs&amp;rdquo; has added
+a new malware kit to its offerings, by modifying the &amp;ldquo;more_eggs&amp;rdquo; loader&amp;rsquo;s
+payload from a JScript backdoor to a ransomware.&lt;/p&gt;
+&lt;p&gt;While we have a good sense regarding the malware&amp;rsquo;s origin, it&amp;rsquo;s unclear at this
+time whether the &amp;ldquo;CR1&amp;rdquo; group that&amp;rsquo;s using this ransomware for targeted attacks
+is a previous customer of the MaaS provider, such as Cobalt Gang and FIN6, or a
+new one.&lt;/p&gt;
+&lt;h2&gt;Conclusion&lt;span class="hx:absolute hx:-mt-20" id="conclusion"&gt;&lt;/span&gt;
+&lt;a href="#conclusion" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;PureLocker is a rather unorthodox ransomware. Instead of trying to infect as
+many victims as possible, it was designed to conceal its intentions and
+functionalities unless executed in the intended manner. This approach has
+worked well for the attackers who have managed to successfully use it for
+targeted attacks, while remaining undetected for several months.&lt;/p&gt;
+&lt;p&gt;It&amp;rsquo;s interesting to note that the code of the evasion and anti-analysis
+functionalities described in this blog is directly copied from the &amp;ldquo;more_eggs&amp;rdquo;
+backdoor loader. Some of these duplicated features have allowed the ransomware
+to stay undetected by evading automated analysis systems. This provides an
+example of the importance of code reuse analysis for malware detection and
+classification. It twists the usage of any previously used code, even code for
+effective evasion and anti-analysis, into a reliable indicator for detection.&lt;/p&gt;
+&lt;p&gt;The PureLocker ransomware is now indexed in Intezer&amp;rsquo;s code genome database and
+the genetic analysis of its samples
+&lt;a href="https://analyze.intezer.com/?utm_campaign=research-blog&amp;amp;utm_content=purelocker-ransomware-being-used-in-targeted-attacks-against-servers&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com#/files/c592c52381d43a6604b3fc657c5dc6bee61aa288bfa37e8fc54140841267338d"target="_blank" rel="noopener"&gt;can be viewed in Intezer Analyze&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Intezer would like to thank IBM&amp;rsquo;s X-Force IRIS team for its collaboration on
+this mutual research. For more information, check out
+&lt;a href="https://exchange.xforce.ibmcloud.com/collection/New-Ransomware-Available-for-Targeted-Attacks-99c7156cff70e1d8e1687ab7dadc8c0e"target="_blank" rel="noopener"&gt;IBM&amp;rsquo;s X-Force exchange collection related to this threat&lt;/a&gt;&lt;/em&gt;.&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;1fd15c358e2df47f5dde9ca2102c30d5e26d202642169d3b2491b89c9acc0788
+c592c52381d43a6604b3fc657c5dc6bee61aa288bfa37e8fc54140841267338d&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item></channel></rss>

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/01/save-incident-response-time-intezer-analyze/
 - Published: 2022-01-31
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: ir
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

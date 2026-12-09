@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2020/09/attackers-abusing-legitimate-cloud-monitoring-tools-to-conduct-cyber-attacks/
 - Published: 2020-09-08
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: cloud_security
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/06/klingon-rat-holding-on-for-dear-life/
 - Published: 2021-06-17
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: rat, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/07/lightning-framework-new-linux-threat/
 - Published: 2022-07-21
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: framework, linux, backdoor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

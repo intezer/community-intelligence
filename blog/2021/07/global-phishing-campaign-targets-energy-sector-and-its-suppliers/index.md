@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/07/global-phishing-campaign-targets-energy-sector-and-its-suppliers/
 - Published: 2021-07-07
-- Authors: Nicole Fishbein, Ryan Robinson
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/), [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: phishing
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

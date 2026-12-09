@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2024/09/cryptbot-yet-another-silly-stealer-yass/
 - Published: 2024-09-10
-- Authors: Ryan Robinson, Joakim Kennedy
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/), [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: windows, stealer
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

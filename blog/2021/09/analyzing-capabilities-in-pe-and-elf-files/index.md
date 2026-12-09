@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/09/analyzing-capabilities-in-pe-and-elf-files/
 - Published: 2021-09-15
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: tool
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

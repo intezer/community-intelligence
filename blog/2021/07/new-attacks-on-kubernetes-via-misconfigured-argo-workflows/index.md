@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/07/new-attacks-on-kubernetes-via-misconfigured-argo-workflows/
 - Published: 2021-07-20
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: cloud_security, vulnerability
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

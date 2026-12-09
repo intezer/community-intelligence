@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/
 - Published: 2022-05-12
-- Authors: Ari Eitan
+- Authors: [Ari Eitan](https://research.intezer.com/authors/ari/)
 - Tags: tool
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

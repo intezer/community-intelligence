@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2017/10/evidence-aurora-operation-still-active-part-2-more-ties-uncovered-between-ccleaner-hack-chinese-hackers/
 - Published: 2017-10-02
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: supply_chain_attack, apt, apt_china, backdoor, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

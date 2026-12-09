@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2023/05/how-hackers-use-binary-padding-to-outsmart-sandboxes/
 - Published: 2023-05-18
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2020/05/the-evolution-of-apt15s-codebase-2020/
 - Published: 2020-05-21
-- Authors: Paul Litvak
+- Authors: [Paul Litvak](https://research.intezer.com/authors/paul/)
 - Tags: apt, apt_china
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

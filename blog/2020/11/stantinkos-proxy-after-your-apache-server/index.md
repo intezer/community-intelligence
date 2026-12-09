@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2020/11/stantinkos-proxy-after-your-apache-server/
 - Published: 2020-11-24
-- Authors: Avigayil Mechtinger
+- Authors: [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/)
 - Tags: botnet, proxy, linux, threat_actor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

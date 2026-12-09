@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2017/12/blockbusted-lazarus-blockbuster-north-korea/
 - Published: 2017-12-12
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: apt, apt_dprk, dprk
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

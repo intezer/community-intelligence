@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2018/11/muhstik-botnet-reloaded-new-variants-targeting-phpmyadmin-servers/
 - Published: 2018-11-12
-- Authors: Ignacio Sanmillan
+- Authors: [Ignacio Sanmillan](https://research.intezer.com/authors/nacio/)
 - Tags: linux, botnet
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2026/11/when-everything-becomes-open-source/
 - Published: 2026-11-10
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: ai, llm, macos, windows, backdoor, apt_russia
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

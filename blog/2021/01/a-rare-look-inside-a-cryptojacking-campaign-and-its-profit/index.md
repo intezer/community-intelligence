@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/01/a-rare-look-inside-a-cryptojacking-campaign-and-its-profit/
 - Published: 2021-01-13
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: cryptojacking
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

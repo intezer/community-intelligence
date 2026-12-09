@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/08/cobalt-strike-detect-this-persistent-threat/
 - Published: 2021-08-18
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: framework, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

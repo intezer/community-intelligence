@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2024/11/babble-babble-babble-babble-babble-babble-babbleloader/
 - Published: 2024-11-17
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: loader
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

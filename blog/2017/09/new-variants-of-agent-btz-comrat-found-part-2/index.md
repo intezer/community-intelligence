@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2017/09/new-variants-of-agent-btz-comrat-found-part-2/
 - Published: 2017-09-13
-- Authors: Omri Ben Bassat
+- Authors: [Omri Ben Bassat](https://research.intezer.com/authors/omri/)
 - Tags: rat, apt, apt_russia, backdoor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

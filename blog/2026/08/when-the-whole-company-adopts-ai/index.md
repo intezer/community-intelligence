@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2026/08/when-the-whole-company-adopts-ai/
 - Published: 2026-08-25
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: llm, ai
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

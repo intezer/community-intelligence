@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/05/wrapping-up-a-year-of-infamous-bazar-campaigns/
 - Published: 2021-05-27
-- Authors: Avigayil Mechtinger
+- Authors: [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/)
 - Tags: loader, windows, threat_actor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

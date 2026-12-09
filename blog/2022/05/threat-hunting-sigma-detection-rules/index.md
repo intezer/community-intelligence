@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/05/threat-hunting-sigma-detection-rules/
 - Published: 2022-05-17
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: tool
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/09/vermilionstrike-reimplementation-cobaltstrike/
 - Published: 2021-09-13
-- Authors: Avigayil Mechtinger, Joakim Kennedy, Ryan Robinson
+- Authors: [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/), [Joakim Kennedy](https://research.intezer.com/authors/joakim/), [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: framework, linux, windows, multiplatform
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

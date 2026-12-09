@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/10/exposed-prefect-workflows-could-lead-to-disruptive-attacks/
 - Published: 2021-10-26
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: cloud_security, vulnerability
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

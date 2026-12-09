@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/
 - Published: 2017-09-20
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: supply_chain_attack, apt, apt_china, backdoor, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

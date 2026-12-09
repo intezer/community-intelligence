@@ -1,0 +1,302 @@
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Intezer Research – Ari Eitan</title><link>https://research.intezer.com/authors/ari/</link><description>Recent content in Ari Eitan on Intezer Research</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Thu, 12 May 2022 00:00:00 +0000</lastBuildDate><atom:link href="https://research.intezer.com/authors/ari/index.xml" rel="self" type="application/rss+xml"/><item><title>How to Write YARA Rules That Minimize False Positives</title><link>https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/</link><pubDate>Thu, 12 May 2022 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/</guid><description>
+&lt;h2&gt;Generate Advanced YARA Rules Based on Code Reuse&lt;span class="hx:absolute hx:-mt-20" id="generate-advanced-yara-rules-based-on-code-reuse"&gt;&lt;/span&gt;
+&lt;a href="#generate-advanced-yara-rules-based-on-code-reuse" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Incorporating YARA into daily security operations can accelerate incident
+response time, classify malware, empower threat intelligence and improve
+detection capabilities by creating custom signatures.&lt;/p&gt;
+&lt;p&gt;While YARA is a popular tool for SOC and IR teams, the main challenge is
+deciding what to base your YARA rules on for maximum effectiveness. In this
+post, we will explain how identifying code reuse between malicious files can be
+used to automatically develop advanced YARA rules to increase the accuracy of
+malware detection, reduce false positives, and improve threat hunting
+capabilities.&lt;/p&gt;
+&lt;h2&gt;What Are YARA Rules?&lt;span class="hx:absolute hx:-mt-20" id="what-are-yara-rules"&gt;&lt;/span&gt;
+&lt;a href="#what-are-yara-rules" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;YARA, short for &amp;ldquo;yet another recursive acronym,&amp;rdquo; is a tool used in malware
+detection and classification. Malware researchers leverage YARA to create
+descriptions of malware families based on textual or binary patterns. Each
+description, or signature, is a YARA &amp;ldquo;rule&amp;rdquo; consisting of a set of strings and
+a boolean expression to determine its logic. When written effectively, YARA
+rules identify commonalities in malware and classify malicious files to other
+forms of malware that display similar patterns. More advanced YARA rules can be
+used to find additional variants of malware and hunt for samples.
+(&lt;a href="#example-yara-rule-for-emotet-malware"&gt;Click here to jump down to examples of code-based YARA rules.&lt;/a&gt;)&lt;/p&gt;
+&lt;p&gt;While most security vendors use their own signature mechanisms, YARA is an open
+standard tool which can be used with many platforms and applied to different
+use cases. For example, YARA enables an organization to create detections of
+its own, which is relevant for identifying targeted malware that generic or
+classic signatures often struggle to detect.&lt;/p&gt;
+&lt;p&gt;This poses a significant advantage for security teams since they do not need to
+wait for signature updates from their security vendors. Security teams can
+create personalized, sophisticated YARA signatures even for targeted attacks
+and custom created malware.&lt;/p&gt;
+&lt;h3&gt;The Challenges in Writing Effective YARA Rules&lt;span class="hx:absolute hx:-mt-20" id="the-challenges-in-writing-effective-yara-rules"&gt;&lt;/span&gt;
+&lt;a href="#the-challenges-in-writing-effective-yara-rules" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The vast majority of YARA rules available today are simple-based rules focused
+on string reuse found in a malware&amp;rsquo;s binary. Strings can include a log message
+or hard-coded user agent, which are criteria not guaranteed to be unique.
+Therefore they can result in false positives and can be easily replaced or
+encrypted by the adversary to avoid detection.&lt;/p&gt;
+&lt;p&gt;The most effective YARA rules are designed to achieve high detection and
+classification rates while reducing the number of false positives. Researchers
+must select the right textual or binary patterns to optimize detection results
+and accurately classify a file to its respective malware family. This is
+difficult because files share hundreds and even thousands of strings and it is
+imperative that rules are not too generic nor too specific.&lt;/p&gt;
+&lt;p&gt;For example, if a researcher is defining a YARA rule based on a file that
+contains an embedded library, and the rule is based on the generic library
+alone – which is not a malicious piece of code in itself – the researcher will
+receive a hit on every single file that uses this library, in other words
+increasing the number of false positives generated.&lt;/p&gt;
+&lt;p&gt;The ideal signature will have the right balance: broad enough to identify many
+variants of the malware but specific enough to avoid false positives.&lt;/p&gt;
+&lt;p&gt;Here&amp;rsquo;s an example:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;The above example represents a file that has been disassembled into tiny pieces
+of binary code, or genes. If a YARA rule is created based on the file&amp;rsquo;s trusted
+code (green), many false positives will be generated.&lt;/p&gt;
+&lt;p&gt;On the other hand, ensuring a YARA signature is not too specific is also
+important. Taking a piece of code as it is, for example, and developing a rule
+that contains all of the code&amp;rsquo;s addresses will make the YARA rule very specific
+to this particular file only. The rule will not likely generate hits for other
+or future variants of the malware that contain different values.&lt;/p&gt;
+&lt;h3&gt;Writing Advanced YARA Rules is Difficult to Scale&lt;span class="hx:absolute hx:-mt-20" id="writing-advanced-yara-rules-is-difficult-to-scale"&gt;&lt;/span&gt;
+&lt;a href="#writing-advanced-yara-rules-is-difficult-to-scale" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;More complex YARA rules can be created by incorporating features such as wild
+cards (a type of hexadecimal string), case-insensitive strings, and regular
+expressions. While advanced YARA rules can be powerful instruments for
+detecting malware, writing them requires a high degree of technical ability and
+an understanding of YARA, and can be a time-consuming process.&lt;/p&gt;
+&lt;p&gt;Writing advanced YARA rules and
+&lt;a href="https://intezer.com/blog/malware-analysis/the-role-of-malware-analysis-in-cybersecurity/?utm_campaign=research-blog&amp;amp;utm_content=yara-rules-minimize-false-positives&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;malware analysis&lt;/a&gt;
+in general is difficult to scale at high volumes, especially since not every
+organization has access to a team of highly-skilled researchers or reverse
+engineers. How can a security team create advanced YARA rules and still achieve
+automation, especially if the organization is faced with a high volume of
+alerts? The answer lies in studying patterns in code reuse.&lt;/p&gt;
+&lt;h2&gt;Defining Code Reuse&lt;span class="hx:absolute hx:-mt-20" id="defining-code-reuse"&gt;&lt;/span&gt;
+&lt;a href="#defining-code-reuse" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Almost every software or malware today contains previously written code.
+Developers of trusted applications will employ code reuse to make their work
+more efficient and to bring tools to market faster. The same approach applies
+for malware authors. As attackers write more malware they will establish code
+patterns. For defenders, this provides an opportunity for attribution and
+identifying threat actor capabilities.&lt;/p&gt;
+&lt;p&gt;Genetic analysis of threats breaks down a given file into thousands of tiny
+fragments of code, or genes. Identifying code that was used in previous attacks
+can provide critical insights for security teams, including:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Accurately determining the intent of the software. For example, is the file
+trusted or malicious?&lt;/li&gt;
+&lt;li&gt;Classifying a malicious file to its relevant malware family.&lt;/li&gt;
+&lt;li&gt;Uncovering the level of sophistication and potential risk of the threat. For
+example, are you dealing with
+&lt;a href="https://intezer.com/blog/research/mitigating-emotet-the-most-common-banking-trojan/?utm_campaign=research-blog&amp;amp;utm_content=yara-rules-minimize-false-positives&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;a common banking trojan&lt;/a&gt;,
+a sophisticated APT or a nation-state sponsored attack? The answer will shape
+your response.&lt;/li&gt;
+&lt;li&gt;Making attribution to the threat actor responsible for creating the malware.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Not only can studying patterns in code reuse identify the origin of any given
+file, it can highlight unique, never-before-seen code, which can detect new
+threats that have been written from scratch.&lt;/p&gt;
+&lt;h2&gt;Generate Automatic, Advanced YARA Rules with Code Reuse&lt;span class="hx:absolute hx:-mt-20" id="generate-automatic-advanced-yara-rules-with-code-reuse"&gt;&lt;/span&gt;
+&lt;a href="#generate-automatic-advanced-yara-rules-with-code-reuse" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Just as attackers reuse code to deploy new malware, defenders can identify
+patterns in code reuse to create advanced YARA rules. Here&amp;rsquo;s how:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;By identifying a malicious file&amp;rsquo;s unique binary code, a signature can be
+produced for detecting only those genes. This will enable detection of the
+exact same malware with high confidence and a low false positive rate.&lt;/li&gt;
+&lt;li&gt;Detecting samples of the same variants (the same opcodes with different
+addresses) can be replaced with wildcards.&lt;/li&gt;
+&lt;li&gt;Detecting different variants of the same malware family or campaign (same
+baseline of code but with different functionalities or capabilities) to look
+for a partial match.&lt;/li&gt;
+&lt;li&gt;Detecting future variants that the attacker may release based on code reuse.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Let&amp;rsquo;s look at that example again:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/images/fig1.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;As demonstrated in the previous example, creating a YARA rule based on a file&amp;rsquo;s
+trusted code will result in false positives. At the same time, developing a
+rule that contains all of the code&amp;rsquo;s addresses will make the rule very specific
+to this particular file only. The rule will not likely generate hits for other
+or future variants of the malware that contain different values.&lt;/p&gt;
+&lt;p&gt;By identifying the malicious (red) and unique code (purple), a researcher can
+create a YARA rule that will achieve very accurate results. With a YARA rule
+based on code reuse, you can expect to:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Receive hits on different hashes that contain the exact same code.&lt;/li&gt;
+&lt;li&gt;Receive hits on different hashes that contain some but not all of the
+original code. This is useful for identifying new variants that are similar
+to the malware that the signature is based on.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Example YARA Rule for Emotet Malware&lt;span class="hx:absolute hx:-mt-20" id="example-yara-rule-for-emotet-malware"&gt;&lt;/span&gt;
+&lt;a href="#example-yara-rule-for-emotet-malware" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The following example demonstrates a code-based YARA rule produced for
+&lt;a href="https://analyze.intezer.com/families/db6abbcc-d292-4991-bc90-207c077f5e53?utm_campaign=research-blog&amp;amp;utm_content=yara-rules-minimize-false-positives&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;Emotet&lt;/a&gt;,
+a common financial trojan. With the code-based YARA signature in place, any
+future sample or variant that reuses some aspects of Emotet&amp;rsquo;s code will be
+detected.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/images/fig2.png" title="Example YARA rule, generated by Intezer to detect Emotet." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Example YARA rule, generated by Intezer to detect Emotet.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/images/fig3.png" title="Intezer analysis of Emotet, with red box highlighting the button to generate a code-based YARA signature (SHA256: 5f2aa0bb76749cce2c13c1049521a3e70389c773632245e1f915ca6c522d1402)" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Intezer analysis of Emotet, with red box highlighting the button to generate a code-based YARA signature (SHA256: 5f2aa0bb76749cce2c13c1049521a3e70389c773632245e1f915ca6c522d1402)&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h3&gt;Example YARA Rule for WannaCry Variant2&lt;span class="hx:absolute hx:-mt-20" id="example-yara-rule-for-wannacry-variant2"&gt;&lt;/span&gt;
+&lt;a href="#example-yara-rule-for-wannacry-variant2" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;This is an example of a YARA signature that was produced via code from a
+&lt;a href="https://analyze.intezer.com/families/0b13c0d4-7779-4c06-98fa-4d33ca98f8a9?utm_campaign=research-blog&amp;amp;utm_content=yara-rules-minimize-false-positives&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;WannaCry&lt;/a&gt;
+sample. Deployed in May 2017, WannaCry was one of the largest, high profile
+ransomware attacks in history, infecting over 200,000 computers across 150
+countries.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/images/fig4.png" title="Example YARA rule for WannaCry." alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Example YARA rule for WannaCry.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/images/fig5.png" title="Genetic analysis of WannaCry in Intezer Analyze (SHA256: bf293bda73c5b4c1ec66561ad20d7e2bc6692d051282d35ce8b7b7020c753467)" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;Genetic analysis of WannaCry in Intezer Analyze (SHA256: bf293bda73c5b4c1ec66561ad20d7e2bc6692d051282d35ce8b7b7020c753467)&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;h2&gt;Generating YARA Rules with Intezer Analyze&lt;span class="hx:absolute hx:-mt-20" id="generating-yara-rules-with-intezer-analyze"&gt;&lt;/span&gt;
+&lt;a href="#generating-yara-rules-with-intezer-analyze" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Leveraging proprietary genetic code analysis technology, Intezer Analyze can
+generate automatic YARA signatures based on a file&amp;rsquo;s code, enabling users to
+improve their threat hunting capabilities by detecting future variants of the
+malware. As highlighted above, code-based YARA signatures can effectively
+reduce false positives and save precious resources in the form of time and
+analyst efforts. This is particularly valuable for organizations dealing with a
+large volume of alerts.&lt;/p&gt;
+&lt;p&gt;You can also use
+&lt;a href="https://intezer.com/blog/threat-hunting/scale-incident-response-detection-engineering/?utm_campaign=research-blog&amp;amp;utm_content=yara-rules-minimize-false-positives&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;Detect &amp;amp; Hunt&lt;/a&gt;
+to find file-based detection opportunities for creating new YARA rules. You can
+filter these detection opportunities by the artifact type, family, and verdict.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2022/05/yara-rules-minimize-false-positives/images/fig6.png" title="NanoCoreRAT sample, SHA256: 0689544cd227b93df10df4d99ea04270d0f9f76259aa34cb8f6707a02e70081d" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;NanoCoreRAT sample, SHA256: 0689544cd227b93df10df4d99ea04270d0f9f76259aa34cb8f6707a02e70081d&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;This feature also allows for some more advanced usages. It can be used in
+several scenarios, including:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The user can adjust the thresholds of the rule. The default value is 70% of
+the entire code but it is possible to modify the rule to be more specific, or
+more flexible.&lt;/li&gt;
+&lt;li&gt;The user can combine or split different YARA signatures to build stronger
+rules to better fit his or her needs.&lt;/li&gt;
+&lt;li&gt;The user can add to the automated rules with a string reuse feature to make
+the signature even more powerful for threat hunting.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Key Takeaways for Writing Effective Rules&lt;span class="hx:absolute hx:-mt-20" id="key-takeaways-for-writing-effective-rules"&gt;&lt;/span&gt;
+&lt;a href="#key-takeaways-for-writing-effective-rules" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;Incorporating YARA into daily security operations can accelerate incident
+response time, classify malware, empower threat intelligence and improve
+detection capabilities by creating custom signatures.&lt;/li&gt;
+&lt;li&gt;Traditional methods for writing effective YARA signatures have their
+challenges, including being too specific or generic with respect to a file&amp;rsquo;s
+textual or binary patterns.&lt;/li&gt;
+&lt;li&gt;In today&amp;rsquo;s YARA landscape many signatures are based on string reuse. The
+challenge is to identify the &amp;ldquo;unique&amp;rdquo; strings, however even if this is
+achieved, these signatures are much less effective because strings can be
+easily manipulated, replaced or encrypted by the adversary to avoid
+detection.&lt;/li&gt;
+&lt;li&gt;Identifying malicious code seen in previous threats can be used to generate
+more accurate YARA signatures for detecting future variants or new malware.&lt;/li&gt;
+&lt;li&gt;The Intezer Analyze platform enables users to automatically generate YARA
+rules based on binary code, rather than simple strings. Code-based YARA rules
+are the most effective since they are tolerant to modifications and are more
+equipped to detect variants of the same threat.&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>Building Your Bullet Proof Incident Response Plan</title><link>https://research.intezer.com/blog/2018/03/building-your-bullet-proof-incident-response-plan/</link><pubDate>Thu, 15 Mar 2018 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2018/03/building-your-bullet-proof-incident-response-plan/</guid><description>
+&lt;p&gt;Cyber security is constantly evolving, and therefore rife with challenges.
+Whether hobbyist hackers or state-sponsored threat actors are targeting
+organizations, internal security operations center (SOC) teams must proactively
+assemble a robust incident response plan in order to strategically manage and
+ultimately eradicate attacks.&lt;/p&gt;
+&lt;p&gt;Security teams at even the largest organizations can be overwhelmed by the
+large number of attacks that need to be investigated. Meanwhile, sensitive
+information is at risk of being compromised by the proverbial needle in the
+haystack: malware hiding in plain sight among false positives.&lt;/p&gt;
+&lt;h2&gt;Malware hiding in plain sight among false positives&lt;span class="hx:absolute hx:-mt-20" id="malware-hiding-in-plain-sight-among-false-positives"&gt;&lt;/span&gt;
+&lt;a href="#malware-hiding-in-plain-sight-among-false-positives" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;It’s critical to accurately detect and analyze these threats. However,
+discovering and fully understanding attacks continues to be difficult for even
+the most experienced and well equipped cyber security professionals.&lt;/p&gt;
+&lt;h2&gt;Supercharge your incident response&lt;span class="hx:absolute hx:-mt-20" id="supercharge-your-incident-response"&gt;&lt;/span&gt;
+&lt;a href="#supercharge-your-incident-response" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;But what if organizations had a tool in their arsenal that could accomplish all
+of this quickly as part of their incident response plan?&lt;/p&gt;
+&lt;p&gt;Now they do, with Intezer Analyze™–the only malware analysis solution to apply
+code reuse detection.&lt;/p&gt;
+&lt;p&gt;Powered by Code Intelligence™ technology, Intezer Analyze™ is a malware
+analysis solution built by incident response professionals for incident
+response professionals. It easily integrates processes and automations, saving
+time and simplifying operations, and most importantly, provides an accurate and
+definitive report on the nature of any current attacks on an organization.
+Classification is now possible in the same breath, empowering teams to begin
+remediation efforts immediately. With nearly 70% of organizations reporting
+malware as the root cause of investigated incidents, Intezer Analyze™ is poised
+to change the odds for security leaders.&lt;/p&gt;
+&lt;p&gt;In any organization, removing the massive distraction of false positives is
+only half the battle. The other lies in capitalizing on available time and
+staff attention to address attacks before they wreak havoc on businesses.
+Intezer Analyze™ equips security professionals to do all of this and more,
+intelligently bolstering defenses and providing immunity against future
+threats.&lt;/p&gt;</description></item><item><title>Don’t Be Fooled By Malware Signed with Stolen Certificates</title><link>https://research.intezer.com/blog/2017/12/dont-fooled-malware-signed-stolen-certificates-intezer-analyze-detects-major-breaches-security/</link><pubDate>Thu, 07 Dec 2017 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2017/12/dont-fooled-malware-signed-stolen-certificates-intezer-analyze-detects-major-breaches-security/</guid><description>
+&lt;p&gt;Recent &lt;a href="http://www.umiacs.umd.edu/~tdumitra/papers/CCS-2017.pdf"target="_blank" rel="noopener"&gt;research&lt;/a&gt;
+conducted by the Cyber Security Research Institute (CSRI) demonstrates how easy
+and common it is for threat actors to purchase stolen digital certificates in
+order to bypass security solutions. In this blog, we will use this research to
+show how Intezer Analyze™ deals with signed malware files, even if it has a
+legitimate certificate.&lt;/p&gt;
+&lt;p&gt;Software publishers purchase costly certificates from a trusted certification
+authority in order to prove their integrity. Many security vendors tend to
+trust files containing valid digital signatures and automatically classify them
+as trusted, giving these files a green light to run on machines.&lt;/p&gt;
+&lt;p&gt;Easy access to stolen certificates means bypassing standard security protocols,
+which can be done quite easily, having a high implication on security measures.&lt;/p&gt;
+&lt;p&gt;Since Intezer Analyze™ differs from common threat detection methods by only
+looking at the code and searching for code reuse, this solution can’t be fooled
+by stolen certificates.&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/dont-fooled-malware-signed-stolen-certificates-intezer-analyze-detects-major-breaches-security/images/fig1.png" title="List of malware containing legitimate certificate: http://signedmalware.org/" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;List of malware containing legitimate certificate: http://signedmalware.org/&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;The well known Stuxnet worm found in 2010, believed to have caused substantial
+damage to
+&lt;a href="https://en.wikipedia.org/wiki/Iran%27s_nuclear_program"target="_blank" rel="noopener"&gt;Iran’s nuclear program&lt;/a&gt;,
+used two separate stolen certificates.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/12/dont-fooled-malware-signed-stolen-certificates-intezer-analyze-detects-major-breaches-security/images/fig2.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;In addition to Stuxnet, CCleaner, a more recent attack, is another infamous
+example of malware using stolen certificates to bypass existing security
+protections. Hackers hid malware in
+&lt;a href="../../../2017/09/evidence-aurora-operation-still-active-supply-chain-attack-through-ccleaner/"&gt;CCleaner&lt;/a&gt;
+software distributing it to millions of users, exploiting the trust held
+between consumers and vendors.&lt;/p&gt;
+&lt;p&gt;The actual malware detected in CCleaner was found to contain malicious code:
+the attackers implanted their code in a legitimate product that received a
+legitimate certificate.&lt;/p&gt;
+&lt;p&gt;Interesting findings of the latest research shows the extent of the method:&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;&amp;ldquo;We identify 325 signed malware samples in our data set. Of these, 189 (58.2%)
+samples are properly signed while 136 carry malformed digital signatures, which
+do not match the binary’s digest. Such malformed signatures are useful for an
+adversary: we find that simply copying an Authenticode signature from a
+legitimate sample to an unsigned malware sample may help the malware bypass AV
+detection. The 189 samples signed correctly rely on 111 unique certificates. We
+find that only 27 certificates were revoked; malware signed with one of the
+remaining 84 certificates would still be trusted today as long as is carries a
+trusted timestamp.&amp;rdquo;&lt;/em&gt; stated CSRI.&lt;/p&gt;
+&lt;p&gt;Intezer Analyze™ does not care about certificates. Our malware analysis service
+is providing an extensive understanding of any executable file by comparing
+code on a massive scale to a comprehensive database of malware and trusted
+software.&lt;/p&gt;
+&lt;p&gt;For instance, certain samples of Zeus, a very popular banking trojan, used
+stolen digital certificates. Although these samples are signed, Intezer
+Analyze™ was able to detect the malware immediately.&lt;/p&gt;
+&lt;p&gt;Here is the certificate of this file:&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2017/12/dont-fooled-malware-signed-stolen-certificates-intezer-analyze-detects-major-breaches-security/images/fig3.png" alt="" loading="lazy" /&gt;&lt;/p&gt;
+&lt;p&gt;And this is the analysis report of the file at Intezer Analyze™:&lt;/p&gt;
+&lt;p&gt;&lt;figure&gt;
+&lt;img src="https://research.intezer.com/blog/2017/12/dont-fooled-malware-signed-stolen-certificates-intezer-analyze-detects-major-breaches-security/images/fig4.png" title="https://analyze.intezer.com/#/analyses/4d77b764-384c-4fa6-a6d3-94bd2870d406" alt="" loading="lazy" /&gt;
+&lt;figcaption&gt;https://analyze.intezer.com/#/analyses/4d77b764-384c-4fa6-a6d3-94bd2870d406&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/p&gt;
+&lt;p&gt;Although this malware sample was signed with a digital certificate, Intezer
+Analyze™ identified Zeus code and instantly classified it as malicious.&lt;/p&gt;
+&lt;p&gt;Intezer Analyze™ engine is powered by Code Intelligence technology performing
+‘DNA Mapping’ for software. The engine enables the analysis and identification
+of the origins of every tiny piece of code, within seconds. This technology
+dissects any given file or binary into thousands of small fragments, and then
+compares them to Intezer’s Genome Database, which contains billions of code
+pieces from legitimate and malicious software offering an unparalleled level of
+understanding of any potential threat.&lt;/p&gt;
+&lt;p&gt;Once again we see that identifying the origins of files by finding code reuse
+is very valuable in the scenario of malware signed with digital certificates.&lt;/p&gt;</description></item></channel></rss>

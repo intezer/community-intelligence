@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2025/08/threat-bulletin-firewood/
 - Published: 2025-08-13
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: threat_bulletin, linux, china, apt
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

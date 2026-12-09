@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/03/when-viruses-mutate-did-suncrypt-ransomware-evolve-from-qnapcrypt/
 - Published: 2021-03-02
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: ransomware, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

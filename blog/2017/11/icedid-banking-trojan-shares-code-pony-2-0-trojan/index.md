@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2017/11/icedid-banking-trojan-shares-code-pony-2-0-trojan/
 - Published: 2017-11-13
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: backdoor, windows, icedid, pony
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

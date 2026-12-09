@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/11/chainjacking-supply-chain-attack-puts-popular-admin-tools-at-risk/
 - Published: 2021-11-16
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: vulnerability, go, supply_chain_attack
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

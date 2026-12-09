@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2019/11/acbackdoor-analysis-of-a-new-multiplatform-backdoor/
 - Published: 2019-11-18
-- Authors: Ignacio Sanmillan
+- Authors: [Ignacio Sanmillan](https://research.intezer.com/authors/nacio/)
 - Tags: backdoor, linux, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

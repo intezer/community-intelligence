@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2017/10/notpetya-returns-bad-rabbit/
 - Published: 2017-10-25
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: ransomware, windows, wiper, apt, apt_russia
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

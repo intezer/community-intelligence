@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/08/lightning-framework-linux-detection-rules-osquery/
 - Published: 2022-08-03
-- Authors: Ryan Robinson
+- Authors: [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: linux, framework, tool
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

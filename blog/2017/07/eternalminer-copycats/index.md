@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2017/07/eternalminer-copycats/
 - Published: 2017-07-26
-- Authors: Omri Ben Bassat
+- Authors: [Omri Ben Bassat](https://research.intezer.com/authors/omri/)
 - Tags: cryptomining, linux
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

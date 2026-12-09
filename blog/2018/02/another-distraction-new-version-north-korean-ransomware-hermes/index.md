@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2018/02/another-distraction-new-version-north-korean-ransomware-hermes/
 - Published: 2018-02-08
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: apt, apt_dprk, ransomware, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

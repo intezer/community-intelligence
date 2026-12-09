@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2024/10/technical-analysis-of-a-novel-imeex-framework/
 - Published: 2024-10-10
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: framework, apt, china, apt_china
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

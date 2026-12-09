@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2020/01/new-iranian-campaign-tailored-to-us-companies-uses-updated-toolset/
 - Published: 2020-01-30
-- Authors: Michael Kajiloti, Paul Litvak
+- Authors: [Michael Kajiloti](https://research.intezer.com/authors/michael/), [Paul Litvak](https://research.intezer.com/authors/paul/)
 - Tags: apt, apt_iran
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

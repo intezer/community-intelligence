@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2025/12/tracing-a-paper-werewolf-campaign-through-ai-generated-decoys-and-excel-xlls/
 - Published: 2025-12-19
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: xlls
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

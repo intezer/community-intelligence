@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/04/rocke-group-actively-targeting-the-cloud-wants-your-ssh-keys/
 - Published: 2021-04-06
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: cryptominer, linux
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

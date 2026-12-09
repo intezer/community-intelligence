@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2019/09/russian-apt-ecosystem/
 - Published: 2019-09-24
-- Authors: Omri Ben Bassat
+- Authors: [Omri Ben Bassat](https://research.intezer.com/authors/omri/)
 - Tags: apt, apt_russia, threat_actor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

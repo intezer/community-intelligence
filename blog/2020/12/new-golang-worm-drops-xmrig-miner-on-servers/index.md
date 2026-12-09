@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2020/12/new-golang-worm-drops-xmrig-miner-on-servers/
 - Published: 2020-12-29
-- Authors: Avigayil Mechtinger
+- Authors: [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/)
 - Tags: cryptomining, linux
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

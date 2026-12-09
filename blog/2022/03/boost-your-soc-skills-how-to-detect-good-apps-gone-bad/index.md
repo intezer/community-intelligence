@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/03/boost-your-soc-skills-how-to-detect-good-apps-gone-bad/
 - Published: 2022-03-01
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: ir, detection
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

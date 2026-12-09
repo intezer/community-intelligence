@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2025/09/frankenstein-variant-of-the-toneshell-backdoor-targeting-myanmar/
 - Published: 2025-09-10
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: apt, china, threat_bulletin
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

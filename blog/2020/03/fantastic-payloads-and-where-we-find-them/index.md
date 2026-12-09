@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2020/03/fantastic-payloads-and-where-we-find-them/
 - Published: 2020-03-30
-- Authors: Michael Kajiloti
+- Authors: [Michael Kajiloti](https://research.intezer.com/authors/michael/)
 - Tags: windows, linux, multiplatform
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

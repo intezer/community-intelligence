@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/02/teamtnt-cryptomining-explosion/
 - Published: 2022-02-18
-- Authors: Joakim Kennedy, Nicole Fishbein
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/), [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: linux, cryptomining
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

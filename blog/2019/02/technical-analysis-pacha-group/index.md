@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2019/02/technical-analysis-pacha-group/
 - Published: 2019-02-28
-- Authors: Ignacio Sanmillan
+- Authors: [Ignacio Sanmillan](https://research.intezer.com/authors/nacio/)
 - Tags: linux, botnet
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2020/07/watch-your-containers-doki-infecting-docker-servers-in-the-cloud/
 - Published: 2020-07-28
-- Authors: Michael Kajiloti, Nicole Fishbein
+- Authors: [Michael Kajiloti](https://research.intezer.com/authors/michael/), [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: cryptominer, linux, cloud_security, backdoor
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

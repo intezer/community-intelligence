@@ -8,6 +8,7 @@ This site is published by Intezer's Research Team. Please attribute content to "
 - [Knowledge Base](https://research.intezer.com/docs/): practical guides to malware analysis and reverse engineering
 - [Presentations](https://research.intezer.com/videos/): conference talks by the team
 - [Topics](https://research.intezer.com/tags/): every post grouped by tag
+- [Authors](https://research.intezer.com/authors/): the researchers behind the posts, with bios and everything each one wrote
 
 ## Blog
 
@@ -180,6 +181,21 @@ How phishing URLs are manipulated to look trustworthy, from cybersquatting to sh
 - [URL Analysis 101](https://research.intezer.com/docs/url-analysis/): overview of this guide
 - [A Beginner's Guide to Phishing URLs](https://research.intezer.com/docs/url-analysis/part1/): The anatomy of a URL and the tricks phishing links use: subdomain, TLD and typo cybersquatting, special characters, short URLs and HTML concealment.
 - [Automating Phishing Investigations with Machine Learning](https://research.intezer.com/docs/url-analysis/part2/): List-based versus machine learning detection of phishing URLs, the trade-offs of each, and extracting URL features to classify phishing links with an SVM.
+
+## Authors
+
+- [Nicole Fishbein](https://research.intezer.com/authors/nicole/): Malware analysis and reverse engineering research by Nicole Fishbein, a former embedded researcher in the IDF Intelligence Corps.
+- [Ryan Robinson](https://research.intezer.com/authors/ryan/): Malware and script analysis by Ryan Robinson, security researcher at Intezer and formerly of Anomali's Threat Research Team.
+- [Joakim Kennedy](https://research.intezer.com/authors/joakim/): Dr. Joakim Kennedy, security researcher: malware analysis, threat-actor tracking and Go malware. Author of the Go Reverse Engineering Toolkit (GoReTK).
+- [Jay Rosenberg](https://research.intezer.com/authors/jay/): Research by Jay Rosenberg, senior security researcher at Intezer Labs, who led the research behind Intezer's code reuse detection technology.
+- [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/): Malware analysis and threat hunting research by Avigayil Mechtinger, formerly of Intezer's research team, on Linux and Windows malware.
+- [Ignacio Sanmillan](https://research.intezer.com/authors/nacio/): Research by Ignacio (Nacho) Sanmillan on reverse engineering, Linux and ELF malware, and links between threat actors.
+- [Paul Litvak](https://research.intezer.com/authors/paul/): Research by Paul Litvak, malware analyst and reverse engineer at Intezer and former developer in the IDF Intelligence Corps.
+- [Omri Ben Bassat](https://research.intezer.com/authors/omri/): Research by Omri Ben Bassat, malware analyst, reverse engineer and former IDF CERT officer, and creator of the Master of Puppets framework.
+- [Michael Kajiloti](https://research.intezer.com/authors/michael/): Research by Michael Kajiloti, security researcher turned product manager, whose malware research was presented at REcon and CCC.
+- [Ari Eitan](https://research.intezer.com/authors/ari/): Research by Ari Eitan, VP of Research at Intezer and former head of IDF CERT, on malware hunting, APT investigations and incident response.
+- [Christiaan Beek](https://research.intezer.com/authors/christiaan/): Research by Christiaan Beek, lead scientist in McAfee's Office of the CTO, on advanced attacks, ransomware and strategic threat intelligence.
+- [Yuval Guri](https://research.intezer.com/authors/yuval/): Research by Yuval Guri, security analyst at Intezer with seven years of SOC experience, on malware analysis and new threats.
 
 ## Optional
 

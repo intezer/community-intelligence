@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2018/10/apt37-final1stspy-reaping-the-freemilk/
 - Published: 2018-10-03
-- Authors: Jay Rosenberg
+- Authors: [Jay Rosenberg](https://research.intezer.com/authors/jay/)
 - Tags: apt, apt_dprk, backdoor, rat
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

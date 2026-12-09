@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2025/01/weaponized-software-targets-chinese/
 - Published: 2025-01-16
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: threat_bulletin, apt, china, apt_china
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

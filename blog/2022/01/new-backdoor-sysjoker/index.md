@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/01/new-backdoor-sysjoker/
 - Published: 2022-01-11
-- Authors: Avigayil Mechtinger, Nicole Fishbein, Ryan Robinson
+- Authors: [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/), [Nicole Fishbein](https://research.intezer.com/authors/nicole/), [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: backdoor, linux, windows, macos, multiplatform
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/03/new-linux-backdoor-redxor-likely-operated-by-chinese-nation-state-actor/
 - Published: 2021-03-10
-- Authors: Joakim Kennedy, Avigayil Mechtinger
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/), [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/)
 - Tags: backdoor, apt, apt_china
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

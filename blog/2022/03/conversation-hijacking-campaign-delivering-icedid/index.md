@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/03/conversation-hijacking-campaign-delivering-icedid/
 - Published: 2022-03-28
-- Authors: Joakim Kennedy, Ryan Robinson
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/), [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: information_stealer, windows, phishing
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

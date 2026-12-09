@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2019/07/seizing-15-active-ransomware-campaigns-targeting-linux-file-storage-servers/
 - Published: 2019-07-10
-- Authors: Ignacio Sanmillan
+- Authors: [Ignacio Sanmillan](https://research.intezer.com/authors/nacio/)
 - Tags: linux, ransomware
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

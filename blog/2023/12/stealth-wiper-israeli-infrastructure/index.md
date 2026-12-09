@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2023/12/stealth-wiper-israeli-infrastructure/
 - Published: 2023-12-20
-- Authors: Nicole Fishbein, Ryan Robinson
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/), [Ryan Robinson](https://research.intezer.com/authors/ryan/)
 - Tags: apt, windows
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

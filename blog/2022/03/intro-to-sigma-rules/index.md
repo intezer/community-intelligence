@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/03/intro-to-sigma-rules/
 - Published: 2022-03-22
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: tool
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

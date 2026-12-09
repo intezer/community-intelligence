@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2021/05/why-relying-on-the-cloud-provider-for-security-is-not-enough/
 - Published: 2021-05-20
-- Authors: Nicole Fishbein
+- Authors: [Nicole Fishbein](https://research.intezer.com/authors/nicole/)
 - Tags: cloud_security
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 

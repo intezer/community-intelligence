@@ -4,7 +4,7 @@
 
 - Source: https://research.intezer.com/blog/2022/02/radare-plugin-automate-reverse-engineering/
 - Published: 2022-02-08
-- Authors: Joakim Kennedy
+- Authors: [Joakim Kennedy](https://research.intezer.com/authors/joakim/)
 - Tags: tool
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
 
