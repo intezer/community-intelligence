@@ -1,4 +1,4 @@
-# Presentations by Intezer's Research Team
+# Presentations
 
 > Conference talks by Intezer’s Research Team at Virus Bulletin, Black Hat, BSides, FIRST and more, covering malware, loaders, Rust malware and threat actors.
 

@@ -199,7 +199,7 @@ How phishing URLs are manipulated to look trustworthy, from cybersquatting to sh
 
 ## Optional
 
-- [Presentations by Intezer's Research Team](https://research.intezer.com/videos/): talks from Virus Bulletin, Black Hat, x33fcon, BSides and other conferences, with video links
+- [Presentations](https://research.intezer.com/videos/): talks from Virus Bulletin, Black Hat, x33fcon, BSides and other conferences, with video links
 - [RSS feed](https://research.intezer.com/index.xml): the latest posts as RSS
 - [Sitemap](https://research.intezer.com/sitemap.xml): every page on the site
 - [Intezer](https://intezer.com/): the company behind the research
