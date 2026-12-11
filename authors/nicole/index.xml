@@ -1260,8 +1260,8 @@ memory, change permissions, read the encrypted/packed chunk of code, decrypt
 it, load it to the allocated memory space and execute it. To make all of these
 actions, the program must use system calls because these actions require
 interaction with the kernel.&lt;/p&gt;
-&lt;div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"&gt;
-&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/9AyMZBSqaRI?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;" title="YouTube video"&gt;&lt;/iframe&gt;
+&lt;div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden"&gt;
+&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/9AyMZBSqaRI?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" title="Common system calls executed by packed malware"&gt;&lt;/iframe&gt;
 &lt;/div&gt;
 &lt;p&gt;The relevant system calls are&lt;/p&gt;
 &lt;ul&gt;
@@ -1321,8 +1321,8 @@ virtual machine.&lt;/p&gt;
 video shows generation of a Cobalt Strike payload, analysis of the assembly,
 dynamic execution of the stager to fetch payload, scanning the endpoint for in
 memory genetic analysis, and parsing the Beacon configuration.&lt;/p&gt;
-&lt;div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"&gt;
-&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/IiiRoInKM0A?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;" title="YouTube video"&gt;&lt;/iframe&gt;
+&lt;div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden"&gt;
+&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/IiiRoInKM0A?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" title="Reverse engineering a Cobalt Strike Beacon"&gt;&lt;/iframe&gt;
 &lt;/div&gt;
 &lt;p&gt;The analysis of the Locky ransomware is covered in the section below.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Reverse engineering tools that will be used in these analyses:&lt;/strong&gt;&lt;/p&gt;
@@ -1536,8 +1536,8 @@ let&amp;rsquo;s see how it can be used by attackers to conceal malicious code.&l
 &lt;p&gt;&lt;em&gt;Check out this video on our YouTube channel about analyzing PDFs, where I
 cover the information in this blog as well as four examples of malicious PDFs
 that were used in real attacks.&lt;/em&gt;&lt;/p&gt;
-&lt;div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"&gt;
-&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/AzXf7GV0jew?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;" title="YouTube video"&gt;&lt;/iframe&gt;
+&lt;div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden"&gt;
+&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/AzXf7GV0jew?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" title="SOC Analyst Training: How to Analyze Malicious PDFs"&gt;&lt;/iframe&gt;
 &lt;/div&gt;
 &lt;h2&gt;How PDF Files Get Used to Deliver Malware&lt;span class="hx:absolute hx:-mt-20" id="how-pdf-files-get-used-to-deliver-malware"&gt;&lt;/span&gt;
 &lt;a href="#how-pdf-files-get-used-to-deliver-malware" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;PDF files support a wide variety of data types that can be present (and not
@@ -2904,8 +2904,8 @@ Our Slack server is using an SQLite DB and a relatively simple schema, the minim
 &lt;a href="#adding-feature---adding-ai-auto-complete-for-slack" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The goal of the feature is to provide a proof of concept that the infrastructure we developed in the previous steps is good enough for us to be able to develop a full feature Slack doesn’t have (yet)&lt;br&gt;
 In this feature, we’ll add auto-complete text, similar to the auto-complete IDEs have with AI.&lt;br&gt;
 In one short session of Claude, Claude managed to add this feature, which includes connecting Slack server to an LLM server (qwen2.5:3b for ultra-fast results), and exposing an API for auto-completing text, and changes in the Slack client - to change the behavior of the text in the text box, key binding, new API to handle.&lt;/p&gt;
-&lt;div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"&gt;
-&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/DPTmFycLIsg?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;" title="YouTube video"&gt;&lt;/iframe&gt;
+&lt;div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden"&gt;
+&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/DPTmFycLIsg?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" title="When Everything Becomes Open-Source: Slack reconstruction"&gt;&lt;/iframe&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;em&gt;Video: Claude adding AI auto-complete to the reconstructed Slack client and server.&lt;/em&gt;&lt;/p&gt;
 &lt;h3&gt;Slack Summary&lt;span class="hx:absolute hx:-mt-20" id="slack-summary"&gt;&lt;/span&gt;
@@ -3613,8 +3613,8 @@ data-copied-label="Copied!"
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;The attacker&amp;rsquo;s code is now running on the victim&amp;rsquo;s machine.&lt;/p&gt;
-&lt;div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"&gt;
-&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/9Nu5jg4uuic?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;" title="YouTube video"&gt;&lt;/iframe&gt;
+&lt;div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden"&gt;
+&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/9Nu5jg4uuic?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" title="Kiro remote code execution proof of concept"&gt;&lt;/iframe&gt;
 &lt;/div&gt;
 &lt;p&gt;A note on reliability: large language models are non-deterministic, the attack
 does not always succeed on the first attempt. Kiro may summarize the page and

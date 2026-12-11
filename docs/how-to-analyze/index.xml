@@ -764,8 +764,8 @@ let&amp;rsquo;s see how it can be used by attackers to conceal malicious code.&l
 &lt;p&gt;&lt;em&gt;Check out this video on our YouTube channel about analyzing PDFs, where I
 cover the information in this blog as well as four examples of malicious PDFs
 that were used in real attacks.&lt;/em&gt;&lt;/p&gt;
-&lt;div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"&gt;
-&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/AzXf7GV0jew?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;" title="YouTube video"&gt;&lt;/iframe&gt;
+&lt;div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden"&gt;
+&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/AzXf7GV0jew?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" title="SOC Analyst Training: How to Analyze Malicious PDFs"&gt;&lt;/iframe&gt;
 &lt;/div&gt;
 &lt;h2&gt;How PDF Files Get Used to Deliver Malware&lt;span class="hx:absolute hx:-mt-20" id="how-pdf-files-get-used-to-deliver-malware"&gt;&lt;/span&gt;
 &lt;a href="#how-pdf-files-get-used-to-deliver-malware" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;PDF files support a wide variety of data types that can be present (and not

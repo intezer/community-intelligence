@@ -218,8 +218,8 @@ more examples of instructions.&lt;/p&gt;
 &lt;p&gt;Now that you have an understanding of how the processor works and the basics of
 assembly, this video takes the assembly code of &lt;code&gt;loop.exe&lt;/code&gt;, line by line, to
 explain what you see.&lt;/p&gt;
-&lt;div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"&gt;
-&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/2OPcOVzsbL8?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;" title="YouTube video"&gt;&lt;/iframe&gt;
+&lt;div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden"&gt;
+&lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/2OPcOVzsbL8?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" title="Assembly code of loop.exe"&gt;&lt;/iframe&gt;
 &lt;/div&gt;
 &lt;h2&gt;Disassemblers&lt;span class="hx:absolute hx:-mt-20" id="disassemblers"&gt;&lt;/span&gt;
 &lt;a href="#disassemblers" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Disassemblers translate the machine language to assembly. Among the common
