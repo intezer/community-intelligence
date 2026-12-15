@@ -1,6 +1,6 @@
 # Botnet
 
-> 7 posts from Intezer’s Research Team on #botnet, 2018–2020. Most recent: Stantinko's Proxy After Your Apache Server
+> 8 posts from Intezer’s Research Team on #botnet, 2018–2026. Most recent: Inside Sextortion Email Scams
 
 - Source: https://research.intezer.com/tags/botnet/
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
@@ -8,6 +8,7 @@
 
 ## Posts
 
+- [Inside Sextortion Email Scams](https://research.intezer.com/blog/2026/12/sextortion-email-scams/) (2026-12-15): We analysed a large set of real sextortion emails: how they manipulate recipients, evade email security, and how $1.4M in crypto was paid.
 - [Stantinko's Proxy After Your Apache Server](https://research.intezer.com/blog/2020/11/stantinkos-proxy-after-your-apache-server/) (2020-11-24): A new version of Stantinko’s Linux proxy trojan masquerades as Apache httpd. We analyze version 2.17 and compare it with version 1.2, documented by ESET.
 - [A Storm is Brewing: IPStorm Now Has Linux Malware](https://research.intezer.com/blog/2020/10/a-storm-is-brewing-ipstorm-now-has-linux-malware/) (2020-10-01): IPStorm, a Golang botnet that hides traffic in the IPFS peer-to-peer network, now has Linux variants adding SSH brute forcing, Steam gaming fraud and ad fraud.
 - [Kaiji: New Chinese Linux malware turning to Golang](https://research.intezer.com/blog/2020/05/kaiji-new-chinese-linux-malware-turning-to-golang/) (2020-05-04): Kaiji is a custom Golang botnet of Chinese origin that brute-forces root SSH logins on Linux servers and IoT devices to launch DDoS attacks.

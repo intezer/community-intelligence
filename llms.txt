@@ -4,7 +4,7 @@
 
 This site is published by Intezer's Research Team. Please attribute content to "Intezer Research" and link to the page you used. Many blog posts here are also published on intezer.com/blog, which is their canonical home.
 
-- [Blog](https://research.intezer.com/blog/): 104 technical analyses of malware and threat-actor activity, newest first below
+- [Blog](https://research.intezer.com/blog/): 105 technical analyses of malware and threat-actor activity, newest first below
 - [Knowledge Base](https://research.intezer.com/docs/): practical guides to malware analysis and reverse engineering
 - [Presentations](https://research.intezer.com/videos/): conference talks by the team
 - [Topics](https://research.intezer.com/tags/): every post grouped by tag
@@ -12,6 +12,7 @@ This site is published by Intezer's Research Team. Please attribute content to "
 
 ## Blog
 
+- [Inside Sextortion Email Scams](https://research.intezer.com/blog/2026/12/sextortion-email-scams/): We analysed a large set of real sextortion emails: how they manipulate recipients, evade email security, and how $1.4M in crypto was paid. (2026-12-15)
 - [When Everything Becomes Open-Source](https://research.intezer.com/blog/2026/11/when-everything-becomes-open-source/): AI agents rebuilt maintainable source code for Slack, Apple’s Finder and the TinyTurla-NG backdoor from binaries alone. Compiled code no longer hides source. (2026-11-10)
 - [Rubber Ducky in the Sky](https://research.intezer.com/blog/2026/09/rubber-ducky-in-the-sky/): A one-letter typo in a mouse setup address led to a “privacy browser” hiding a remote-control engine in a Microsoft-signed MSIX, part of a ten-year chain. (2026-09-01)
 - [When the Whole Company Adopts AI: What It Does to Your SOC](https://research.intezer.com/blog/2026/08/when-the-whole-company-adopts-ai/): Intezer platform data shows AI-related alerts are a small but fast-growing share of SOC alerts, mostly false alarms that bury the genuine AI exposures. (2026-08-25)

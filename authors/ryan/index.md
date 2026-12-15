@@ -10,6 +10,7 @@ Ryan is a security researcher analyzing malware and scripts. Formerly, he was a 
 
 ## Posts
 
+- [Inside Sextortion Email Scams](https://research.intezer.com/blog/2026/12/sextortion-email-scams/) (2026-12-15): We analysed a large set of real sextortion emails: how they manipulate recipients, evade email security, and how $1.4M in crypto was paid.
 - [Rubber Ducky in the Sky](https://research.intezer.com/blog/2026/09/rubber-ducky-in-the-sky/) (2026-09-01): A one-letter typo in a mouse setup address led to a “privacy browser” hiding a remote-control engine in a Microsoft-signed MSIX, part of a ten-year chain.
 - [Babble Babble Babble Babble Babble Babble BabbleLoader](https://research.intezer.com/blog/2024/11/babble-babble-babble-babble-babble-babble-babbleloader/) (2024-11-17): BabbleLoader uses junk code, metamorphism, runtime API resolution and anti-sandbox checks to evade traditional and AI-based detection while delivering stealers.
 - [There's Something About CryptBot: Yet Another Silly Stealer (YASS)](https://research.intezer.com/blog/2024/09/cryptbot-yet-another-silly-stealer-yass/) (2024-09-10): YASS, an infostealer labelled CryptBot but sharing little of its code, arrives via the MustardSandwich downloader and IDATLOADER and can drop NetSupport.

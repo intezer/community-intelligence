@@ -10,6 +10,7 @@ Dr. Joakim Kennedy is a Security Researcher analyzing malware and tracking threa
 
 ## Posts
 
+- [Inside Sextortion Email Scams](https://research.intezer.com/blog/2026/12/sextortion-email-scams/) (2026-12-15): We analysed a large set of real sextortion emails: how they manipulate recipients, evade email security, and how $1.4M in crypto was paid.
 - [Rubber Ducky in the Sky](https://research.intezer.com/blog/2026/09/rubber-ducky-in-the-sky/) (2026-09-01): A one-letter typo in a mouse setup address led to a “privacy browser” hiding a remote-control engine in a Microsoft-signed MSIX, part of a ten-year chain.
 - [Two Trojan Families Trotting in Through Google Search Ads](https://research.intezer.com/blog/2026/07/two-trojan-families/) (2026-07-27): SilentMare, a downloader, and HollowMare, a browser-hijacking PUA, spread via trojanized PDF and file converter apps promoted through Google search ads.
 - [There's Something About CryptBot: Yet Another Silly Stealer (YASS)](https://research.intezer.com/blog/2024/09/cryptbot-yet-another-silly-stealer-yass/) (2024-09-10): YASS, an infostealer labelled CryptBot but sharing little of its code, arrives via the MustardSandwich downloader and IDATLOADER and can drop NetSupport.

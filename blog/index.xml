@@ -1,4 +1,564 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Intezer Research – Blog</title><link>https://research.intezer.com/blog/</link><description>Recent content in Blog on Intezer Research</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Tue, 10 Nov 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://research.intezer.com/blog/index.xml" rel="self" type="application/rss+xml"/><item><title>When Everything Becomes Open-Source</title><link>https://research.intezer.com/blog/2026/11/when-everything-becomes-open-source/</link><pubDate>Tue, 10 Nov 2026 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2026/11/when-everything-becomes-open-source/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Intezer Research – Blog</title><link>https://research.intezer.com/blog/</link><description>Recent content in Blog on Intezer Research</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://research.intezer.com/blog/index.xml" rel="self" type="application/rss+xml"/><item><title>Inside Sextortion Email Scams</title><link>https://research.intezer.com/blog/2026/12/sextortion-email-scams/</link><pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2026/12/sextortion-email-scams/</guid><description>
+&lt;p&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/cover.png" alt="Illustration of an open envelope holding a letter with a pixelated watching eye, labelled sextortion" loading="lazy" /&gt;&lt;/p&gt;
+&lt;h2&gt;You are a P*rvert!&lt;span class="hx:absolute hx:-mt-20" id="you-are-a-prvert"&gt;&lt;/span&gt;
+&lt;a href="#you-are-a-prvert" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;One morning I was checking my personal emails and a noticeably curious one landed in my inbox. It contains a short but threatening message. It comes with a rather forceful first line:&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig1.webp"
+alt="Sextortion email opening with Hello pervert and a claim it was sent from the recipient&amp;#39;s own account" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 1: The opening line of a sextortion email&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;You have my attention…&lt;/p&gt;
+&lt;p&gt;The email goes on to explain that they have hacked my devices with the notorious mobile malware &lt;em&gt;Pegasus&lt;/em&gt;, and with the collected information, accuses one of all sorts of moral impropriety. You would not wish one&amp;rsquo;s peers to see this now would you?&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig2.webp"
+alt="Sextortion email threatening to send videos to every contact on WhatsApp, Telegram, Instagram, Facebook and email" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 2: The threat to share videos with the recipient&amp;rsquo;s contacts&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;We are in a dire situation indeed, but the super hacker has given us an out, maybe my reputation can be saved after all? For a small fee…&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig3.webp"
+alt="Sextortion email demanding 1350 dollars in Litecoin and promising to delete videos and uninstall Pegasus once paid" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 3: The ransom demand, paid in Litecoin, with a claim of Pegasus spyware&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Any seasoned IT or security professionals will immediately recognise the ruse, this is the classic &amp;ldquo;sextortion&amp;rdquo; scam. A scam in which a threatening message is sent to recipients, claiming to have hacked the recipients&amp;rsquo; devices and obtained compromising videos. You may not already know, but you will learn in this report that these emails are usually sent to masses of recipients. The bluff is that the actor hopes the recipient believes that they have actually been compromised, and will pay the ransom amount to salvage their reputation. The amount of recipients is so large, that if even a fraction of the recipients pays the ransom, this can be quite a profitable endeavor.&lt;/p&gt;
+&lt;p&gt;These scams are not new, far from it. Extortion exists into antiquity. What makes this interesting is how the techniques have evolved into the modern digital age and artificial intelligence. It brings up a whole host of questions.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;How can extortion be performed with zero leverage?&lt;/li&gt;
+&lt;li&gt;How do these messages bypass modern and AI cybersecurity products?&lt;/li&gt;
+&lt;li&gt;How much money are these extortionists making?&lt;/li&gt;
+&lt;li&gt;Any idea about where they come from?&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;To answer these questions, we set about collecting and verifying a vast dataset of sextortion emails and files, mostly recent. We found the following insights from the real data:&lt;/p&gt;
+&lt;h2&gt;Analysis of Manipulation&lt;span class="hx:absolute hx:-mt-20" id="analysis-of-manipulation"&gt;&lt;/span&gt;
+&lt;a href="#analysis-of-manipulation" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;How does one manage to carry out an extortion when they hold absolutely none of the cards? As we know, they have not actually performed any hacking. What do they actually have to leverage? The threat actor must perform an immaculate bluff. It is called &amp;ldquo;Social Engineering&amp;rdquo; in a cyber context. We prefer to call it manipulation. The messages roughly contain the same major themes:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;An introduction and a claim of having hacked the recipient&lt;/li&gt;
+&lt;li&gt;They have obtained some compromising material, and may share this with the recipients contacts and peers&lt;/li&gt;
+&lt;li&gt;This can be avoided if they pay an extortion, primarily with cryptocurrency&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Every one of those is a bluff, so each part needs some help to land. Looking across the emails we collected, the tricks fall into three groups: making the hack believable, making the consequences unbearable, and making sure the recipient doesn&amp;rsquo;t stop to think.&lt;/p&gt;
+&lt;p&gt;They haven&amp;rsquo;t hacked anything, so they have to borrow credibility from somewhere. First things first is to control the mental environment that you are viewing the email through. This leads to having a strong &amp;ldquo;opening&amp;rdquo; line, either in the subject or body of the email. Some examples:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;I&amp;rsquo;ve been scrutinizing you for a long time&lt;/li&gt;
+&lt;li&gt;I&amp;rsquo;ve been following your actions for a while&lt;/li&gt;
+&lt;li&gt;Last chance to clear your dues&lt;/li&gt;
+&lt;li&gt;Your computer was hacked!&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Emails with an opening image create a strong first impression. In this case the email opens with an eye directed upon the reader.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig4.webp"
+alt="Pixel-art eye image at the top of a sextortion email warning the reader they are running out of time" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 4: An eye image opening the email sets the tone&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The extortion attempts hugely rely on the recipient not understanding certain technical terms. The emails name real malware like Pegasus and Cobalt Strike, and talk about remote access trojans, keyloggers, and drivers that &amp;ldquo;refresh their signatures&amp;rdquo; to stay hidden from antivirus. To the layman, this sounds like someone who knows exactly what they&amp;rsquo;re doing. To anyone in security it reads like a list of buzzwords that one would see in a cheesy hacker TV series. Below we see the threat actor leverage the reputation of Cobalt Strike to add weight to the email.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig5.webp"
+alt="Sextortion email claiming the sender bought email account access and installed a Cobalt Strike Beacon on all devices" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 5: Borrowing credibility from Cobalt Strike&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Some will even try to share links to &lt;a href="https://www.checkpoint.com/cyber-hub/threat-prevention/what-is-remote-access-trojan/"target="_blank" rel="noopener"&gt;legitimate blogs&lt;/a&gt; as a form of &amp;ldquo;educating&amp;rdquo; the recipient in cyber security jargon.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig6.webp"
+alt="Sextortion email with a Learn more link about remote access trojans pointing to a legitimate Check Point article" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 6: A link to a legitimate article on remote access trojans&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Some even suggest generic security advice on the way out, such as &amp;ldquo;change your passwords&amp;rdquo; to establish a form of legitimacy through feigned benevolence by offering a morsel of remediation.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig7.webp"
+alt="Sextortion email closing with advice to change passwords regularly and set up multi-factor authentication" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 7: Security advice offered as a form of feigned benevolence&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Another manipulative (and long used) trick is the use of real personal information of the recipient. Such as a &lt;a href="https://krebsonsecurity.com/2018/07/sextortion-scam-uses-recipients-hacked-passwords/"target="_blank" rel="noopener"&gt;password&lt;/a&gt;. Billions of credentials from old data breaches are freely available online, so the actor looks up the recipient&amp;rsquo;s email address and drops one of their old passwords straight into the message. Seeing a password you recognise adds a lot more credibility to the bluff. In reality it only means you were caught up in a breach years ago.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig8.webp"
+alt="Sextortion email titled I have access to your device quoting the recipient&amp;#39;s leaked password, blurred and highlighted" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 8: A leaked password quoted to make the hack look real&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Other pieces of personal information that have been used before are phone numbers and home addresses for American recipients. This information can be gathered through online data brokers and also used to make the extortion more believable by showing what is known about the recipient.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig9.webp"
+alt="Sextortion email citing the recipient&amp;#39;s phone number, blurred and highlighted, to make the threat more believable" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 9: The recipient&amp;rsquo;s phone number used as proof of access&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Another interesting method is to use the knowledge that one was in a public data breach as part of the bluff itself. In one case, the email states that they have found the user in a data breach.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig10.webp"
+alt="Sextortion email claiming the attacker accessed the recipient through the Panera Bread database breach" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 10: A real data breach named as the point of entry&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;One can cross reference the recipient email to see if they have indeed been in this breach. We checked with &lt;a href="https://haveibeenpwned.com"target="_blank" rel="noopener"&gt;haveibeenpwned.com&lt;/a&gt; and indeed this confirmed the user was in the breach.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig11.webp"
+alt="Have I Been Pwned result confirming the email address appeared in the January 2026 Panera Bread data breach" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 11: Have I Been Pwned confirms the recipient was in the named breach&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;It seems that threat actors are able to use data breaches in quite inventive ways. There is also a possibility that the services designed to help the public check for breaches are themselves being used by threat actors as a way of open source intelligence to gather information to manipulate people in scams. A possible interesting inversion of a service intended for good.&lt;/p&gt;
+&lt;p&gt;Quite a few emails will try to establish legitimacy by attempting to spoof the recipient&amp;rsquo;s own address. Thus when the recipient reads the email, it does appear that they have had their account compromised. Many free email providers have no policy enforcement &lt;code&gt;&amp;quot;v=DMARC1; p=none&lt;/code&gt; on spoofed emails. So even if there is an SPF fail, it can still come through to the recipient&amp;rsquo;s inbox due to the DMARC policy. Most often into the junk folder. When these spoofed emails reach the inbox, they can have an interesting effect on the UI. In the case of Outlook, any email where the sender and recipient matches, even if spoofed, will show up as a &amp;ldquo;Note to self&amp;rdquo;. Thus leading credibility to a hack, even if looking into the junk folder.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig12.webp"
+alt="Spoofed sextortion email shown as Note to self, claiming to be sent from the recipient&amp;#39;s own Microsoft account" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 12: A spoofed email shown by Outlook as a &amp;quot;Note to self&amp;quot;&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Some go a step further and pretend to be an authority, claiming to be the police. Often demand is not presented like an extortion attempt and more as a fine for a crime. We found an example of an extortionist pretending to be the French authorities.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig13.webp"
+alt="Fake French Gendarmerie cyberspace command summons used to extort victims by posing as police" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 13: An extortionist posing as the French Gendarmerie&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The next part of the threat, if the extortionist has managed to bluff themselves as legitimate, is to threaten to destroy the reputation of the reader, about who will see it: friends, family, colleagues, everyone in the contact list. Even often a threat to make the videos public.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig14.webp"
+alt="Sextortion email threatening to send a video to family WhatsApp groups and work contacts, with red warning text" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 14: The threat to expose the recipient to family and colleagues&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The use of shame is quite clever, because shame is exactly what stops someone from asking a friend or the IT team whether the email is genuine. They are usually left on their own to deal with this.&lt;/p&gt;
+&lt;p&gt;Almost every email comes with a deadline, and there&amp;rsquo;s remarkably little variety in them. Of the emails we collected that set a deadline at all, 98% gave around 48 hours.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig15.webp"
+alt="Sextortion email giving a bitcoin wallet address and a 48 hour deadline to pay" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 15: The 48-hour deadline found in almost every sextortion email&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The deadline doesn&amp;rsquo;t need to be enforced, because there&amp;rsquo;s nothing to enforce. It exists to rush the recipient to act whilst they are still in an emotional state, rather than thinking about it rationally.&lt;/p&gt;
+&lt;p&gt;Another way to add emotional distress to the viewer is by leveraging the ability to add colours using HTML in emails. The use of the color red is common to create a striking appearance.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig16.webp"
+alt="Hebrew sextortion email on a red background mentioning a keylogger and RDP and demanding 400 dollars in bitcoin" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 16: Red HTML styling used to raise the recipient&amp;rsquo;s distress&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;We have also seen attachments that claim to have logs of the user&amp;rsquo;s &amp;ldquo;infected&amp;rdquo; machine. In a very curious example, we found that the threat actor lets the recipient know that they have attached the compromising data as further proof of being compromised, but that it is encrypted and they can decrypt it at any point.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig17.webp"
+alt="Sextortion email claiming an attached encrypted archive holds 12.3 GB of the victim&amp;#39;s data, with a dump.zip attachment" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 17: An email claiming the stolen data is attached, encrypted&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The attached zip file contains two files. A fake &amp;ldquo;security dump&amp;rdquo;, pretending to be logs from the supposed malware that is on their machine. Lots of jargon is used, including CVE numbers. The target is informed that their microphone is being listened to, they are being watched on camera, their screen is being recorded, and their keystrokes captured. A very strong bluff to throw at the recipient.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig18.webp"
+alt="Fake readme.txt security dump listing a CVE, root access, live webcam streaming, microphone and keylogger status" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 18: The fake &amp;quot;security dump&amp;quot; inside the attached archive&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The second file is supposedly the compromising material that is encrypted. Since the user is not given a password, as it is indeed a bluff, one cannot view the exact contents of the file, but we can view the metadata of the fake collected material.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig19.webp"
+alt="Zip archive listing of fake stolen files such as passport PDFs, card dumps, webcam images and videos, all zero bytes" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 19: Metadata of the supposed stolen files: all of them empty&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The threat actor fakes videos, screenshots, identities, logs, passwords, bank accounts, social media, and phone contacts. This has been quite a unique sample from our collected corpus.&lt;/p&gt;
+&lt;h2&gt;Analysis of Obfuscation&lt;span class="hx:absolute hx:-mt-20" id="analysis-of-obfuscation"&gt;&lt;/span&gt;
+&lt;a href="#analysis-of-obfuscation" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;These emails are mass-mailed in the millions, which means they get seen by very many email security products. Despite this volume from which to tune detections upon, they still appear to land in inboxes. This section is about how sextortion emails are still passing email security.&lt;/p&gt;
+&lt;p&gt;Most of what catches spam or malicious emails are still, at some level, signature based. YARA rules, vendor content signatures, keyword lists, regex. All trying to search for known strings or crypto addresses. So conversely, the goal for the extortionist becomes creating an email that will slip past these detections. Below we will observe some of the techniques and the challenges they pose to cybersecurity defences.&lt;/p&gt;
+&lt;p&gt;One of the more simple methods is just simply breaking up any sort of possible keywords. Words that vendors will typically look for will be in the hacking terms, extortion demands, and crypto wallet formats. So these words are quite often the ones targeted for breaking up, even in the most simple format. One example breaks up the word &amp;ldquo;Hacker&amp;rdquo; with spaces, a small change that could be enough to throw off a signature, like Yara, looking for the word without spaces in it.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig20.webp"
+alt="Sextortion email spacing out keywords as H A C K E R and H A C K to evade keyword-based email filters" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 20: Keywords broken up with spaces to evade signatures&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;This sort of obfuscation will keep the text legible for the reader whilst avoiding the signatures. But for slightly more developed signatures, this requires some other methods of breaking up words. One more creative method is to split up the cryptocurrency extortion address into two parts in which the user needs foolproof instructions to copy and paste them together (also note the spelling of &lt;code&gt;B1T_C0IN&lt;/code&gt;).&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig21.webp"
+alt="Spanish sextortion email demanding 700 dollars with the bitcoin address split into two parts to evade detection" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 21: A bitcoin address split in two, with instructions to rejoin it&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;HTML support in email is heavily abused to add obfuscation. Take the following example.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig22.webp"
+alt="Sextortion email that looks like normal plain text claiming the sender gained access to the recipient&amp;#39;s devices" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 22: An email that looks like plain text to the recipient&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;This may look fairly legible to the human reader. But it looks very different to a piece of code or signature when viewing the source of the email. In fact this email is laden with HTML tags full of junk data, hidden from the reader with inline styles. Here the junk sits in tags with the font size set to zero; other samples in our collection hide it with &lt;code&gt;display: none&lt;/code&gt;, or use both. This large amount of junk data stuffing serves to break up signature detection very effectively.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig23.webp"
+alt="Email HTML source with junk text hidden in zero-size label tags between each letter, a form of HTML obfuscation" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 23: The same email&amp;rsquo;s HTML source, stuffed with hidden junk tags&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Some emails that we noted combined this technique with also using &lt;a href="https://www.w3schools.com/html/html_entities.asp"target="_blank" rel="noopener"&gt;HTML character entities&lt;/a&gt;. This method involves not just the breaking up of characters, but also the substitution of popular characters for homoglyphs. Meaning that even when the HTML tag obfuscation has been removed through static deobfuscation methods, the homoglyphs add another layer of obfuscation that provides readable text that avoids signature based detections. Take the following example.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig24.webp"
+alt="Sextortion email with letters swapped for accented homoglyphs, still readable to the recipient" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 24: Homoglyphs make the text look slightly uncanny&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The text is still quite legible, but has a certain uncanny look to it, and one notes that the accents on the letters become immediately clear. This is due to the inserted HTML character entities encoding in the email source. Take the second word in the body &amp;ldquo;prefer&amp;rdquo;. Each letter &amp;ldquo;e&amp;rdquo; has actually been replaced with the entity named &amp;ldquo;latin small letter e circumflex and hook above&amp;rdquo;. Used in Vietnamese script. This is represented by the code &lt;code&gt;&amp;amp;#7875;&lt;/code&gt;.&lt;/p&gt;
+&lt;table style="display:table;width:100%;overflow:hidden"&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Original&lt;/th&gt;&lt;th&gt;Homoglyph&lt;/th&gt;&lt;th style="white-space:nowrap"&gt;HTML entity&lt;/th&gt;&lt;th&gt;Unicode character&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;&lt;tr&gt;
+&lt;td style="font-size:1.75rem;line-height:1.2"&gt;e&lt;/td&gt;
+&lt;td style="font-size:1.75rem;line-height:1.2"&gt;ể&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;&amp;amp;#7875;&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;U+1EC3, Latin small letter e with circumflex and hook above&lt;/td&gt;
+&lt;/tr&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;When viewing the source email, one can see how this can affect signature based detection.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig25.webp"
+alt="Email HTML source using character entities for homoglyphs plus hidden junk tags to break signature detection" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 25: The HTML source behind the homoglyphs, using character entities&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;This is a very effective strategy as there are a large number of homoglyphs that can be chosen or any ascii letter that appears in an email. It can also add to the ominous aesthetic of the extortion attempt.&lt;/p&gt;
+&lt;p&gt;Another method of obfuscation relies on sneaking the ransom into a different location other than the body. Primarily the attachments. This can take a simple form such as a text file:&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig26.webp"
+alt="Sextortion threat delivered in a TXT attachment that references the recipient&amp;#39;s phone number and home address" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 26: A sextortion threat delivered as a text file attachment&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Formats that are slightly more difficult to analyse such as word documents are commonly used as attachments. Below is an example of a PDF being used to deliver the threat.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig27.webp"
+alt="Sextortion threat delivered as a PDF attachment opened in a PDF viewer, with personal details blurred" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 27: A sextortion threat delivered as a PDF attachment&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Images provide a really fascinating method of delivering sextortion attempts. Often images with the demand message are attached in an image to the email and embedded into the body of an email. With an image, it allows the extortionist to place the message where it cannot be analysed by signatures, but can be read by the recipient. It is a fairly effective way of bypassing email defences; requiring the use of optical character recognition (OCR) to process the image to programmatically determine the threat. We have observed the use of PNG, JPG, and GIF files. The following example shows a sextortion email that is not written in the body but in fact an embedded image.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig28.webp"
+alt="Sextortion email sent as an image demanding 1300 dollars in bitcoin with a 45 hour deadline" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 28: A sextortion threat delivered entirely as an image&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;When viewing the HTML, one sees that only the image is referenced and there is no analysable body, thus being a really strong method of bypassing defences.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig29.webp"
+alt="Email HTML source where the body is only an embedded image reference, leaving no text to scan" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 29: The HTML source of the image-only email: no text to analyse&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;Another method of bypassing reputation checks is to hijack legitimate services for sending emails. We have seen a number of companies with products that have free community editions being abused to send sextortion emails. Four examples abuse the invite feature of the platforms, hijacking the trusted reputation of the platforms. These platforms are signed up to using disposable email domains or privacy email forwarders.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig30.webp"
+alt="Four sextortion emails abusing invite features of legitimate platforms to send the threat via trusted senders" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 30: Legitimate platforms&amp;rsquo; invite features abused to send sextortion&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;h2&gt;Analysis of Payments&lt;span class="hx:absolute hx:-mt-20" id="analysis-of-payments"&gt;&lt;/span&gt;
+&lt;a href="#analysis-of-payments" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;When it comes to analysing a large number of sextortion emails, it occurs to one to ask the question. &amp;ldquo;&lt;em&gt;How much money are the extortionists making?&lt;/em&gt;&amp;rdquo;. This is a hard question to answer as one only has access to a small fraction of a percentage of visibility into the breadth of these scams. These scams come through emails, binaries, pictures, phone apps, text messages, and more. We really are looking at the tip of the iceberg.&lt;/p&gt;
+&lt;p&gt;Currently, Intezer is tracking around $1.4 million USD in successfully paid sextortion scams. The majority of these are sourced from email based scams. More than 99% of the paid ransoms have been observed in Bitcoin. The next largest tracked amount is Ethereum.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig31.webp"
+alt="Tracked sextortion payments by cryptocurrency: about 1.4M dollars in Bitcoin, 74K in Ethereum and 2K in Litecoin" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 31: Tracked sextortion payments by cryptocurrency&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;This amount was calculated by extracting the extortion address from the sextortion emails, as well as the demand amount, and checking these against the blockchain ledger records to determine if the extortion demand was actually paid. Here we have one example from 2024 where a sextortion email asks for a demand of $1290 USD.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig32.webp"
+alt="2024 sextortion email demanding 1290 dollars in bitcoin to a listed wallet within 48 hours" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 32: A 2024 sextortion email demanding $1,290&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;When the address is observed on the &lt;a href="https://mempool.space/address/1c5V4U862UYzScN1a1RVS3DdQhbnK5dUR"target="_blank" rel="noopener"&gt;blockchain&lt;/a&gt;, it can be seen that there are multiple deposits that roughly match the ransom amount. The amount deposited by the victim is never exactly the demand amount, due to manual conversions of USD -&amp;gt; BTC.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig33.webp"
+alt="Blockchain transaction history showing three bitcoin payments of about 1290 dollars each to the extortion address" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 33: Payments to that email&amp;rsquo;s bitcoin address on the blockchain&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;One thing that is also noticeable about the deposits into the extortion address is that it can be determined whether it came from a direct deposit from a personal wallet or if it came from a cryptocurrency exchange. In the above example, all three came inside batch transactions. That’s a signature of exchange hot-wallet withdrawals. These victims bought bitcoin on an exchange and withdrew straight to the extortion address, which is exactly what the email tells them to do: “Just google crypto exchange”. You can see the instructions in the extortion message being followed on-chain.&lt;/p&gt;
+&lt;p&gt;The addresses are often short lived in campaigns, with a couple of outliers. Over the collected transaction data that we have sourced, the median victim payment window is 5.1 days, with the median time between payments of 0.9 days (if more than one payment recorded on an extortion address). This shows that payments arrive in a quick burst as opposed to a long trickle over a campaign&amp;rsquo;s life. Emails go out, the people who are going to pay, will pay almost immediately. It fits the mostly two-day deadline doing its job. The median time it takes for a threat actor to cash out an extortion address is 29.9 days. So the rough operating manual for these sextortion emails are: collect for a week, wait a month, move it.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig34.webp"
+alt="Payment timing stats: 5.1 day median payment window, 0.9 days between payments, 29.9 days before cash-out" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 34: How quickly victims pay, and how long before the address is cashed out&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;When it comes to the criminals looking to cash out. They need a method in which to launder the cryptocurrency. With the main cryptocurrencies having a public ledger. Payments can be quite effectively tracked, and thus there is a chance for the extortionist to get caught by authorities when trying to use the ill gotten gains. There are a few methods in which the extortionists launder out the crypto. The first move is usually to sweep several extortion addresses into one. It is not laundering in itself, but it is what turns a scatter of small payments into a single balance worth moving.&lt;/p&gt;
+&lt;p&gt;The collected crypto is often moved into a cryptocurrency mixer (also known as a tumbler or blender). This is a method of laundering crypto through pooling the assets with other users&amp;rsquo; assets, obfuscating who owns what. The funds are then output (minus a fee), into one or more new wallet addresses. This process can be repeated hundreds of times to fully obscure and successfully launder the funds.&lt;/p&gt;
+&lt;p&gt;Another method of laundering is through no-KYC (Know your Customer) crypto swap services. These are effectively cryptocurrency exchanges that are completely anonymous, and thus serve the purposes of laundering quite effectively. A cybercriminal using an anonymous crypto swap exchange to convert extorted bitcoin to a privacy coin will serve the purpose of breaking the on-chain link just as effectively as a mixer and without the need to trust a pool.&lt;/p&gt;
+&lt;p&gt;In summary, we have tracked around $1.4 million USD in extorted cryptocurrency. We have observed the following languages being used. This is clearly a non exhaustive list but it proves that sextortion is a global scam issue.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig35.webp"
+alt="Grid of 16 languages seen in sextortion emails, including English, German, Spanish, French, Hebrew and Japanese" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 35: Languages observed in sextortion emails&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;And we have observed the following currencies being asked for in the extortion demands. Note that Bitcoin, Ethereum, and Solana were the only currencies that we observed being asked for directly, rather than being asked to pay a fiat currency amount converted into the demanded cryptocurrency.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig36.webp"
+alt="Grid of currencies demanded in sextortion emails, from USD, EUR and GBP to Bitcoin, Ethereum and Solana" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 36: Currencies demanded in sextortion emails&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;We analysed the spread of demands for when we found an extortion that was successful. This was the following spread of demands:&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig37.webp"
+alt="Bar chart of paid sextortion demands, peaking at 750 to 999 dollars (31%) and 1250 to 1499 dollars (35%)" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 37: The spread of sextortion demands that were paid&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;The majority of paid demands, that were successful, rested roughly between $1000 to $2000 USD. That appears to be the sweet spot of what many of these sextortion campaigns can get away with demanding. Any lower, and it is probably not worth the effort to the extortionist, and might risk the recipient questioning as to why their reputation is valued so lowly. Any higher and this appears to be too much of a financial burden, or these higher values are reserved for more targeted extortions where the threat actor has more of a leverage. We have observed some very large demands, including $1,000,000 USD, but we have not observed this being paid.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig38.webp"
+alt="Outlier sextortion email demanding 1,000,000 dollars worth of bitcoin to avoid leaking a recorded video" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 38: A $1,000,000 demand, never observed being paid&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;When it comes to delivery of these types of sextortion emails, around 80% of the deliveries came from spoofed emails. Quite often these spoofed messages come from botnets. In fact we found in our collections the Phorpiex Botnet sending a lot of these. A full analysis of one of these Phorpiex samples can be seen in the &lt;a href="#phorpiex-botnet"&gt;Appendix&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;In a curious example, we have seen ransomware combined with dropping a sextortion email. This seems quite uncommon when looking into our corpus and may be an anomaly.&lt;/p&gt;
+&lt;figure&gt;&lt;img src="https://research.intezer.com/blog/2026/12/sextortion-email-scams/images/fig39.webp"
+alt="Sextortion note dropped by ransomware, opened in Notepad&amp;#43;&amp;#43;, demanding 1400 dollars in bitcoin within 40 hours" loading="lazy"&gt;&lt;figcaption&gt;
+&lt;p&gt;Figure 39: A sextortion note dropped by ransomware&lt;/p&gt;
+&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;p&gt;As well as encrypting files, it also runs the following commands:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bat" data-lang="bat"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="c1"&gt;: Delete all Volume Shadow Copies silently (removes restore points)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;vssadmin delete shadows /all /quiet
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="c1"&gt;: Delete shadow copies again, through WMI as a backup method&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;wmic shadowcopy delete
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="c1"&gt;: Stop Windows from showing boot-failure / recovery prompts&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;bcdedit /set {default} bootstatuspolicy ignoreallfailures
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="c1"&gt;: Disable Windows Recovery Environment (no automatic repair)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;bcdedit /set {default} recoveryenabled no
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="c1"&gt;: Delete the Windows Backup catalog so existing backups can&amp;#39;t be restored&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;wbadmin delete catalog -quiet
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="c1"&gt;: Parent cmd.exe wrappers that launched the above&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;cmd.exe /C vssadmin delete shadows /all /quiet &lt;span class="p"&gt;&amp;amp;&lt;/span&gt; wmic shadowcopy delete
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;cmd.exe /C bcdedit /set {default} bootstatuspolicy ignoreallfailures &lt;span class="p"&gt;&amp;amp;&lt;/span&gt; bcdedit /set {default} recoveryenabled no
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;cmd.exe /C wbadmin delete catalog -quiet&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;It is quite a unique combination of threats.&lt;/p&gt;
+&lt;h2&gt;Where Does It Go From Here?&lt;span class="hx:absolute hx:-mt-20" id="where-does-it-go-from-here"&gt;&lt;/span&gt;
+&lt;a href="#where-does-it-go-from-here" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;So how big is the sextortion market? It is very hard to tell because of the nature of the crime and the lack of visibility into global emails and messages. Given the numbers that we have found successfully extorted, already reaching the millions of dollars. It is not entirely unreasonable to assume that this market goes into the tens of millions to hundreds of millions of dollars.&lt;/p&gt;
+&lt;p&gt;It is an uncomfortable subject, and that is a large part of why it works. Nobody wants to be the person who forwards one of these to the IT team. The shame the attacker is counting on is the same shame that stops people reporting it, which means the scale of the problem is almost certainly larger than anything we can measure.&lt;/p&gt;
+&lt;p&gt;It is also not a niche issue. We see these in security operations constantly. What makes it different from most of what we deal with is that the target is a person rather than a system. There is no patch for this. The damage lands on someone&amp;rsquo;s evening, their sleep, their marriage. In a work context that shows up as stress, lost productivity, sick leave, and in the worst cases people quietly moving company money to make the problem go away.&lt;/p&gt;
+&lt;p&gt;Most of the emails that we looked at are obviously just a bluff. There is no video, there is no malware, and the password they quoted came from a breach dump that has been circulating for years. If there is one thing worth taking from any of this, it is that.&lt;/p&gt;
+&lt;p&gt;The part that is concerning is that it will stop holding true. AI breaks that trade-off. Gathering real details about an individual used to cost time, which is why these emails lean on little personal detail and a lot of vague threats. That cost is collapsing. The same message with a real employer, a real colleague&amp;rsquo;s name and a real street address is a different thing entirely. AI can very easily scrape open source information and social media to get a solid profile of the potential recipient. It will learn who your friends are; who your family are; where your abode is; and more.&lt;/p&gt;
+&lt;p&gt;It goes further than better writing. AI can hold a conversation, and using it to befriend someone and talk them into sending compromising material is already happening rather than theoretical. At that point there is no bluff left, because the material is real and the victim handed it over. This is extremely common on dating apps now.&lt;/p&gt;
+&lt;p&gt;Then there are deepfakes. We are already seeing extortion that comes with an image of the victim attached, generated rather than captured. For most people that is a very low bar and can still cause them to pay.&lt;/p&gt;
+&lt;p&gt;So the advice stays the same, and it is still the right advice. Do not pay, do not reply, change the password they quoted. But the comfortable part of that advice, the bit where you can tell someone with confidence that no video exists, is the part that will not hold forever.&lt;/p&gt;
+&lt;h2&gt;Phorpiex Botnet&lt;span class="hx:absolute hx:-mt-20" id="phorpiex-botnet"&gt;&lt;/span&gt;
+&lt;a href="#phorpiex-botnet" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Phorpiex is a worm that has been around for a long time. In February 2016, &lt;a href="https://bin.re/blog/phorpiex/"target="_blank" rel="noopener"&gt;Johannes Bader&lt;/a&gt; wrote a detailed analysis of the malware on his blog. The malware used IRC for command and control. One of its functions was to send spam or phishing emails. Later in October 2019, &lt;a href="https://research.checkpoint.com/2019/in-the-footsteps-of-a-sextortion-campaign/"target="_blank" rel="noopener"&gt;Check Point Research&lt;/a&gt; released a report on a sextortion campaign. In this report, Check Point identified Phorpiex as the originator of the sextortion emails. By this time, the emailing functionality had been separated out into a standalone executable that was spreading as an attachment in the sextortion emails. Seven years later, in 2026, the malware is still actively sending sextortion emails. This report documents the changes to the malware and what has stayed the same during its 10+ years of activity.&lt;/p&gt;
+&lt;p&gt;The variant still active in 2026 is very similar to the version Check Point Research documented in their &lt;a href="https://research.checkpoint.com/2019/in-the-footsteps-of-a-sextortion-campaign/"target="_blank" rel="noopener"&gt;report&lt;/a&gt;. The IRC component is long gone, but the two versions still share some functionality. The 2026 variant still uses a similar mutex value and removes the Zone information (to remove the &amp;ldquo;Mark of the Web&amp;rdquo;) from itself. The firewall exclusion, however, is gone. To check network connectivity, the bot just tests whether it can contact Yahoo&amp;rsquo;s mail server, which it resolves through an MX record lookup.&lt;/p&gt;
+&lt;p&gt;The malware needs to fetch files hosted on a web server. These files hold a copy of a binary, usually itself or a new version, and a list of email credentials. In the current versions, the URL to this web server is obfuscated. The pseudo-code in the code snippet below shows how the URL is &amp;ldquo;decrypted&amp;rdquo;. It has a 4-byte key that is XORed against each byte in the URL string before a bitwise NOT operation is applied. The process is a convoluted way of XORing each byte with a single value. This is because &lt;code&gt;~(0x54^0x6d^0x6c^0x72) = 0xd8&lt;/code&gt;, so the URL string can be decrypted by XORing it with &lt;code&gt;0xd8&lt;/code&gt;.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-c" data-lang="c"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;key&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;char&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="n"&gt;L&lt;/span&gt;&lt;span class="err"&gt;&amp;#39;\&lt;/span&gt;&lt;span class="n"&gt;x726c6d54&lt;/span&gt;&lt;span class="err"&gt;&amp;#39;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;buf_cur&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;while&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt; &lt;span class="nb"&gt;true&lt;/span&gt; &lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;len&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;strlen&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;if&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;len&lt;/span&gt; &lt;span class="o"&gt;&amp;lt;=&lt;/span&gt; &lt;span class="n"&gt;buf_cur&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="k"&gt;break&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;key_cur&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;while&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt; &lt;span class="nb"&gt;true&lt;/span&gt; &lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;len&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;strlen&lt;/span&gt;&lt;span class="p"&gt;((&lt;/span&gt;&lt;span class="kt"&gt;char&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;key&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;if&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;len&lt;/span&gt; &lt;span class="o"&gt;&amp;lt;=&lt;/span&gt; &lt;span class="n"&gt;key_cur&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="k"&gt;break&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="n"&gt;buf_cur&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="n"&gt;buf_cur&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt; &lt;span class="o"&gt;^&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;key&lt;/span&gt; &lt;span class="o"&gt;+&lt;/span&gt; &lt;span class="n"&gt;key_cur&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;key_cur&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;key_cur&lt;/span&gt; &lt;span class="o"&gt;+&lt;/span&gt; &lt;span class="mi"&gt;1&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="n"&gt;buf_cur&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="o"&gt;~&lt;/span&gt;&lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="n"&gt;buf_cur&lt;/span&gt;&lt;span class="p"&gt;];&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;buf_cur&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;buf_cur&lt;/span&gt; &lt;span class="o"&gt;+&lt;/span&gt; &lt;span class="mi"&gt;1&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;All downloaded files are stored in the &lt;code&gt;%TEMP%&lt;/code&gt; folder, disguised as JPG files. The binary it sends as an attachment is placed in a ZIP file. The archive is built on the fly. The code snippet below shows the population of the ZIP header. This logic has stayed consistent for the past 10 years.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-c" data-lang="c"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;memset&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;30&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;memset&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;buf_46&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;46&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;memset&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;buf_22&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;22&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;local_438&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;magic_number&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mh"&gt;0x04034b50&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;version&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;10&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;local_462&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;10&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;flag&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;local_460&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;method&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;None&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;local_45e&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;mw_set_time_based_on_now&lt;/span&gt;&lt;span class="p"&gt;((&lt;/span&gt;&lt;span class="n"&gt;ushort&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;last_mod_time&lt;/span&gt;&lt;span class="p"&gt;,(&lt;/span&gt;&lt;span class="n"&gt;ushort&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;last_mod_date&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;mod_time&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;last_mod_time&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;mod_date&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;last_mod_date&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;crc_checksum&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;mw_calc_checksum&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;hFile_a&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;crc32&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;crc_checksum&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;compressed_file_size&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;GetFileSize&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;hFile_a&lt;/span&gt;&lt;span class="p"&gt;,(&lt;/span&gt;&lt;span class="n"&gt;LPDWORD&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;compressed_size&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;compressed_file_size&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;uncompressed_file_size&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;GetFileSize&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;hFile_a&lt;/span&gt;&lt;span class="p"&gt;,(&lt;/span&gt;&lt;span class="n"&gt;LPDWORD&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;uncompressed_size&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;uncompressed_file_size&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;err&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;lstrlenA&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;scr_file&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;extra_field_length&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;local_44a&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;local_43e&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;local_438&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;file_length_field_value&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;short&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="n"&gt;err&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;file_name_length&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;short&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="n"&gt;err&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;// Write ZIP header to file.
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;&lt;/span&gt;&lt;span class="nf"&gt;WriteFile&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;hFile_zip&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;zip_header&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;30&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;local_8&lt;/span&gt;&lt;span class="p"&gt;,(&lt;/span&gt;&lt;span class="n"&gt;LPOVERLAPPED&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The malware&amp;rsquo;s purpose is to send a massive number of emails. It does so by creating multiple threads. In Check Point&amp;rsquo;s report from 2019, the malware used 15k threads. In 2026, the malware uses the same thread-creation code, but the loop counts have been reduced so that it creates only 5k threads.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-c" data-lang="c"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;i&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt; &lt;span class="n"&gt;i&lt;/span&gt; &lt;span class="o"&gt;&amp;lt;&lt;/span&gt; &lt;span class="mi"&gt;100&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt; &lt;span class="n"&gt;i&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;i&lt;/span&gt; &lt;span class="o"&gt;+&lt;/span&gt; &lt;span class="mi"&gt;1&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;j&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt; &lt;span class="n"&gt;j&lt;/span&gt; &lt;span class="o"&gt;&amp;lt;&lt;/span&gt; &lt;span class="mi"&gt;50&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt; &lt;span class="n"&gt;j&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;j&lt;/span&gt; &lt;span class="o"&gt;+&lt;/span&gt; &lt;span class="mi"&gt;1&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nf"&gt;CreateThread&lt;/span&gt;&lt;span class="p"&gt;((&lt;/span&gt;&lt;span class="n"&gt;LPSECURITY_ATTRIBUTES&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;email_worker&lt;/span&gt;&lt;span class="p"&gt;,(&lt;/span&gt;&lt;span class="n"&gt;LPVOID&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;LPDWORD&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;idx&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;rand&lt;/span&gt;&lt;span class="p"&gt;();&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nf"&gt;Sleep&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;idx&lt;/span&gt; &lt;span class="o"&gt;%&lt;/span&gt; &lt;span class="mh"&gt;0x32&lt;/span&gt; &lt;span class="o"&gt;+&lt;/span&gt; &lt;span class="mh"&gt;0x32&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nf"&gt;Sleep&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mi"&gt;20000&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The worker thread selects a random entry from the email credential list. It uses the reservoir sampling algorithm to randomly make the selection. This logic has not changed since the IRC bot. A pseudo-code representation of the code is shown in the snippet below:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-c" data-lang="c"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;_Seed&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;GetTickCount&lt;/span&gt;&lt;span class="p"&gt;();&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;srand&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;_Seed&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;_File&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;_wfopen&lt;/span&gt;&lt;span class="p"&gt;((&lt;/span&gt;&lt;span class="kt"&gt;wchar_t&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;num_txt_file_path&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="sa"&gt;L&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;r&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;if&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;_File&lt;/span&gt; &lt;span class="o"&gt;!=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;FILE&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;idx&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;// Use reservoir sampling to select a random line.
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;&lt;/span&gt; &lt;span class="k"&gt;while&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;tmp&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;fgets&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;read_buffer&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="mi"&gt;260&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;_File&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt; &lt;span class="n"&gt;tmp&lt;/span&gt; &lt;span class="o"&gt;!=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;char&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;idx&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;idx&lt;/span&gt; &lt;span class="o"&gt;+&lt;/span&gt; &lt;span class="mi"&gt;1&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;rand_num&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;rand&lt;/span&gt;&lt;span class="p"&gt;();&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;if&lt;/span&gt; &lt;span class="p"&gt;((&lt;/span&gt;&lt;span class="kt"&gt;double&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="n"&gt;rand_num&lt;/span&gt; &lt;span class="o"&gt;/&lt;/span&gt; &lt;span class="mf"&gt;32767.0&lt;/span&gt; &lt;span class="o"&gt;&amp;lt;=&lt;/span&gt; &lt;span class="mf"&gt;1.0&lt;/span&gt; &lt;span class="o"&gt;/&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;double&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="n"&gt;idx&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nf"&gt;strcpy&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;selected_line&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;read_buffer&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nf"&gt;fclose&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;_File&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The line it expects is a credential line of the form &lt;code&gt;email_address:password&lt;/code&gt;. This is the same format the version in Check Point&amp;rsquo;s report expects, but it differs from the IRC bot&amp;rsquo;s mailing thread, which expected the format &lt;code&gt;&amp;lt;server&amp;gt;|&amp;lt;username&amp;gt;|&amp;lt;password&amp;gt;|&amp;lt;port&amp;gt;&lt;/code&gt;. The code snippet below shows how the line format is checked.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-c" data-lang="c"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;tokens&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;mw_substr&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;selected_line&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;@&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;if&lt;/span&gt; &lt;span class="p"&gt;((((&lt;/span&gt;&lt;span class="n"&gt;tokens&lt;/span&gt; &lt;span class="o"&gt;!=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;char&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="o"&gt;&amp;amp;&amp;amp;&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;tokens&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;mw_substr&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;selected_line&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;.&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt; &lt;span class="n"&gt;tokens&lt;/span&gt; &lt;span class="o"&gt;!=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;char&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="o"&gt;&amp;amp;&amp;amp;&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;tokens&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;mw_substr&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;selected_line&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;:&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt; &lt;span class="n"&gt;tokens&lt;/span&gt; &lt;span class="o"&gt;!=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;char&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt; &lt;span class="o"&gt;&amp;amp;&amp;amp;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;tokens&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;strtok&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;selected_line&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;:&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt; &lt;span class="n"&gt;tokens&lt;/span&gt; &lt;span class="o"&gt;!=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;char&lt;/span&gt; &lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nf"&gt;mw_send_email&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;tokens&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Although the malware verifies that the line follows a format that includes a password, neither the 2019 nor the 2026 version of Phorpiex uses the password. The AUTH step from the IRC version has been removed. Another thing that has been removed in the latest version is the DNS lookup of the fake sender domain. Instead, the malware connects to the MX server and delivers the email as if it were sent by the recipient. The code snippet below shows the building of the email data that is sent to the mail server.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-c" data-lang="c"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;case&lt;/span&gt; &lt;span class="nl"&gt;SEND_MAIL_FROM&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nf"&gt;wsprintfA&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;mail_from_buf&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;&amp;lt;%s&amp;gt;&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;email_address&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;mail_from_len&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;wsprintfA&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;MAIL FROM: %s&lt;/span&gt;&lt;span class="se"&gt;\r\n&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;mail_from_buf&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;success&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;mw_send_msg&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;socket&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;mail_from_len&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;if&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nf"&gt;CONCAT31&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;extraout_var_00&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;success&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="o"&gt;==&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;state&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;FAILURE&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;else&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;state&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;SEND_RCPT_TO&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;break&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;case&lt;/span&gt; &lt;span class="nl"&gt;SEND_RCPT_TO&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;rcpt_len&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;wsprintfA&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;RCPT TO: &amp;lt;%s&amp;gt;&lt;/span&gt;&lt;span class="se"&gt;\r\n&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;email_address&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;success&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nf"&gt;mw_send_msg&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;socket&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;buf&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;rcpt_len&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;if&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nf"&gt;CONCAT31&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;extraout_var_01&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;success&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="o"&gt;==&lt;/span&gt; &lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;state&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;FAILURE&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;else&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;state&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;SEND_DATA_REQUEST&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;break&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The email data has stayed mostly the same, going all the way back to 2016. For example, the snippet below shows the fake &amp;ldquo;Received&amp;rdquo; headers the malware uses.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;Received: from %s ([%d.%d.%d.%d]) by %s with MailEnable ESMTP; %s\r\n
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;Received: (qmail %s invoked by uid %s); %s\r\n&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The same format strings can be found in the IRC sample (SHA-256 &lt;code&gt;b45c7ac7e1b7bbc32944c01be58d496b5e765a90bd4b1026855dd44cea28cd12&lt;/code&gt;) that Bader analyzed and wrote about in 2016:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-nasm" data-lang="nasm"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;add&lt;/span&gt; &lt;span class="nb"&gt;esp&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="mh"&gt;0x04&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;push&lt;/span&gt; &lt;span class="nb"&gt;eax&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;push&lt;/span&gt; &lt;span class="s"&gt;&amp;#34;Received: from %s ([%d.%d.%d.%d]..y %s with MailEnable ESMTP; %s\r\n&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;lea&lt;/span&gt; &lt;span class="nb"&gt;edx&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="nb"&gt;ebp&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mh"&gt;0x828&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;push&lt;/span&gt; &lt;span class="nb"&gt;edx&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;call&lt;/span&gt; &lt;span class="nv"&gt;jmp_msvcrt.sprintf&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;; -----&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;add&lt;/span&gt; &lt;span class="nb"&gt;esp&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="mh"&gt;0x04&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;push&lt;/span&gt; &lt;span class="nb"&gt;eax&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;push&lt;/span&gt; &lt;span class="s"&gt;&amp;#34;Received: (qmail %s invoked by uid %s); %s\r\n&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;lea&lt;/span&gt; &lt;span class="nb"&gt;edx&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="nb"&gt;ebp&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mh"&gt;0x828&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;push&lt;/span&gt; &lt;span class="nb"&gt;edx&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nf"&gt;call&lt;/span&gt; &lt;span class="nv"&gt;jmp_msvcrt.sprintf&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Note: the disassembler truncates the first string in the listing above (shown as &lt;code&gt;..y&lt;/code&gt;). The full string in the sample matches the one used by the 2026 version.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;One thing that has changed in the email data is that the subject is no longer randomly selected from a list. Instead, the malware uses a single subject for all emails.&lt;/p&gt;
+&lt;p&gt;The code logic that performs the communication with the mail server has been rewritten in the current version. Instead of branch conditions, it is now implemented as a state machine. The function uses a loop with only one read call and sends different responses based on the current state. The older versions used nested conditions with multiple read calls.&lt;/p&gt;
+&lt;h2&gt;IOCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
+&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div style="overflow-x:auto;margin-block:1.5rem"&gt;
+&lt;table style="display:table;width:100%;overflow:hidden"&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;SHA-256&lt;/th&gt;&lt;th&gt;Description&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code style="white-space:nowrap;word-break:normal"&gt;1560602f3233ec1132f651ad6686277526a00317749e68510eb538a0fa85af7b&lt;/code&gt;&lt;/td&gt;&lt;td&gt;Phorpiex&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code style="white-space:nowrap;word-break:normal"&gt;1b945b9cc9a72d159b890cf38810d30848e418979e484fb3d30da63a9838f3c5&lt;/code&gt;&lt;/td&gt;&lt;td&gt;Sextortion ransomware&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;</description></item><item><title>When Everything Becomes Open-Source</title><link>https://research.intezer.com/blog/2026/11/when-everything-becomes-open-source/</link><pubDate>Tue, 10 Nov 2026 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2026/11/when-everything-becomes-open-source/</guid><description>
 &lt;p&gt;&lt;img src="https://research.intezer.com/blog/2026/11/when-everything-becomes-open-source/images/cover.png" alt="When Everything Becomes Open-Source" loading="lazy" /&gt;&lt;/p&gt;
 &lt;p&gt;&lt;em&gt;This article is based on joint research with the Senior Security Researcher &lt;a href="https://www.kodemsecurity.com/resources/when-everything-becomes-open-source"target="_blank" rel="noopener"&gt;Eran Segal&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;
 &lt;h2&gt;Reconstructing Apple, Slack, and even malware source code and adding the features you always wanted&lt;span class="hx:absolute hx:-mt-20" id="reconstructing-apple-slack-and-even-malware-source-code-and-adding-the-features-you-always-wanted"&gt;&lt;/span&gt;
@@ -20090,367 +20650,4 @@ that only trusted code is running in your environment. In the event that an
 attacker has exploited a misconfiguration or vulnerability in your K8s cluster
 or applications running on clusters, runtime protection solutions give
 immediate visibility over all code running on your pods, nodes, and clusters,
-and help you detect and respond to attacks in your environment.&lt;/p&gt;</description></item><item><title>Targeted Phishing Attack against Ukrainian Government Expands to Georgia</title><link>https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/</link><pubDate>Wed, 14 Jul 2021 00:00:00 +0000</pubDate><guid>https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/</guid><description>
-&lt;p&gt;In May 2021,
-&lt;a href="https://www.fortinet.com/blog/threat-research/spearphishing-attack-uses-covid-21-lure-to-target-ukrainian-government"target="_blank" rel="noopener"&gt;Fortinet published a report&lt;/a&gt;
-about the early stages of an ongoing phishing attack against the Ukrainian
-government. The attack, initially based on the
-&lt;a href="https://blog.malwarebytes.com/threat-analysis/2021/04/a-deep-dive-into-saint-bot-downloader/"target="_blank" rel="noopener"&gt;Saint Bot downloader&lt;/a&gt;,
-also targeted Georgia as reported by Malwarebytes. Since June we have seen this
-threat actor expand its operation with new samples targeting government
-entities in Georgia. In this report we will cover the new malware samples we
-found.&lt;/p&gt;
-&lt;h2&gt;Method of Infection&lt;span class="hx:absolute hx:-mt-20" id="method-of-infection"&gt;&lt;/span&gt;
-&lt;a href="#method-of-infection" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The attack&amp;rsquo;s entry point is a spear phishing email referencing
-government-related topics including veterans, Ukraine&amp;rsquo;s Anti-Terrorist
-Operation (ATO), Georgia&amp;rsquo;s Internally Displaced Persons (IDPs), organizations
-in Georgia&amp;rsquo;s private sector and COVID-19. The attack mainly targets government
-agencies in Ukraine and Georgia.&lt;/p&gt;
-&lt;h2&gt;The Malware&lt;span class="hx:absolute hx:-mt-20" id="the-malware"&gt;&lt;/span&gt;
-&lt;a href="#the-malware" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The main payload delivered by the malware is an infostealer written in AutoIt.
-Its main goal is to steal files from the victim&amp;rsquo;s machine, uploading them to a
-predefined Command and control (C2) server.&lt;/p&gt;
-&lt;p&gt;Based on victimology and the fact that this attack tries to steal files from
-government entities, a classic goal of nation-state groups, it is likely
-operated by a Russian nation-state. There are also several similarities between
-this attack and past APT28 campaigns which we will discuss later.&lt;/p&gt;
-&lt;p&gt;Below we summarize the early stages of the attack and show the latest malware
-targeting government entities in Georgia. We assess with high confidence that
-this attack may expand its operations to target additional Eastern European
-countries.&lt;/p&gt;
-&lt;h2&gt;Technical Analysis&lt;span class="hx:absolute hx:-mt-20" id="technical-analysis"&gt;&lt;/span&gt;
-&lt;a href="#technical-analysis" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The attack flow, described below, begins with a phishing email containing a
-malicious shortened URL. The URL redirects to a Command and control (C2) where
-a ZIP file or malicious document is hosted. The ZIP file contains a malicious
-file and in some emails also a harmless PDF file. The malicious attachment
-varies between RTF, DOC, PDF, JS, LNK or EXE. Its main goal is to drop the
-packed payloads from the C2. The method in which a dropper contacts the C2 in
-order to deliver the packed payload varies between the different file types and
-stages of the attack. The packed executable loads an AutoIt payload into
-memory. The payload searches for files on the victim&amp;rsquo;s machine based on a list
-of file extensions and uploads them to a C2 that is hardcoded in the script.&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig1.png" title="Attack flow." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Attack flow.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;An example of one of the phishing emails sent to the Ukrainian government is
-below. The threat actor references payments made to veterans of the
-Anti-Terrorist Operation (ATO).&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig2.png" title="Phishing email sent to the Ukrainian government. Translation from Ukrainian – Subject: Payments to ATO Veterans. Content: It must be filled in and sent back." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Phishing email sent to the Ukrainian government. Translation from Ukrainian – Subject: Payments to ATO Veterans. Content: It must be filled in and sent back.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;The link, masqueraded as a Ukrainian .gov domain, is actually a shortened URL
-(&lt;code&gt;https[://]cutt[.]ly/WcBTVdf&lt;/code&gt;) which contacts
-&lt;code&gt;http[://]gosloto[.]site/doc/form_request.doc&lt;/code&gt; and downloads &lt;code&gt;form_request.doc&lt;/code&gt;
-to the victim&amp;rsquo;s machine. This document is an RTF file that once runs will
-present content related to the Israeli
-&lt;a href="https://en.wikipedia.org/wiki/Merkava"target="_blank" rel="noopener"&gt;Merkava&lt;/a&gt;, the main battle tank used by
-the Israeli Defense Forces.&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig3.png" title="Reference to Israeli Merkava in the RTF file." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Reference to Israeli Merkava in the RTF file.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;This file is incharge of dropping the final payload from the C2. In other
-phishing emails, this file is named &lt;code&gt;NATO_06042021&lt;/code&gt;
-(&lt;code&gt;44697aad796c0d82c1adbee15fd1266b&lt;/code&gt;).&lt;/p&gt;
-&lt;h3&gt;First we Take Kyiv, then we Take Tbilisi&lt;span class="hx:absolute hx:-mt-20" id="first-we-take-kyiv-then-we-take-tbilisi"&gt;&lt;/span&gt;
-&lt;a href="#first-we-take-kyiv-then-we-take-tbilisi" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Combined with continuous attacks against Ukraine, the threat actor has expanded
-its campaign to target government entities in Georgia. The following malicious
-documents were uploaded to VirusTotal from Georgia on June 17 and July 5.&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;b56975725c4e260370af540f9c0b6709&lt;/code&gt; —
-&lt;code&gt;Georgia_Private_Sector_Poster_Inputs_06_2021.pdf&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;900e892c8151f0f59a93af1206583ce6&lt;/code&gt; —
-&lt;code&gt;2021-2022 Strategy Action Plan for IDPs.doc&lt;/code&gt; (translated from Georgian)&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;333796e18eb3f3d1529d07ec90c63e61&lt;/code&gt; — &lt;code&gt;Change to 828.doc&lt;/code&gt; (translated from
-Georgian)&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;All three files have low detection rates in VirusTotal at the time of this
-writing. In the following sections we will describe each file&amp;rsquo;s behavior.&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig4.png" title="b56975725c4e260370af540f9c0b6709 in VirusTotal." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;b56975725c4e260370af540f9c0b6709 in VirusTotal.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;h4&gt;The PDF File&lt;span class="hx:absolute hx:-mt-20" id="the-pdf-file"&gt;&lt;/span&gt;
-&lt;a href="#the-pdf-file" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;The PDF file, named &lt;code&gt;Georgia_Private_Sector_Poster_Inputs_06_2021.pdf&lt;/code&gt;, was
-uploaded to VirusTotal on June 17, 2021. The PDF contains an action object.
-Upon a victim opening the PDF it will send a query to Google containing the C2:
-&lt;code&gt;http://www[.]google[.]com/url?q=http%3A%2F%2F93482432493824792343432843240234327488 92349702394023.xyz&amp;amp;sa=D&amp;amp;sntz=1&amp;amp;usg=AFQjCNFWmVffgSGlrrv-2U9sSOJYzfUQqw&lt;/code&gt;)
-The system will prompt a security warning allowing the document to contact
-&lt;code&gt;http[:]//www.google.com&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig5.png" title="Action object in b56975725c4e260370af540f9c0b6709" alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Action object in b56975725c4e260370af540f9c0b6709&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig6.png" title="System prompt message." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;System prompt message.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;Once the document connects to Google a short series of network redirections
-occurs. First, Google will redirect to the C2&amp;rsquo;s URL. Then, as described in the
-image below, the C2 contains a frame with an src to another C2 URL
-(&lt;code&gt;https[://]16868138130[.]space/000/&lt;/code&gt;), which then redirects to a shortened URL
-(&lt;code&gt;https[://]qaz[.]im/load/rKtsZD/hDKKFD&lt;/code&gt;) using a meta refresh redirect. This
-will finally drop &lt;code&gt;georgia_private_sector_poster_inputs_06_2021.cpl&lt;/code&gt;
-(&lt;code&gt;02f0118bd15dabf727659b9fd27c86c9&lt;/code&gt;).&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig7.png" title="Network redirections for delivering the payload." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Network redirections for delivering the payload.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;This redirection process, starting with Google as the first domain the PDF
-attempts to access, is an obvious Antivirus evasion technique.&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;georgia_private_sector_poster_inputs_06_2021.cpl&lt;/code&gt; is a DLL which upon clicking
-on it, runs under a trusted control panel process. The DLL is incharge of
-dropping and running the packed payload from the C2,
-&lt;code&gt;16868138130[.]space/000/000.exe&lt;/code&gt; (&lt;code&gt;41af4d9fbd0bc719212b78cd7a1b89ec&lt;/code&gt;). The
-packed malware loads the AutoIt payload into memory.&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig8.png" title="Genetic report of 02f0118bd15dabf727659b9fd27c86c9. Drops 41af4d9fbd0bc719212b78cd7a1b89ec which loads AutoIt into memory." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Genetic report of 02f0118bd15dabf727659b9fd27c86c9. Drops 41af4d9fbd0bc719212b78cd7a1b89ec which loads AutoIt into memory.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig9.png" title="IoC report of 02f0118bd15dabf727659b9fd27c86c9 in Intezer Analyze." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;IoC report of 02f0118bd15dabf727659b9fd27c86c9 in Intezer Analyze.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;The
-&lt;a href="https://github.com/intezer/community-intellignce/blob/master/AutoIt_Infostealer_GE_UA.txt"target="_blank" rel="noopener"&gt;AutoIt script&amp;rsquo;s&lt;/a&gt;
-main goal is to upload files from the victim&amp;rsquo;s machine to a predefined C2. The
-main logic (see image below) calls the &lt;code&gt;_filsearch&lt;/code&gt; function (two images below)
-which looks for files containing the following extensions:
-&lt;code&gt;*.doc;*.pdf;*.ppt;*.dot;*.xl;*.csv;*.rtf;*.dot;*.mdb;*.accdb;*.pot;*.pps;*.ppa;*.rar;*.zip;*.tar;*.7z;*.txt&lt;/code&gt;.
-&lt;code&gt;_filsearch&lt;/code&gt; uses &lt;code&gt;@ComSpec&lt;/code&gt; environment variable (which usually points to
-CMD). The process tree created by the AutoIt file is below.&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig10.png" title="Code snippet from the AutoIt script main logic." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Code snippet from the AutoIt script main logic.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig11.png" title="Code snippet from the AutoIt script _filsearch function." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Code snippet from the AutoIt script _filsearch function.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig12.png" title="Process tree snippet in Intezer Analyze." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Process tree snippet in Intezer Analyze.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;Each file is uploaded to the C2 via a multipart/form-data POST request. The
-file&amp;rsquo;s directory is sent as Hex. Below is an example of a file upload request.&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig13.png" title="Example of C_/Users/admin/AppData/Roaming/Microsoft/Windows/Cookies/NUT28OOW.txt file upload." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Example of C_/Users/admin/AppData/Roaming/Microsoft/Windows/Cookies/NUT28OOW.txt file upload.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;Lastly, the AutoIt script creates and runs a batch named &lt;code&gt;r.bat&lt;/code&gt; which deletes
-the malware from disk and kills the process.&lt;/p&gt;
-&lt;h4&gt;The Document Files&lt;span class="hx:absolute hx:-mt-20" id="the-document-files"&gt;&lt;/span&gt;
-&lt;a href="#the-document-files" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;Both malicious Word documents uploaded to VirusTotal on July 5 display similar
-behavior. Let&amp;rsquo;s look at &lt;code&gt;900e892c8151f0f59a93af1206583ce6&lt;/code&gt;. Once a user opens
-this document, it will run a VBA macro with the main logic to create, write to
-and run a batch file named &lt;code&gt;ballDemocrat.bat&lt;/code&gt;. The script written to the batch
-file will run a PowerShell command that drops an executable from the C2
-(&lt;code&gt;http[://]1221[.]site/15858415841/0407.exe&lt;/code&gt;) and saves it as
-&lt;code&gt;centuryarticle.exe&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig14.png" title="VBA script (7546f382d73231a4c1fdc58ab1535ec0) in the malicious document." alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;VBA script (7546f382d73231a4c1fdc58ab1535ec0) in the malicious document.&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;&lt;figure&gt;
-&lt;img src="https://research.intezer.com/blog/2021/07/targeted-phishing-attack-against-ukrainian-government-expands-to-georgia/images/fig15.png" title="Process tree of 900e892c8151f0f59a93af1206583ce6" alt="" loading="lazy" /&gt;
-&lt;figcaption&gt;Process tree of 900e892c8151f0f59a93af1206583ce6&lt;/figcaption&gt;
-&lt;/figure&gt;&lt;/p&gt;
-&lt;p&gt;The file dropped from the C2 is a packed .NET file that loads the AutoIt
-payload into memory.&lt;/p&gt;
-&lt;h2&gt;Possible Russian Connection&lt;span class="hx:absolute hx:-mt-20" id="possible-russian-connection"&gt;&lt;/span&gt;
-&lt;a href="#possible-russian-connection" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;We noticed similarities between this attack and Russia&amp;rsquo;s APT28 campaigns. While
-these similarities alone are not enough to attribute APT28, victimology and
-intent to conduct espionage on various government entities in Eastern European
-regions gives us reason to believe that Russia is behind the attack.&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;Victimology: APT28 has targeted Ukraine and Georgia in the past. &lt;a href="https://www.cnbc.com/2014/10/28/russian-hackers-target-nato-military-secrets.html"target="_blank" rel="noopener"&gt;[1]&lt;/a&gt;&lt;a href="https://www.fireeye.com/content/dam/fireeye-www/global/en/current-threats/pdfs/rpt-apt28.pdf"target="_blank" rel="noopener"&gt;[2]&lt;/a&gt;&lt;a href="https://securelist.com/greyenergys-overlap-with-zebrocy/89506/"target="_blank" rel="noopener"&gt;[3]&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;Phishing theme: APT28 previously used COVID-19-related phishing themes to
-target countries including Ukraine. APT28 also used NATO as a phishing theme
-in the past. &lt;a href="https://www.cnbc.com/2014/10/28/russian-hackers-target-nato-military-secrets.html"target="_blank" rel="noopener"&gt;[1]&lt;/a&gt;&lt;a href="https://www.fireeye.com/content/dam/fireeye-www/global/en/current-threats/pdfs/rpt-apt28.pdf"target="_blank" rel="noopener"&gt;[2]&lt;/a&gt;&lt;a href="../../../2020/12/russian-apt-uses-covid-19-lures-to-deliver-zebrocy/"&gt;[4]&lt;/a&gt;&lt;a href="https://quointelligence.eu/2020/09/apt28-zebrocy-malware-campaign-nato-theme/"target="_blank" rel="noopener"&gt;[5]&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;Use of AutoIt: One of Zebrocy&amp;rsquo;s (malware from APT28) variants is written in
-AutoIt. &lt;a href="https://www.welivesecurity.com/2018/04/24/sednit-update-analysis-zebrocy/"target="_blank" rel="noopener"&gt;[6]&lt;/a&gt;&lt;a href="https://vk-intel.org/2019/01/22/lets-learn-progression-of-apt28-autoit-zebrocy-downloaders-source-code-level-analysis/"target="_blank" rel="noopener"&gt;[7]&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;File search with predefined extensions: Zebrocy searches for predefined file
-extensions on the victim machine. &lt;a href="https://www.welivesecurity.com/2019/05/22/journey-zebrocy-land/"target="_blank" rel="noopener"&gt;[8]&lt;/a&gt;&lt;a href="https://www.welivesecurity.com/2018/11/20/sednit-whats-going-zebrocy/"target="_blank" rel="noopener"&gt;[9]&lt;/a&gt;&lt;a href="https://attack.mitre.org/software/S0251/"target="_blank" rel="noopener"&gt;[13]&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;Compressed file holding both malicious and benign files was used in an APT28
-COVID-19 phishing attack last year and in other campaigns in the past. &lt;a href="../../../2020/12/russian-apt-uses-covid-19-lures-to-deliver-zebrocy/"&gt;[4]&lt;/a&gt;&lt;a href="https://www.welivesecurity.com/2019/05/22/journey-zebrocy-land/"target="_blank" rel="noopener"&gt;[8]&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;Use of spear phishing emails containing URL-shortener was documented in past
-APT28 campaigns. In one of the campaigns, this URL hosted a ZIP file
-containing a benign PDF and a malicious executable. &lt;a href="https://www.welivesecurity.com/2019/05/22/journey-zebrocy-land/"target="_blank" rel="noopener"&gt;[8]&lt;/a&gt;&lt;a href="https://www.justice.gov/opa/page/file/1098481/download"target="_blank" rel="noopener"&gt;[10]&lt;/a&gt;&lt;a href="https://www.justice.gov/file/1080281/download"target="_blank" rel="noopener"&gt;[11]&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;Use of Hex encoding: The Zebrocy AutoIt version uses String to Hex encoding.
-&lt;a href="https://vk-intel.org/2019/01/22/lets-learn-progression-of-apt28-autoit-zebrocy-downloaders-source-code-level-analysis/"target="_blank" rel="noopener"&gt;[7]&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;Use of batch files, PowerShell and CMD are part of APT28&amp;rsquo;s documented TTPs.
-&lt;a href="https://www.welivesecurity.com/2019/05/22/journey-zebrocy-land/"target="_blank" rel="noopener"&gt;[8]&lt;/a&gt;&lt;a href="https://attack.mitre.org/groups/G0007/"target="_blank" rel="noopener"&gt;[12]&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;Mitigation&lt;span class="hx:absolute hx:-mt-20" id="mitigation"&gt;&lt;/span&gt;
-&lt;a href="#mitigation" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Take the following precautions to keep your organization clean and safe from
-phishing attacks.&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;Enhance social engineering awareness within your organization.&lt;/li&gt;
-&lt;li&gt;Use an email gateway to analyze attachments and links. Intezer Analyze now
-supports analysis for Microsoft Office documents, PDFs and scripts.&lt;/li&gt;
-&lt;li&gt;Conduct proactive threat hunting on all endpoints inside your organization to
-routinely ensure that no traces of malicious code or malware exist in-memory.
-Intezer&amp;rsquo;s live Endpoint Scanner can help you achieve this at scale by
-collecting all binaries running in-memory, including fileless, and
-classifying them using Genetic Code Analysis technology. We also have a
-&lt;a href="https://intezer.com/blog/malware-analysis/accelerate-incident-response-with-intezer-analyze-volatility-plugin/?utm_campaign=research-blog&amp;amp;utm_content=targeted-phishing-attack-against-ukrainian-government-expands-to-georgia&amp;amp;utm_medium=referral&amp;amp;utm_source=research.intezer.com"target="_blank" rel="noopener"&gt;Volatility plugin&lt;/a&gt;
-for analyzing memory dumps.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;IoCs&lt;span class="hx:absolute hx:-mt-20" id="iocs"&gt;&lt;/span&gt;
-&lt;a href="#iocs" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3&gt;AutoIt Payload Script&lt;span class="hx:absolute hx:-mt-20" id="autoit-payload-script"&gt;&lt;/span&gt;
-&lt;a href="#autoit-payload-script" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The AutoIt script can be found in the following
-&lt;a href="https://github.com/intezer/community-intellignce/blob/master/AutoIt_Infostealer_GE_UA.txt"target="_blank" rel="noopener"&gt;GitHub repository&lt;/a&gt;.&lt;/p&gt;
-&lt;h3&gt;Delivery Files&lt;span class="hx:absolute hx:-mt-20" id="delivery-files"&gt;&lt;/span&gt;
-&lt;a href="#delivery-files" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;h4&gt;RTF&lt;span class="hx:absolute hx:-mt-20" id="rtf"&gt;&lt;/span&gt;
-&lt;a href="#rtf" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;a60f4a353ea89adc8def453c8a1e65ea2ecc46c64d0d9ea375ca4e85e1c428fd&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;52173598ca2f4a023ec193261b0f65f57d9be3cb448cd6e2fcc0c8f3f15eaaf7&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;2ec710d38a0919f9f472b220cfe8d554a30d24bfa4bdd90b96105cee842cf40d&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;9803e65afa5b8eef0b6f7ced42ebd15f979889b791b8eadfc98e7f102853451a&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;f357f9bf438f44b2029dfa12c03856393484f723b9df03ecde3e1ef03ddffcb7&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4&gt;DOC&lt;span class="hx:absolute hx:-mt-20" id="doc"&gt;&lt;/span&gt;
-&lt;a href="#doc" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;0be1801a6c5ca473e2563b6b77e76167d88828e1347db4215b7a83e161dae67f&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;96f815abb422bb75117e867384306a3f1b3625e48b81c44ebf032953deb2b3ff&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4&gt;LNK&lt;span class="hx:absolute hx:-mt-20" id="lnk"&gt;&lt;/span&gt;
-&lt;a href="#lnk" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;101d9f3a9e4a8d0c8d80bcd40082e10ab71a7d45a04ab443ef8761dfad246ca5&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;Ced5f53bafc5896be0a62ed5bdabed38a6224f8dcbe61669e833749ff62693dd&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;2b15ade9de6fb993149f27c802bb5bc95ad3fc1ca5f2e86622a044cf3541a70d&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4&gt;ZIP&lt;span class="hx:absolute hx:-mt-20" id="zip"&gt;&lt;/span&gt;
-&lt;a href="#zip" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;275388ffad3a1046087068a296a6060ed372d5d4ef6cf174f55c3b4ec7e8a0e8&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;A16e466bed46fcf9c0a771ca0e41bc42a1ac13e66717354e4824f61d1695dbb1&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;47e1991f94309566e35ea57507c7c8d013103e860f12f2166450900e8179a75e&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;E39a12f34bb8a7a5a03fd23f351846088692e1248a3952e488102d3aea577644&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;677500881c64f4789025f46f3d0e853c00f2f41216eb2f2aaa1a6c59884b04cc&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;5227adda2d80fb9b66110eeb26d57e69bbbb7bd681aecc3b1e882dc15e06be17&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;a856ae150144179848e0cc9be7618b4404c20c356eb93db490c8496ae2775b5e&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4&gt;CPL&lt;span class="hx:absolute hx:-mt-20" id="cpl"&gt;&lt;/span&gt;
-&lt;a href="#cpl" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;10d21d4bf93e78a059a32b0210bd7891e349aabe88d0184d162c104b1e8bee2e&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;0c644fedcb4298b705d24f2dee45dda0ae5dd6322d1607e342bcf1d42b59436c&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;0db336cab2ca69d630d6b7676e5eab86252673b1197b34cf4e3351807229f12a&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;72f57b040d6f523afee40159a743b1ecae685a5bf939cab06b78d1fc397ec5e7&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;64057982a5874a9ccdb1b53fc15dd40f298eda2eb38324ac676329f5c81b64e0&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;f4a56c86e2903d509ede20609182fbe001b3a3ca05f8c23c597189935d4f71b8&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4&gt;JS&lt;span class="hx:absolute hx:-mt-20" id="js"&gt;&lt;/span&gt;
-&lt;a href="#js" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;5d9c7192cae28f4b6cc0463efe8f4361e449f87c2ad5e74a6192a0ad96525417&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;fe49909fdd70192e3367d4d88458afbaf817e7a50acae199db97bd68358b241e&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4&gt;PDF&lt;span class="hx:absolute hx:-mt-20" id="pdf"&gt;&lt;/span&gt;
-&lt;a href="#pdf" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h4&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;f69125eafdd54e1aae10707e0d95b0526e80b3b224f2b64f5f6d65485ca9e886&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Packed AutoIT Infostealer&lt;span class="hx:absolute hx:-mt-20" id="packed-autoit-infostealer"&gt;&lt;/span&gt;
-&lt;a href="#packed-autoit-infostealer" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;cd93f6df63187e3ac31ea56339f9b859b0f4fbe3e73e1c07192cef4c9a6f8b08&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;4fdc37f59801976606849882095992efecee0931ece77d74015113123643796e&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;2bef4a398a88749828afac59b773ae8b31c8e4e5b499aad516dd39ada1a11eca&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;d6e2a79bc87d48819fabe332dd3539f572605bb6091d34ae7d25ae0934b606b5&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;6ee2fd3994acdbb9a1b1680ccd3ac4b7dcb077b30b44c8677252202a03dccf79&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;ea9e5ad0ef82af2c0c75c371e683352a781eb2260a45c584d70995edec956ce9&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;0d83c1f7d2d7ea0e7fe144933bfa9dd314dae3937af714ea9274f43641756060&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;4d59a7739f15c17f144587762447d5abb81c01f16224a3f7ce5897d1b6f7ee77&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;39e8455d21447e32141dc064eb7504c6925f823bf6d9c8ce004d44cb8facc80b&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;cb4a93864a19fc14c1e5221912f8e7f409b5b8d835f1b3acc3712b80e4a909f1&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;b72188ba545ad865eb34954afbbdf2c9e8ebc465a87c5122cebb711f41005939&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;005d2d373e7ba5ee42010870b9f9bf829213a42b2dd3c4f3f4405c8b904641f2&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;ba4b321bf2bc542d9e9bcfcf54bc98335acd0b27a5e5851f4667e6b23d968a04&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;b0b4550ba09080e02c8a15cec8b5aeaa9fbb193cec1d92c793bdede78a70cec6&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;a9a89bb76c6f06277b729bc2de5e1aaef05fc0d9675edbc0895c7591c35f17eb&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;bd83e801b836906bab4854351b4d6000e0a435736524a504b9839b5f7bdf97cc&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;3075a467e89643d1f37e9413a2b38328fbec4dd1717ae57128fdf1da2fe39819&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;8ab3879ed4b1601feb0de11637c9c4d1baeb5266f399d822f565299e5c1cd0c4&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;b83c41763b5e861e15614d3d6ab8573c7948bf176143ee4142516e9b8bcb4423&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;0222f6bdfd21c41650bcb056f618ee9e4724e722b3abcd8731b92a99167c6f8d&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;b02c420e6f8a977cd254cd69281a7e8ce8026bda3fc594e1fc550c3b5e41565d&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;6a698edb366f25f156e4b481639903d816c5f5525668f65e2c097ef682afc269&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;9ee1a587acaddb45481aebd5778a6c293fe94f70fe89b4961098eb7ba32624a8&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;2762cbc81056348f2816de01e93d43398ba65354252c97928a56031e32ec776f&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;476ee9c0b7f7f864b169f0d1beb1a3bbcc7dbab1bae7d7f77ee69e22ad25ff66&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;df3b1ad5445d628c24c1308aa6cb476bd9a06f0095a2b285927964339866b2c3&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;26ce818e64caf89d795861db0c84a59e42428bd99b381feb53cb05a67ec69c07&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;ff07325f5454c46e883fefc7106829f75c27e3aaf312eb3ab50525faba51c23c&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;494122ff204f3dedaa8f0027f9f98971b32c50acbcce4efa8de0498efa148365&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;7419f0798c70888e7197f69ed1091620b2c6fbefead086b5faf23badf0474044&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;ec62c984941954f0eb4f3e8baee455410a9dc0deb222360d376e28981c53b1a0&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;56731c777896837782beff4432330486a941e4f3af44b4d24be7c62c16e96256&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;0f7a8611deea696b2b36e44ea652c8979e296b623e841796a4ea4b6916b39e7c&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;975f9ce0769a079e99f06870122e9c4d394dfd51a6020818feeef9ccdb8b0614&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;0f19735f076a42396b9f41b10c314d094a54e0e647f2cf7a2c025da8f8e9f54e&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;9917c962b7e0a36592c4740d193adbd31bc1eae748d2b441e77817d648487cff&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;f24ee966ef2dd31204b900b5c7eb7e367bc18ff92a13422d800c25dbb1de1e99&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;7eb1dc1719f0918828cc8349ee56ca5e6bbde7cada3bc67a11d7ff7f420c7871&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;71e9cc55f159f2cec96de4f15b3c94c2b076f97d5d8cecb60b8857e7a8113a35&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;afdc010fc134b0b4a8b8788d084c6b0cff9ea255d84032571e038f1a29b56d0a&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;9528a97d8d73b0dbed2ac496991f0a2eecc5a857d22e994d227ae7c3bef7296f&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;0fc7154ebd80ea5d81d82e3a4920cb2699a8dd7c31100ca8ec0693a7bd4af8b7&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;2d9d61ce6c01329808db1ca466c1c5fbf405e4e869ed04c59f0e45d7ad12f25b&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;9ef2d114c329c169e7b62f89a02d3f7395cb487fcd6cff4e7cac1eb198407ba6&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;b2f5edef0e599005e205443b20f6ffd9804681b260eec52fa2f7533622f46a6c&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;dfc24fa837b6cd3210e7ea0802db3dcf7bb1f85bff2c1b4bda4c3c599821bf8c&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;27868ae50b849506121c36b00d92afe3115ce2f041cc28476db8dfc0cc1d6908&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;7963f8606e4c0e7502a813969a04e1266e7cd20708bef19c338e8933c1b85eda&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;89da9a4a5c26b7818e5660b33941b45c8838fa7cfa15685adfe83ff84463799a&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;187e0a02620b7775c2a8f88d5b27e80b5d419ad156afc50ef217a95547d0feaa&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;b24eac4c704502ee8952ad32384daec5894fd81d7bb668224730d4fb06293942&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;2945393c74dd6d8de782e060362cdd468004ae2633bb4958c6063cd2fd5f5561&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;707971879e65cbd70fd371ae76767d3a7bff028b56204ca64f27e93609c8c473&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;37be3d8810959e63d5b6535164e51f16ccea9ca11d7dab7c1dfaa335affe6e3d&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;C33a905e513005cee9071ed10933b8e6a11be2335755660e3f7b2adf554f704a&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;0e1e2f87699a24d1d7b0d984c3622971028a0cafaf665c791c70215f76c7c8fe&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;C2&lt;span class="hx:absolute hx:-mt-20" id="c2"&gt;&lt;/span&gt;
-&lt;a href="#c2" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;9832473219412342343423243242364-34939246823743287468793247237[.]site&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;4895458025-4545445-222435-9635794543-3242314342-234123423728[.]space&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;1221[.]site&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;1681683130[.]website&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;1833[.]site&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;2215[.]site&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;2055[.]site&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;16868138130[.]space&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;33655990[.]cyou&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;16868138130[.]space&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;name4050[.]com&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;name1d[.]site&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;000000027[.]xyz&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;coronavirus5g[.]site&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;99kg[.]site&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;9348243249382479234343284324023432748892349702394023[.]xyz&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;15052021[.]space&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;1000020[.]xyz&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;32689657[.]xyz&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;1000018[.]xyz&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;32689658[.]xyz&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;45[.]146[.]165[.]91&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;31[.]42[.]185[.]63&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;194[.]58[.]112[.]173&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;194[.]147[.]142[.]232&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;176[.]113[.]115[.]133&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;References&lt;span class="hx:absolute hx:-mt-20" id="references"&gt;&lt;/span&gt;
-&lt;a href="#references" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ol&gt;
-&lt;li&gt;&lt;a href="https://www.cnbc.com/2014/10/28/russian-hackers-target-nato-military-secrets.html"target="_blank" rel="noopener"&gt;CNBC, Russian Hackers Target NATO, Military Secrets&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://www.fireeye.com/content/dam/fireeye-www/global/en/current-threats/pdfs/rpt-apt28.pdf"target="_blank" rel="noopener"&gt;FireEye, APT28: A Window Into Russia&amp;rsquo;s Cyber Espionage Operations?&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://securelist.com/greyenergys-overlap-with-zebrocy/89506/"target="_blank" rel="noopener"&gt;Kaspersky, GreyEnergy&amp;rsquo;s Overlap with Zebrocy&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="../../../2020/12/russian-apt-uses-covid-19-lures-to-deliver-zebrocy/"&gt;Intezer, A Zebra in Gopher&amp;rsquo;s Clothing: Russian APT Uses COVID-19 Lures to Deliver Zebrocy&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://quointelligence.eu/2020/09/apt28-zebrocy-malware-campaign-nato-theme/"target="_blank" rel="noopener"&gt;Quointelligence, APT28 Delivers Zebrocy Malware Campaign using NATO Theme as Lure&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://www.welivesecurity.com/2018/04/24/sednit-update-analysis-zebrocy/"target="_blank" rel="noopener"&gt;ESET, Sednit Update: Analysis of Zebrocy&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://vk-intel.org/2019/01/22/lets-learn-progression-of-apt28-autoit-zebrocy-downloaders-source-code-level-analysis/"target="_blank" rel="noopener"&gt;VK-Intel. Let&amp;rsquo;s Learn: Progression of APT28 AutoIt Zebrocy Downloaders: Source-Code Level Analysis&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://www.welivesecurity.com/2019/05/22/journey-zebrocy-land/"target="_blank" rel="noopener"&gt;ESET, A Journey to Zebrocy Land&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://www.welivesecurity.com/2018/11/20/sednit-whats-going-zebrocy/"target="_blank" rel="noopener"&gt;ESET, Sednit: What&amp;rsquo;s Going on with Zebrocy?&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://www.justice.gov/opa/page/file/1098481/download"target="_blank" rel="noopener"&gt;Brady, S. Indictment – United States vs Aleksei Sergeyevich Morenets, et al.. Retrieved October 1, 2020&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://www.justice.gov/file/1080281/download"target="_blank" rel="noopener"&gt;Mueller, R. Indictment – United States of America vs. Viktor Borisovich Netyksho, et al. Retrieved September 13, 2018&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://attack.mitre.org/groups/G0007/"target="_blank" rel="noopener"&gt;APT28 MITRE ATT&amp;amp;CK&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://attack.mitre.org/software/S0251/"target="_blank" rel="noopener"&gt;Zebrocy MITRE ATT&amp;amp;CK&lt;/a&gt;&lt;/li&gt;
-&lt;/ol&gt;</description></item></channel></rss>
+and help you detect and respond to attacks in your environment.&lt;/p&gt;</description></item></channel></rss>

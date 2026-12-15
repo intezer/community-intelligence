@@ -8,6 +8,7 @@
 
 ## Pages in this section
 
+- [Inside Sextortion Email Scams](https://research.intezer.com/blog/2026/12/sextortion-email-scams/) (2026-12-15): We analysed a large set of real sextortion emails: how they manipulate recipients, evade email security, and how $1.4M in crypto was paid.
 - [When Everything Becomes Open-Source](https://research.intezer.com/blog/2026/11/when-everything-becomes-open-source/) (2026-11-10): AI agents rebuilt maintainable source code for Slack, Apple’s Finder and the TinyTurla-NG backdoor from binaries alone. Compiled code no longer hides source.
 - [Rubber Ducky in the Sky](https://research.intezer.com/blog/2026/09/rubber-ducky-in-the-sky/) (2026-09-01): A one-letter typo in a mouse setup address led to a “privacy browser” hiding a remote-control engine in a Microsoft-signed MSIX, part of a ten-year chain.
 - [When the Whole Company Adopts AI: What It Does to Your SOC](https://research.intezer.com/blog/2026/08/when-the-whole-company-adopts-ai/) (2026-08-25): Intezer platform data shows AI-related alerts are a small but fast-growing share of SOC alerts, mostly false alarms that bury the genuine AI exposures.

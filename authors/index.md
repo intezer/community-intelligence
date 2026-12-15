@@ -8,9 +8,9 @@
 
 ## Topics
 
-- [Nicole Fishbein](https://research.intezer.com/authors/nicole/): Malware analysis and reverse engineering research by Nicole Fishbein, a former embedded researcher in the IDF Intelligence Corps.
 - [Joakim Kennedy](https://research.intezer.com/authors/joakim/): Dr. Joakim Kennedy, security researcher: malware analysis, threat-actor tracking and Go malware. Author of the Go Reverse Engineering Toolkit (GoReTK).
 - [Ryan Robinson](https://research.intezer.com/authors/ryan/): Malware and script analysis by Ryan Robinson, security researcher at Intezer and formerly of Anomali's Threat Research Team.
+- [Nicole Fishbein](https://research.intezer.com/authors/nicole/): Malware analysis and reverse engineering research by Nicole Fishbein, a former embedded researcher in the IDF Intelligence Corps.
 - [Yuval Guri](https://research.intezer.com/authors/yuval/): Research by Yuval Guri, security analyst at Intezer with seven years of SOC experience, on malware analysis and new threats.
 - [Ari Eitan](https://research.intezer.com/authors/ari/): Research by Ari Eitan, VP of Research at Intezer and former head of IDF CERT, on malware hunting, APT investigations and incident response.
 - [Avigayil Mechtinger](https://research.intezer.com/authors/avigayil/): Malware analysis and threat hunting research by Avigayil Mechtinger, formerly of Intezer's research team, on Linux and Windows malware.

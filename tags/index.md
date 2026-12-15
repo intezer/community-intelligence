@@ -1,6 +1,6 @@
 # Tags
 
-> Browse Intezer Research by topic: 62 tags covering malware families, threat actors, platforms and techniques, including #linux, #apt, #windows and #backdoor.
+> Browse Intezer Research by topic: 66 tags covering malware families, threat actors, platforms and techniques, including #linux, #apt, #windows and #backdoor.
 
 - Source: https://research.intezer.com/tags/
 - Attribution: Intezer's Research Team (Intezer Research, https://research.intezer.com/)
@@ -8,6 +8,12 @@
 
 ## Topics
 
+- [Botnet](https://research.intezer.com/tags/botnet/): 8 posts from Intezer’s Research Team on #botnet, 2018–2026. Most recent: Inside Sextortion Email Scams
+- [Cryptocurrency](https://research.intezer.com/tags/cryptocurrency/): 1 post from Intezer’s Research Team on #cryptocurrency, 2026. Read: Inside Sextortion Email Scams
+- [Phishing](https://research.intezer.com/tags/phishing/): 7 posts from Intezer’s Research Team on #phishing, 2021–2026. Most recent: Inside Sextortion Email Scams
+- [Phorpiex](https://research.intezer.com/tags/phorpiex/): 1 post from Intezer’s Research Team on #phorpiex, 2026. Read: Inside Sextortion Email Scams
+- [Sextortion](https://research.intezer.com/tags/sextortion/): 1 post from Intezer’s Research Team on #sextortion, 2026. Read: Inside Sextortion Email Scams
+- [Social-Engineering](https://research.intezer.com/tags/social-engineering/): 1 post from Intezer’s Research Team on #social-engineering, 2026. Read: Inside Sextortion Email Scams
 - [Ai](https://research.intezer.com/tags/ai/): 4 posts from Intezer’s Research Team on #ai, 2026. Most recent: When Everything Becomes Open-Source
 - [Apt_russia](https://research.intezer.com/tags/apt_russia/): 9 posts from Intezer’s Research Team on #apt_russia, 2017–2026. Most recent: When Everything Becomes Open-Source
 - [Backdoor](https://research.intezer.com/tags/backdoor/): 18 posts from Intezer’s Research Team on #backdoor, 2017–2026. Most recent: When Everything Becomes Open-Source
@@ -29,7 +35,6 @@
 - [Apt](https://research.intezer.com/tags/apt/): 27 posts from Intezer’s Research Team on #apt, 2017–2025. Most recent: Frankenstein Variant of the ToneShell Backdoor Targeting Myanmar
 - [China](https://research.intezer.com/tags/china/): 4 posts from Intezer’s Research Team on #china, 2024–2025. Most recent: Frankenstein Variant of the ToneShell Backdoor Targeting Myanmar
 - [Threat_bulletin](https://research.intezer.com/tags/threat_bulletin/): 3 posts from Intezer’s Research Team on #threat_bulletin, 2025. Most recent: Frankenstein Variant of the ToneShell Backdoor Targeting Myanmar
-- [Phishing](https://research.intezer.com/tags/phishing/): 6 posts from Intezer’s Research Team on #phishing, 2021–2025. Most recent: Emerging Phishing Techniques: New Threats and Attack Vectors
 - [Apt_china](https://research.intezer.com/tags/apt_china/): 7 posts from Intezer’s Research Team on #apt_china, 2017–2025. Most recent: Threat Bulletin: Weaponized Software Targets Chinese-Speaking Organizations
 - [Loader](https://research.intezer.com/tags/loader/): 4 posts from Intezer’s Research Team on #loader, 2018–2024. Most recent: Babble Babble Babble Babble Babble Babble BabbleLoader
 - [Framework](https://research.intezer.com/tags/framework/): 8 posts from Intezer’s Research Team on #framework, 2019–2024. Most recent: Technical Analysis of a Novel IMEEX Framework
@@ -58,7 +63,6 @@
 - [Cryptojacking](https://research.intezer.com/tags/cryptojacking/): 1 post from Intezer’s Research Team on #cryptojacking, 2021. Read: A Rare Look Inside a Cryptojacking Campaign and its Profit
 - [Russia](https://research.intezer.com/tags/russia/): 1 post from Intezer’s Research Team on #russia, 2020. Read: A Zebra in Gopher’s Clothing: Russian APT Uses COVID-19 Lures to Deliver Zebrocy
 - [Zebrocy](https://research.intezer.com/tags/zebrocy/): 1 post from Intezer’s Research Team on #zebrocy, 2020. Read: A Zebra in Gopher’s Clothing: Russian APT Uses COVID-19 Lures to Deliver Zebrocy
-- [Botnet](https://research.intezer.com/tags/botnet/): 7 posts from Intezer’s Research Team on #botnet, 2018–2020. Most recent: Stantinko's Proxy After Your Apache Server
 - [Proxy](https://research.intezer.com/tags/proxy/): 1 post from Intezer’s Research Team on #proxy, 2020. Read: Stantinko's Proxy After Your Apache Server
 - [Machos](https://research.intezer.com/tags/machos/): 1 post from Intezer’s Research Team on #machos, 2020. Read: A Storm is Brewing: IPStorm Now Has Linux Malware
 - [Malware](https://research.intezer.com/tags/malware/): 1 post from Intezer’s Research Team on #malware, 2020. Read: Using YARA Rules to Turn Open Source Against Malware
